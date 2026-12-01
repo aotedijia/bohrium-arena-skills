@@ -1,0 +1,28 @@
+{
+ "_comment": "合成示例，非真实论文结果。用于说明 result.json 的字段与合同装配方式。",
+ "case_id": "example-translate-001",
+ "status": "success",
+ "title": "An Example Paper Title for Structure Demonstration",
+ "stats": {
+  "segments": 2,
+  "translated": 2,
+  "coverage": 1.0,
+  "pages": 8,
+  "chars": 181
+ },
+ "checks": {
+  "coverage": 1.0,
+  "blocking": 0,
+  "by_kind": {},
+  "ok": true
+ },
+ "limits": [
+  "核验为机械检查（数字、引用、编号、否定、术语），流畅度与语义需人工确认"
+ ],
+ "bilingual": "bilingual.md",
+ "translation": "translation.md",
+ "glossary": "glossary_locked.csv",
+ "checks_report": "checks.json",
+ "segments": "segments.json",
+ "contract_fields_unmapped": []
+}

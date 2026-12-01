@@ -1,0 +1,12 @@
+{
+ "_comment": "合成示例：说明输入字段，不对应任何真实论文。",
+ "case_id": "example-translate-001",
+ "pdf": "paper.pdf",
+ "output_contract": {
+  "bilingual": "paragraph-level bilingual alignment",
+  "translation": "Chinese translation",
+  "glossary": "locked term base",
+  "checks": "verification report",
+  "segments": "segment table with page anchors"
+ }
+}

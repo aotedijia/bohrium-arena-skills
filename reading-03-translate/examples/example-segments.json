@@ -1,0 +1,42 @@
+{
+ "_comment": "合成示例，非真实论文结果。段号为示意，原文与译文均为编造，仅用于展示切分与回填格式。",
+ "case_id": "example-translate-001",
+ "title": "An Example Paper Title for Structure Demonstration",
+ "source": {
+  "file": "paper.pdf",
+  "pages": 8,
+  "engine": "pymupdf"
+ },
+ "segments": [
+  {
+   "id": "s01-6-0",
+   "page": 1,
+   "block_id": 6,
+   "section": "Abstract",
+   "src": "We propose a lightweight method that reduces annotation cost by 40% on three benchmarks [12].",
+   "zh": "我们提出一种轻量方法，在三个基准上将标注成本降低 40% [12]。",
+   "note": "",
+   "keep": false,
+   "chars": 96,
+   "math": false
+  },
+  {
+   "id": "s01-6-1",
+   "page": 1,
+   "block_id": 6,
+   "section": "Abstract",
+   "src": "Unlike prior work, the model does not require paired data, as shown in Figure 2.",
+   "zh": "与已有工作不同，该模型不需要成对数据，如图 2 所示。",
+   "note": "",
+   "keep": false,
+   "chars": 85,
+   "math": false
+  }
+ ],
+ "stats": {
+  "segments": 2,
+  "chars": 181,
+  "pages": 8,
+  "translated": 2
+ }
+}
