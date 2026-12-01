@@ -1,0 +1,3 @@
+{"unit_id": "p05s01", "kind": "number", "before": "0.78", "after": "0.81", "reason": "负向测试：把 AUC 改写为 0.81", "hedge_change": "kept"}
+{"unit_id": "p05s01", "kind": "clarity", "before": " [12,13]", "after": "", "reason": "负向测试：删掉引用编号", "hedge_change": "kept"}
+{"unit_id": "p06s01", "kind": "grammar", "before": "may has", "after": "definitely has", "reason": "负向测试：悄悄加强断言", "hedge_change": "kept"}

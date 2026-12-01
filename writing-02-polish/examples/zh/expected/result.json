@@ -1,0 +1,48 @@
+{
+ "case_id": "example-zh-01",
+ "status": "pass",
+ "generated_at": "2026-12-01T09:14:48Z",
+ "skill": {
+  "name": "academic-language-polish",
+  "version": "1.0.0"
+ },
+ "summary": {
+  "units": 4,
+  "edited_units": 3,
+  "edits": 3,
+  "words_before": 99,
+  "words_after": 86,
+  "hard_before": 0,
+  "hard_after": 0,
+  "claims_changed": 0,
+  "term_violations_after": 0
+ },
+ "polished_text": "polished.md",
+ "change_log": "changes.csv",
+ "change_log_readable": "changes.md",
+ "terminology": "glossary.json",
+ "verification": "verify.json",
+ "uncertainty": "uncertainty.json",
+ "limits": [
+  "只做句内最小编辑，不调整段落顺序、不新增或删除段落。",
+  "不检索文献、不核实事实；引用编号与图表指向按原文保留，未与参考文献表核对。",
+  "数字与单位只校验不被改写，不校验其计算或统计正确性。",
+  "术语表由输入词表与正文定义共同构建，低频同义写法可能漏检。",
+  "限定强度按词表分级，反讽、双重否定或跨句指代可能误判。"
+ ],
+ "sources": "sources.json",
+ "contract": {
+  "polished_text": "润色后的完整摘要",
+  "change_log": "逐条修改记录",
+  "terminology": "术语表",
+  "verification": "核验结果"
+ },
+ "contract_fields": {
+  "polished_text": "polished.md",
+  "change_log": "changes.csv",
+  "terminology": "glossary.json",
+  "verification": "verify.json"
+ },
+ "contract_fields_unmapped": [],
+ "rejected_edits": []
+}

@@ -1,0 +1,10 @@
+{
+ "case_id": "example-empty-01",
+ "task": "Polish the attached draft.",
+ "genre": "abstract",
+ "draft": "   ",
+ "output_contract": {
+  "polished_text": "revised text",
+  "change_log": "edits"
+ }
+}

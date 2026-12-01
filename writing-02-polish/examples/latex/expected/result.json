@@ -1,0 +1,48 @@
+{
+ "case_id": "example-latex-01",
+ "status": "pass",
+ "generated_at": "2026-12-01T09:14:47Z",
+ "skill": {
+  "name": "academic-language-polish",
+  "version": "1.0.0"
+ },
+ "summary": {
+  "units": 5,
+  "edited_units": 4,
+  "edits": 4,
+  "words_before": 78,
+  "words_after": 77,
+  "hard_before": 3,
+  "hard_after": 0,
+  "claims_changed": 0,
+  "term_violations_after": 0
+ },
+ "polished_text": "polished.tex",
+ "change_log": "changes.csv",
+ "change_log_readable": "changes.md",
+ "terminology": "glossary.json",
+ "verification": "verify.json",
+ "uncertainty": "uncertainty.json",
+ "limits": [
+  "只做句内最小编辑，不调整段落顺序、不新增或删除段落。",
+  "不检索文献、不核实事实；引用编号与图表指向按原文保留，未与参考文献表核对。",
+  "数字与单位只校验不被改写，不校验其计算或统计正确性。",
+  "术语表由输入词表与正文定义共同构建，低频同义写法可能漏检。",
+  "限定强度按词表分级，反讽、双重否定或跨句指代可能误判。"
+ ],
+ "sources": "sources.json",
+ "contract": {
+  "revised_latex": "the full section, still compilable",
+  "change_list": "edits with reasoning",
+  "glossary": "terminology",
+  "verification": "invariance checks"
+ },
+ "contract_fields": {
+  "revised_latex": "polished.tex",
+  "change_list": "changes.csv",
+  "glossary": "glossary.json",
+  "verification": "verify.json"
+ },
+ "contract_fields_unmapped": [],
+ "rejected_edits": []
+}

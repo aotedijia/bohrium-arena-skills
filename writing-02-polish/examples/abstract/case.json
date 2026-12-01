@@ -1,0 +1,23 @@
+{
+ "case_id": "example-abstract-01",
+ "task": "Polish the abstract for submission to a clinical epidemiology journal. Keep every number, citation and abbreviation intact; unify terminology; remove promotional wording; keep the strength of the claims.",
+ "genre": "abstract",
+ "audience": "clinical epidemiology peer reviewers",
+ "target_language": "en",
+ "journal": "Journal of Clinical Epidemiology (house style: Figure, et al., en dash for ranges)",
+ "draft": "With the development of single-cell technologies, more and more attention has been paid to the immune microenvironment of hepatocellular carcinoma (HCC).\n\nHowever, the datas was collected from three hospital between 2019 to 2021, and the sample size is small (n = 1,248), which limit the generalization of our findings.\n\nWe used a 8-week follow-up and compared the outcomes of patients received immunotherapy with those received target therapy.\n\nThe results was analysed by us using single cell RNA-seq and scRNAseq data, and a novel breakthrough biomarker panel was identified, which proves that TP53 mutation drives immune evasion.\n\nIn the hepatocellular carcinoma (HCC) validation cohort, the biomarker panel consisted of 12 genes, and the AUC was 0.78 (95% CI 0.65\u20130.91) [12,13].\n\nThese findings suggests that the panel may has clinical utility, but further validation is needed before it can be used in routine practice.\n\nIn conclusion, our study provide a useful tool for risk stratification, and it is well known that early detection is important.",
+ "glossary": [
+  {"preferred": "single-cell RNA sequencing", "abbrev": "scRNA-seq",
+   "alts": ["single cell RNA-seq", "scRNAseq", "scRNA-Seq"]},
+  {"preferred": "hepatocellular carcinoma", "abbrev": "HCC", "alts": ["hepato-cellular carcinoma"]},
+  {"preferred": "targeted therapy", "alts": ["target therapy", "target therapies"]},
+  {"preferred": "biomarker panel", "alts": ["marker panel", "biomarker signature"]}
+ ],
+ "output_contract": {
+  "polished_text": "the complete revised abstract",
+  "change_log": "one row per edit with type and reason",
+  "terminology": "glossary decisions and remaining drift",
+  "verification": "invariance checks (numbers, citations, hedge strength)",
+  "uncertainty": "items the author must confirm"
+ }
+}

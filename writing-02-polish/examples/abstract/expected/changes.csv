@@ -1,0 +1,16 @@
+index,unit_id,section,type,before,after,reason,hedge_change,human_review,applied_as,row
+1,p01s01,,register,"With the development of single-cell technologies, more and more attention has been paid to",Single-cell technologies have drawn growing attention to,删除“With the development of”“more and more”两个中式开头，并把被动堆叠改为主动；说的是关注度上升，语义未变,kept,no,replace,1
+2,p02s01,,grammar,the datas was collected,data were collected,data 为复数不可数形式，datas 不是英语词；谓语改复数,kept,no,replace,2
+3,p02s01,,grammar,three hospital,three hospitals,数词后名词用复数,kept,no,replace,3
+4,p02s01,,grammar,between 2019 to 2021,between 2019 and 2021,between ... and ... 为固定搭配，年份与数字均未改动,kept,no,replace,4
+5,p02s01,,grammar,which limit the,which limits the,which 指代单数 the sample size，谓语用第三人称单数,kept,no,replace,5
+6,p02s01,,terminology,generalization of our findings,generalizability of our findings,统计语境指结果可推广的程度，用 generalizability；generalization 指归纳过程,kept,no,replace,6
+7,p03s01,,grammar,a 8-week,an 8-week,eight 以元音音素开头，冠词用 an；8 本身未改,kept,no,replace,7
+8,p03s01,,clarity,compared the outcomes of patients received immunotherapy with those received target therapy,compared outcomes between patients who received immunotherapy and those who received targeted therapy,补出关系代词 who，改为 between ... and ... 的比较结构；术语统一为 targeted therapy,kept,no,replace,8
+9,p04s01,,clarity,"The results was analysed by us using single cell RNA-seq and scRNAseq data, and a novel breakthrough biomarker panel was identified",We analysed single-cell RNA sequencing (scRNA-seq) data and identified a biomarker panel,两个被动句改主动并以 we 统一施事；三种写法合并为首次定义 single-cell RNA sequencing (scRNA-seq)；删除 novel/breakthrough 宣传语,kept,no,replace,9
+10,p04s01,,hedge,which proves that TP53 mutation drives immune evasion,which indicates that TP53 mutation may drive immune evasion,proves 为过强断言，观察性数据只能 support；改为 indicates ... may drive，基因名 TP53 保持原样,weakened,yes,replace,10
+11,p05s01,,terminology,In the hepatocellular carcinoma (HCC) validation cohort,In the validation cohort,HCC 已在首段定义，此处重复展开违反“定义一次”规则；删去冗余全称，保留验证队列的含义,kept,no,replace,11
+12,p06s01,,grammar,findings suggests,findings suggest,主语 findings 为复数，谓语不加 -s,kept,no,replace,12
+13,p06s01,,grammar,may has,may have,情态动词后接动词原形,kept,no,replace,13
+14,p07s01,,grammar,study provide,study provides,单数主语 our study 配第三人称单数谓语,kept,no,replace,14
+15,p07s01,,register,", and it is well known that early detection is important.",; early detection is important.,删除“it is well known that”空话套语并改为分号连接；论断本身未加强或削弱,kept,no,replace,15

@@ -1,0 +1,19 @@
+{
+ "case_id": "example-zh-01",
+ "task": "润色中文摘要，保持数字与结论强度不变，统一术语与标点。",
+ "genre": "abstract",
+ "audience": "中文核心期刊审稿人",
+ "target_language": "zh",
+ "draft": "随着单细胞技术的发展，越来越多的注意力被投入到肝细胞癌的免疫微环境。\n\n本研究对 1248 例患者进行了分析，采用 COX 回归模型进行分析。\n\n结果表明,该模型可能具有临床价值，但需要进一步验证。\n\n所有患者均完成了随访，中位随访时间为 36 个月。",
+ "glossary": [
+  {"preferred": "Cox 回归模型", "alts": ["COX 回归模型", "Cox模型"]},
+  {"preferred": "肝细胞癌", "alts": ["肝癌"]},
+  {"preferred": "随访", "alts": ["随诊"]}
+ ],
+ "output_contract": {
+  "polished_text": "润色后的完整摘要",
+  "change_log": "逐条修改记录",
+  "terminology": "术语表",
+  "verification": "核验结果"
+ }
+}

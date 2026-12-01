@@ -1,0 +1,5 @@
+index,unit_id,section,type,before,after,reason,hedge_change,human_review,applied_as,row
+1,p03s01,Results,grammar,A 8-fold,An 8-fold,eight 以元音音素开头，冠词用 an；数字 8 未改,kept,no,replace,1
+2,p03s02,Results,grammar,Our results is,Our results are,results 为复数主语，谓语改 are,kept,no,replace,2
+3,p04s01,Results,clarity,compared the predicted and measured values,compared predicted with measured values,compare A with B 为固定结构；去掉两个定冠词后指代仍明确,kept,no,replace,3
+4,p05s01,Results,grammar,with an uniform prior,with a uniform prior,uniform 读作 /juːnɪfɔːm/，辅音音素开头，冠词用 a,kept,no,replace,4

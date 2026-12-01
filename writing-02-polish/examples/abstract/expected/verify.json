@@ -1,0 +1,141 @@
+{
+ "status": "warn",
+ "blocking": [],
+ "warnings": [
+  {
+   "check": "claim_strength",
+   "unit_id": "p04s01",
+   "detail": "p04s01: strong -> tentative（weakened，已声明，需作者确认）"
+  }
+ ],
+ "checks": [
+  {
+   "id": "edits_applied",
+   "status": "pass",
+   "detail": "15 条修改全部落地"
+  },
+  {
+   "id": "protected_spans",
+   "status": "pass",
+   "detail": "11 处受保护片段（数值/引用/公式/标识符）全部保持原样"
+  },
+  {
+   "id": "number_values",
+   "status": "pass",
+   "detail": "无数值被改写"
+  },
+  {
+   "id": "citation_order",
+   "status": "pass",
+   "detail": "引用首次出现顺序未变"
+  },
+  {
+   "id": "claim_strength",
+   "status": "pass",
+   "detail": "1 处限定强度变化，均已声明"
+  },
+  {
+   "id": "term_regression",
+   "status": "pass",
+   "detail": "未引入新的术语漂移"
+  },
+  {
+   "id": "term_open",
+   "status": "pass",
+   "detail": "术语表全部落实"
+  },
+  {
+   "id": "diff_closure",
+   "status": "pass",
+   "detail": "改动全部可追溯到修改条目"
+  },
+  {
+   "id": "edit_budget",
+   "status": "pass",
+   "detail": "无整段重写"
+  },
+  {
+   "id": "placeholder_leak",
+   "status": "pass",
+   "detail": "无占位符或标记残留"
+  },
+  {
+   "id": "target_language",
+   "status": "pass",
+   "detail": "目标语言 en，CJK 占比 0.00"
+  },
+  {
+   "id": "lint_hard_after",
+   "status": "pass",
+   "detail": "硬错误 5 -> 0"
+  },
+  {
+   "id": "lint_regression",
+   "status": "pass",
+   "detail": "硬错误未增加"
+  }
+ ],
+ "stats": {
+  "units": 7,
+  "units_edited": 7,
+  "ops": 15,
+  "ops_by_kind": {
+   "grammar": 8,
+   "register": 2,
+   "terminology": 2,
+   "clarity": 2,
+   "hedge": 1
+  },
+  "words_before": 168,
+  "words_after": 144,
+  "protected_spans": 11,
+  "protected_gaps": 0,
+  "claims_changed": 1,
+  "unlogged_blocks": 0,
+  "hard_before": 5,
+  "hard_after": 0,
+  "soft_before": 6,
+  "soft_after": 2,
+  "term_violations_before": 4,
+  "term_violations_after": 0
+ },
+ "hedge_changes": [
+  {
+   "unit_id": "p04s01",
+   "before": 3,
+   "after": 1,
+   "before_name": "strong",
+   "after_name": "tentative",
+   "direction": "weakened",
+   "declared": true,
+   "source": "The results was analysed by us using single cell RNA-seq and scRNAseq data, and a novel breakthrough biomarker panel was identified, which proves that TP53 mutation drives immune evasion.",
+   "revised": "We analysed single-cell RNA sequencing (scRNA-seq) data and identified a biomarker panel, which indicates that TP53 mutation may drive immune evasion."
+  }
+ ],
+ "uncovered": [],
+ "term_violations": [],
+ "lint_after": {
+  "summary": {
+   "hard": 0,
+   "soft": 2,
+   "flag": 0,
+   "by_code": {
+    "nominalization_density": 2
+   },
+   "units": 7,
+   "edited_units": 7,
+   "avg_sentence_words": 20.6,
+   "long_sentences": 0
+  },
+  "issues": []
+ },
+ "coverage": {
+  "units": 7,
+  "edited_units": 7,
+  "edited_share": 1.0,
+  "tokens_added": 31,
+  "tokens_removed": 55,
+  "words_before": 168,
+  "words_after": 144
+ }
+}

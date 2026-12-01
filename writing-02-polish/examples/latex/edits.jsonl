@@ -1,0 +1,4 @@
+{"unit_id": "p03s01", "kind": "grammar", "before": "A 8-fold", "after": "An 8-fold", "reason": "eight 以元音音素开头，冠词用 an；数字 8 未改", "hedge_change": "kept"}
+{"unit_id": "p03s02", "kind": "grammar", "before": "Our results is", "after": "Our results are", "reason": "results 为复数主语，谓语改 are", "hedge_change": "kept"}
+{"unit_id": "p04s01", "kind": "clarity", "before": "compared the predicted and measured values", "after": "compared predicted with measured values", "reason": "compare A with B 为固定结构；去掉两个定冠词后指代仍明确", "hedge_change": "kept"}
+{"unit_id": "p05s01", "kind": "grammar", "before": "with an uniform prior", "after": "with a uniform prior", "reason": "uniform 读作 /juːnɪfɔːm/，辅音音素开头，冠词用 a", "hedge_change": "kept"}
