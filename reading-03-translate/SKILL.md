@@ -21,18 +21,20 @@ description: 把科研论文 PDF 翻译成可核验的中英对照结果——�
 ## 工作流（四步）
 
 ```bash
+SKILL=/skills/weekly-skill          # Skill 安装目录；本地运行时换成实际路径
+
 # 1. 切分 + 抽词：PDF -> segments.json / glossary.csv
-python src/cli.py prepare --case /input/case.json --out /app/output
+python "$SKILL/src/cli.py" prepare --case /input/case.json --out /app/output
 
 # 2. 先锁术语：把 glossary.csv 的 zh 列填上（一次请求即可，20–40 条）
 #    建议优先锁：缩写、方法名、数据集名、指标名
 
 # 3. 分批翻译：每次取一批，译完写 patch.json 回填
-python src/segment_io.py show --out /app/output --start 0 --count 15
-python src/segment_io.py apply --out /app/output --patch patch.json
+python "$SKILL/src/segment_io.py" show --out /app/output --start 0 --count 15
+python "$SKILL/src/segment_io.py" apply --out /app/output --patch patch.json
 
 # 4. 核验 + 装配：生成 bilingual.md / translation.md / checks.json / result.json
-python src/cli.py finish --case /input/case.json --out /app/output
+python "$SKILL/src/cli.py" finish --case /input/case.json --out /app/output
 ```
 
 `patch.json` 的格式是 `{"段号": "译文"}`，只按段号合并，不改变段序与原文。
