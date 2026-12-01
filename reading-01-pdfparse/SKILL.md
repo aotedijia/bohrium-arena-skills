@@ -73,10 +73,13 @@ python src/parse_document.py paper.pdf --out out
 | 情况 | 行为 |
 |---|---|
 | 找不到 PDF | `result.json` 写 `status: failed` 与原因，退出码 2 |
-| 加密/损坏 PDF | 捕获异常，写 `status: failed`，`limits` 记录错误类型 |
+| 加密 PDF（需口令） | 不尝试破解；`status: failed`，`limits` 说明"有打开口令" |
+| 损坏/空文件 | 捕获打开异常；`status: failed`，`limits` 说明"无法作为 PDF 打开" |
+| 单页损坏 | 跳过该页并记入 `warnings` 与 `limits`，其余页照常输出 |
 | 无文字层 | 记入 `scanned_pages`，`status: partial`，不编造正文 |
 | 表格无框线 | 保留题注与文本行，`tables` 为空并在 `limits` 说明 |
 | 字体导致乱码 | `norm_text` 去控制符与连字，异常字符记入 `warnings` |
+| `case.json` 带 BOM | 以 `utf-8-sig` 读取，不中断 |
 
 ## 依赖
 

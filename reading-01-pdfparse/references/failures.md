@@ -14,7 +14,10 @@
 |---|---|---|
 | `status: failed`，`no PDF found` | `case.json` 未给路径且输入目录无 PDF | 检查 `--input` 与 `case.json` 的 `pdf`/`files` 字段 |
 | 页数与 PDF 不一致 | 文件被替换或损坏 | `source.sha256_16` 与复核文件比对 |
-| 加密 PDF 打开异常 | 需要密码 | 在 `limits` 记录，退出码 2；不尝试爆破 |
+| `status: failed`，`limits` 含"有打开口令" | PDF 需要用户口令 | 不尝试破解；向材料方索取无口令版本 |
+| `status: failed`，`limits` 含"无法作为 PDF 打开" | 文件损坏、空文件或后缀不符 | 校验文件头 `%PDF-`、大小与来源 |
+| `limits` 含"第 N 页解析失败" | 单页结构损坏 | 其余页照常输出；该页需重取或人工补录 |
+| `case.json` 含 UTF-8 BOM 导致读取失败 | 编辑器保存时写入 BOM | 读取端已用 `utf-8-sig`，正常解析；自行改脚本时保留该编码 |
 
 ## 解析质量类
 
