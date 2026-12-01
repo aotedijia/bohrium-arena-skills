@@ -46,6 +46,8 @@ python <skill>/src/cli.py report --case /input/case.json \
 
 `<skill>` 是安装目录（评测环境为 `/skills/weekly-skill`）。`report` 会依次完成 apply → verify → 写文件，退出码 0 通过、1 未完成、2 核验失败、3 输入不可用。
 
+打包入口 `src/reproduce.py` 等价于上面两步的自动版：检测到 edits 文件就走 `report`，否则只跑 `prepare`，因此中途中断也留下可检查的产物。
+
 若手上只有一份整稿改后文本、没有逐条记录，用 `--revised <file>` 走差异回退路径：按句对齐后自动生成条目，仍然执行全部核验，但会在 `changes.csv` 标出"无逐条理由"。
 
 ## 输入

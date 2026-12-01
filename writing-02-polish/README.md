@@ -31,6 +31,7 @@ python src/cli.py report  --case /input/case.json --edits edits.jsonl --out /app
 SKILL.md              调用契约、改什么/不改什么、失败处理
 src/                  12 个模块，仅依赖 Python 标准库
   cli.py              prepare / report / verify / check
+  reproduce.py        打包入口：有 edits 走完整流程，没有则只出分析
   units.py            段落与句子切分、稳定 id、无损重建
   protect.py          受保护片段识别与规范化 key
   diagnose.py         硬错误、语域、直译腔、中文规则
