@@ -22,7 +22,7 @@ description: 把稿件里的引用与文献库对齐——按首次出现重排�
 
 | 内容 | 识别的字段名（任一） | 形态 |
 |---|---|---|
-| 稿件正文 | `manuscript` `draft` `text` `paper` `content` `正文` `稿件` | 字符串、段落列表，或指向 `.md/.tex/.docx` 的文件名 |
+| 稿件正文 | `manuscript` `draft` `text` `paper` `content` `正文` `稿件` | 字符串、段落列表，或指向 `.md/.tex/.docx` 的短路径 |
 | 文献库 | `references` `library` `bibliography` `bib` `文献库` `参考文献` | BibTeX / RIS / CSL-JSON / EndNote(.enw) / RefWorks-CNKI / 纯文本列表，或文件名 |
 | 目标格式 | `style` `citation_style` `target_style` `格式` | `gbt7714` `apa` `vancouver` `ieee` `nature` |
 
@@ -147,5 +147,7 @@ python src/cli.py finish --case examples/numeric/case.json --out /tmp/out
 ```
 
 `examples/numeric` 演示编号错乱＋DOI 重复＋预印本重复＋未引用条目；`examples/apa` 演示 RIS 输入与
-著者—年制；`examples/negative` 演示未解析引用导致的 fail；`examples/edge` 演示空文献库导致的退出码 3。
-`python tools/check_examples.py` 会重跑四个示例并与 `expected/` 比对。
+著者—年制；`examples/endnote` 演示 EndNote 标签与中英混排文献表；`examples/negative` 演示未解析引用导致
+的 fail；`examples/edge` 演示空文献库导致的退出码 3。
+`python tools/check_examples.py` 会重跑五个示例并与 `expected/` 比对，另外检查三种输入形态
+（短正文、`.docx` 路径、`APA（第7版）` 这类格式写法）。

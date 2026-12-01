@@ -13,6 +13,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,6 +26,69 @@ DEMOS = [
     ("edge", 3, ["result.json"]),
 ]
 STRIP = ("generated_at",)
+
+BIB = """@article{Zhang2020,
+  author = {Zhang, Wei and Chen, Yu},
+  title = {Immune microenvironment of liver cancer},
+  journal = {Hepatology},
+  year = {2020}, volume = {42}, number = {1}, pages = {1--9}
+}
+"""
+RIS = """TY  - JOUR
+AU  - Smith, John
+TI  - Immune profiling in liver cancer
+JO  - Hepatology
+PY  - 2020
+VL  - 72
+SP  - 1
+EP  - 9
+ER  - 
+"""
+
+
+def _run_case(case, tmp, extra_files=None):
+    for name, content in (extra_files or {}).items():
+        (Path(tmp) / name).write_text(content, encoding="utf-8")
+    case_path = Path(tmp) / "case.json"
+    case_path.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
+    out = Path(tmp) / "out"
+    proc = subprocess.run([sys.executable, str(SRC), "finish", "--case", str(case_path),
+                           "--out", str(out)], capture_output=True, text=True, encoding="utf-8")
+    result = {}
+    if (out / "result.json").is_file():
+        result = json.loads((out / "result.json").read_text(encoding="utf-8"))
+    return proc.returncode, out, result
+
+
+def check_shapes():
+    """Case shapes the official inputs may take, kept out of examples/ to stay inside the file budget."""
+    problems = []
+    with tempfile.TemporaryDirectory(prefix="refs-shapes-") as tmp:
+        code, _out, _res = _run_case({"case_id": "short", "manuscript": "Immune profiling predicts outcome [1].\n",
+                                      "references": RIS}, tmp)
+        if code != 0:
+            problems.append("short-manuscript exit %d" % code)
+    with tempfile.TemporaryDirectory(prefix="refs-shapes-") as tmp:
+        doc = ("<?xml version='1.0' encoding='UTF-8'?><w:document xmlns:w='http://schemas.openxmlformats.org/"
+               "wordprocessingml/2006/main'><w:body><w:p><w:r><w:t>Immune profiling predicts outcome [1]."
+               "</w:t></w:r></w:p></w:body></w:document>")
+        with zipfile.ZipFile(str(Path(tmp) / "manuscript.docx"), "w") as zf:
+            zf.writestr("word/document.xml", doc)
+        code, out, _res = _run_case({"case_id": "docx", "manuscript": "manuscript.docx",
+                                     "references": BIB}, tmp)
+        if code != 0:
+            problems.append("docx exit %d" % code)
+        elif "Immune profiling" not in (out / "manuscript.md").read_text(encoding="utf-8"):
+            problems.append("docx text not carried over")
+    with tempfile.TemporaryDirectory(prefix="refs-shapes-") as tmp:
+        code, _out, res = _run_case({"case_id": "style", "style": "APA（第7版）",
+                                     "manuscript": "Immune profiling predicts outcome (Smith, 2020).\n",
+                                     "references": RIS}, tmp)
+        if code != 0:
+            problems.append("style-alias exit %d" % code)
+        elif (res.get("style") or {}).get("applied") != "apa":
+            problems.append("style-alias applied %s" % (res.get("style") or {}).get("applied"))
+    return problems
 
 
 def normalise(path):
@@ -75,6 +139,10 @@ def main(argv):
         print("%-9s %s%s" % (name, "ok" if update else ("ok" if ok else "FAIL"), "" if ok else "  " + note))
         if not ok:
             failed += 1
+    problems = check_shapes()
+    print("%-9s %s" % ("shapes", "ok" if not problems else "FAIL  " + "; ".join(problems)))
+    if problems:
+        failed += 1
     return 1 if failed else 0
 
 

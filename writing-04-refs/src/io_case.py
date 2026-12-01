@@ -6,6 +6,7 @@ where it found what. A missing manuscript or library is an error with a reason, 
 from __future__ import annotations
 
 import json
+import os
 import re
 from pathlib import Path
 
@@ -63,18 +64,42 @@ def _walk(node, path=""):
         yield path, node
 
 
-def _extract_text(case):
+LIBRARY_SIG = re.compile(r"@\w+\s*[{(]|^TY  - |^%[0-9A-Z@]\s|^(?:RT|A1|T1)\s{1,3}\S", re.M)
+
+
+def _looks_like_library(text):
+    return bool(LIBRARY_SIG.search(text or ""))
+
+
+def _read_side_file(value, base_dir):
+    """A short value that names a readable file is a pointer, not content."""
+    if not isinstance(value, str) or len(value) > 400 or "\n" in value:
+        return ""
+    if os.path.splitext(value)[1].lower() not in materials.SUFFIXES:
+        return ""
+    for candidate in ([Path(base_dir) / value] if base_dir else []) + [Path(value)]:
+        if candidate.is_file():
+            text, _kind = materials.read_any(candidate)
+            return text or ""
+    return ""
+
+
+def _extract_text(case, base_dir=None):
     for key in TEXT_KEYS:
         if key in case:
-            text = _textify(case[key]).strip()
-            if len(text) >= 40:
+            raw = case[key]
+            text = _read_side_file(raw, base_dir) or _textify(raw)
+            text = text.strip()
+            if len(text) >= 10 and not _looks_like_library(text):
                 return "/" + key, text
     best = None
     for path, value in _walk(case):
-        if isinstance(value, str) and len(value) >= 200:
+        if isinstance(value, str) and len(value) >= 60:
             if re.match(r"^(?:https?://|[A-Za-z]:\\|/)", value.strip()):
                 continue
             if not re.search(r"[A-Za-z\u4e00-\u9fff]", value):
+                continue
+            if _looks_like_library(value):
                 continue
             if best is None or len(value) > len(best[1]):
                 best = (path, value)
@@ -133,7 +158,7 @@ def load(case_path, task_path=None):
             task_text = read_text(candidate)
             break
 
-    text_path, text = _extract_text(case)
+    text_path, text = _extract_text(case, path.parent)
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     lib_path, lib_value = _extract_library(case, path.parent)
     records, parse_errors, lib_format = parsers.parse_library(lib_value, path.parent)

@@ -35,10 +35,16 @@ TYPE_MARK_ZH = {"article": "J", "book": "M", "incollection": "M", "inproceedings
 
 
 def resolve_style(value):
+    """Accept `apa`, `APA 7th`, `APA（第7版）`, `GB/T 7714—2015`, `国标` and similar spellings."""
     if not value:
         return "gbt7714"
-    key = str(value).strip().lower()
-    return ALIASES.get(key, key if key in STYLES else "gbt7714")
+    key = re.sub(r"\s+", "", str(value).strip().lower())
+    for needle, style in (("gb/t", "gbt7714"), ("gbt", "gbt7714"), ("7714", "gbt7714"),
+                          ("国标", "gbt7714"), ("apa", "apa"), ("vancouver", "vancouver"),
+                          ("ieee", "ieee"), ("nature", "nature")):
+        if needle in key:
+            return style
+    return key if key in STYLES else "gbt7714"
 
 
 def _gap(value, placeholder="--"):

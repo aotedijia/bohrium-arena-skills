@@ -45,8 +45,10 @@ tools/check_examples.py  重跑示例并比对
 python tools/check_examples.py
 # numeric   ok
 # apa       ok
+# endnote   ok
 # negative  ok
 # edge      ok
+# shapes    ok
 ```
 
 ## 已知边界
