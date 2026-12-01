@@ -1,0 +1,40 @@
+{
+ "_comment": "合成示例，非真实论文结果。断言的原文、页码与证据均为编造，仅用于展示字段与序列化结构。",
+ "source": {
+  "title": "An Example Paper Title for Structure Demonstration",
+  "authors": ["Example Author"],
+  "year": 2025,
+  "doi": "10.0000/example.2025.001",
+  "arxiv_id": "2501.00001",
+  "file": "paper.pdf",
+  "pages": 8,
+  "sha256_16": "0000000000000000"
+ },
+ "claims": [
+  {
+   "id": "c001",
+   "text": "The example method reduces annotation cost by 40% on three benchmarks.",
+   "subject": {"label": "the example method", "type": "method"},
+   "relation": "reduces",
+   "object": {"label": "annotation cost (40%)", "type": "metric"},
+   "qualifiers": {"condition": "three public benchmarks", "scope": "supervised setting"},
+   "evidence": {"quote": "the example method reduces annotation cost by 40% on three benchmarks",
+                "page": 1, "block_id": 6, "section": "Abstract", "type": "direct"},
+   "confidence": {"basis": "Abstract 与表 1", "level": "high"},
+   "draft": false
+  },
+  {
+   "id": "c002",
+   "text": "The example model does not require paired data, unlike prior work.",
+   "subject": {"label": "the example model", "type": "model"},
+   "relation": "requires",
+   "object": {"label": "unpaired data only", "type": "condition"},
+   "qualifiers": {"condition": "training", "scope": ""},
+   "evidence": {"quote": "the model does not require paired data",
+                "page": 3, "block_id": 21, "section": "3. Method", "type": "direct"},
+   "confidence": {"basis": "§3 第 2 段", "level": "medium"},
+   "draft": true
+  }
+ ],
+ "stats": {"claims": 2, "drafts": 1, "pages": 8}
+}

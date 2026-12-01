@@ -1,0 +1,35 @@
+{
+ "_comment": "合成示例，非真实论文结果。用于说明 result.json 的字段与合同装配方式。",
+ "case_id": "example-nanopub-001",
+ "status": "partial",
+ "title": "An Example Paper Title for Structure Demonstration",
+ "stats": {
+  "claims": 2,
+  "accepted": 2,
+  "rejected": 0,
+  "drafts": 1,
+  "nanopublications": 2
+ },
+ "checks": {
+  "validation_ok": true,
+  "blocking": 0,
+  "warnings": 2,
+  "trig_ok": true,
+  "rdf_ok": true,
+  "triples": 70,
+  "graphs": 8,
+  "by_reason": {
+   "warn:仍标记为": 1,
+   "warn:依据缺失": 0
+  }
+ },
+ "limits": [
+  "1 条断言仍为草稿（draft=true），其结构未经人工确认",
+  "断言正确性由 relation 类型约束与证据子串匹配保证，语义仍需人工确认"
+ ],
+ "nanopublications": "nanopubs.trig",
+ "claims": "claims.json",
+ "validation": "validation.json",
+ "evidence": "claims.csv",
+ "contract_fields_unmapped": []
+}

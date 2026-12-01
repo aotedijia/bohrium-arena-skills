@@ -1,0 +1,11 @@
+{
+ "_comment": "合成示例：说明输入字段，不对应任何真实论文。",
+ "case_id": "example-nanopub-001",
+ "pdf": "paper.pdf",
+ "output_contract": {
+  "nanopublications": "TriG serialization",
+  "claims": "atomic claims with evidence",
+  "validation": "per-claim checks",
+  "evidence": "claim/evidence table"
+ }
+}
