@@ -41,3 +41,12 @@ Taken together, the atlas studies are small and never place microenvironment fea
 1. We build a response model that fuses single-cell immune features with 12 clinical variables, trained and validated in 1,248 patients, reaching an internal-validation AUC of 0.86 (Evidence: Fig. 2, Table 1).
 2. The model keeps its discrimination in an independent external cohort of 312 patients, with an AUC of 0.83, 0.14 above the PD-L1 baseline (Evidence: Fig. 2).
 3. In the PD-L1-low subgroup the model holds an AUC of 0.82 while the baseline falls to 0.58, showing that atlas features add information where PD-L1 fails (Evidence: Table 2, Section 3.2).
+
+## References
+
+Liu, F., & Xu, J. (2023). External validation of immunotherapy biomarkers: a systematic review. Journal of Immunotherapy, 46(5), 201–213. https://doi.org/10.1097/cji.0000000000000456
+Zhang, W., & Chen, Y. (2021). Single-cell atlas of the liver cancer immune microenvironment. Hepatology, 74(3), 1201–1216. https://doi.org/10.1002/hep.31842
+Li, N., & Zhou, M. (2019). T cell exhaustion predicts response to checkpoint blockade. Cancer Cell, 36(2), 145–159. https://doi.org/10.1016/j.ccell.2019.06.004
+Wang, L., Zhao, H., & Smith, J. A. (2020). Radiomics predicts immunotherapy response in hepatocellular carcinoma. Radiology, 297(1), 112–121. https://doi.org/10.1148/radiol.2020192841
+Xu, H., & Ma, L. (2018). Machine learning in liver cancer prognosis. Briefings in Bioinformatics, 19(6), 1102–1114. https://doi.org/10.1093/bib/bby031
+Chen, Y., & Park, S. (2022). Multi-omics integration improves response prediction. Nature Communications, 13, 4412. https://doi.org/10.1038/s41467-022-32154-9

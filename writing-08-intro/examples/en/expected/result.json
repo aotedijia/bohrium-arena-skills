@@ -1,5 +1,5 @@
 {
- "bibliography": null,
+ "bibliography": "bibliography.md",
  "case_id": "example-intro-en-01",
  "citations": "citations.json",
  "contract": {

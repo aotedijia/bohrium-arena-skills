@@ -42,7 +42,12 @@ def scan(text, index):
 
 
 def order(doc, index):
-    """Record ids in the order their markers appear in the document."""
+    """Record ids in document order: markers first, then refs typed as author-year prose.
+
+    A manuscript that cites `(Zhang et al., 2021)` in its text carries no `[@id]` marker, but the
+    reference is still part of the document — its id is declared in the item's `refs`. Without this
+    fallback the bibliography would come out empty for every author-year draft.
+    """
     out = []
     items = (doc["background"] + [w for g in doc["groups"] for w in g["works"]]
              + [doc["gap"]] + doc["contributions"])
@@ -52,6 +57,9 @@ def order(doc, index):
                 rid = index.get(key.lower())
                 if rid and rid not in out:
                     out.append(rid)
+        for rid in item.get("refs") or []:
+            if rid not in out:
+                out.append(rid)
     return out
 
 
