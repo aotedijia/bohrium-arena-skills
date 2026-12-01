@@ -1,0 +1,75 @@
+{
+ "_comment": "合成示例，非真实论文结果。论文题为占位标题，笔记文本为编造的示意图句子，仅用于说明 result.json 的结构与合同字段装配方式。",
+ "case_id": "example-notes-001",
+ "status": "success",
+ "title": "An Example Paper Title for Structure Demonstration",
+ "pages": 8,
+ "stats": {
+  "notes": 9,
+  "sections": 3,
+  "with_anchor": 9,
+  "pages": 8
+ },
+ "checks": {
+  "anchors_ok": true,
+  "notes": 9,
+  "checked": 9,
+  "parse_coverage": 0.9812
+ },
+ "limits": [
+  "章节要点为抽取式（原文句子），未做改写；改写后需重跑 notes_check"
+ ],
+ "artifacts": [
+  "anchors.csv",
+  "card.json",
+  "notes.json",
+  "notes.md",
+  "outline.md",
+  "parsed.json",
+  "uncertainties.json"
+ ],
+ "card": {
+  "research_question": [
+   {
+    "kind": "research_question",
+    "text": "This example sentence states the goal of the paper.",
+    "page": 1,
+    "block_id": 3,
+    "section": "card"
+   }
+  ],
+  "data": [
+   {
+    "kind": "data",
+    "text": "This example sentence describes the dataset used.",
+    "page": 2,
+    "block_id": 12,
+    "section": "card"
+   }
+  ],
+  "method": [
+   {
+    "kind": "method",
+    "text": "This example sentence describes the model components.",
+    "page": 3,
+    "block_id": 21,
+    "section": "card"
+   }
+  ],
+  "findings": [
+   {
+    "kind": "finding",
+    "text": "This example sentence reports a result with 97.1% coverage.",
+    "page": 6,
+    "block_id": 40,
+    "section": "card"
+   }
+  ],
+  "limitations": []
+ },
+ "notes": "notes.json",
+ "evidence": "anchors.csv",
+ "uncertainties": "uncertainties.json",
+ "sections": "outline.md",
+ "contract_fields_unmapped": []
+}

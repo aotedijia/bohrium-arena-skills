@@ -1,0 +1,12 @@
+{
+ "_comment": "合成示例：说明输入字段，不对应任何真实论文；example-result.json 中的笔记内容为编造的占位文本，仅用于展示结构。",
+ "case_id": "example-notes-001",
+ "pdf": "paper.pdf",
+ "output_contract": {
+  "notes": "structured section notes",
+  "card": "paper card with five fields",
+  "evidence": "anchor table for every note",
+  "uncertainties": "unreported items and limits",
+  "sections": "section outline"
+ }
+}
