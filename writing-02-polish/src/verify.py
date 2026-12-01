@@ -268,10 +268,13 @@ def run(doc, revised, rows, applied, rejected, glossary, meta):
     after_issues = diagnose.run(revised, language)
     after_sum = diagnose.summarize(after_issues, revised)
     before_sum = meta.get("lint_before") or {}
+    remaining_hard = [i for i in after_issues if i["severity"] == "hard"]
     add("lint_hard_after", after_sum["hard"] == 0,
         "硬错误 %d -> %d" % (before_sum.get("hard", 0), after_sum["hard"]),
         [{"unit_id": i["unit_id"], "detail": "%s: %s" % (i["code"], i["message"])}
-         for i in after_issues if i["severity"] == "hard"],
+         for i in remaining_hard[:15]] +
+        ([{"detail": "另有 %d 条硬错误，见 diagnose.json" % (len(remaining_hard) - 15)}]
+         if len(remaining_hard) > 15 else []),
         WARN_CODE)
     worse = after_sum["hard"] > before_sum.get("hard", 0)
     add("lint_regression", not worse,

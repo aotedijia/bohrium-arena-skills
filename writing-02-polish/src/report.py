@@ -257,14 +257,18 @@ def write_qa(out_dir, case, doc, revised, rows, rejected, glossary_payload, veri
 
     if verification["blocking"]:
         lines += ["", "## 阻断项（必须处理）", ""]
-        for item in verification["blocking"]:
+        for item in verification["blocking"][:12]:
             lines.append("- `%s` %s：%s" % (item.get("check"), item.get("unit_id", "-"),
                                             item.get("detail", "")))
+        if len(verification["blocking"]) > 12:
+            lines.append("- ……共 %d 条，完整清单见 verify.json" % len(verification["blocking"]))
     if verification["warnings"]:
         lines += ["", "## 提醒项", ""]
-        for item in verification["warnings"]:
+        for item in verification["warnings"][:12]:
             lines.append("- `%s` %s：%s" % (item.get("check"), item.get("unit_id", "-"),
                                             item.get("detail", "")))
+        if len(verification["warnings"]) > 12:
+            lines.append("- ……共 %d 条，完整清单见 verify.json" % len(verification["warnings"]))
     if verification.get("hedge_changes"):
         lines += ["", "## 限定强度变化", "",
                   "| 句 | 原文强度 | 改后强度 | 方向 |", "|---|---|---|---|"]
