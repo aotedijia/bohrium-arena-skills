@@ -1,0 +1,23 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# 运行产物：解析结果体积大，且随输入变化，不入库
+*/out/
+*/output/
+*/work/
+**/parsed.json
+**/fulltext.md
+**/evidence.csv
+**/run_report.json
+*.png
+*.pdf
+
+# 个人配置与令牌
+.env
+*.env
+token
+credentials*

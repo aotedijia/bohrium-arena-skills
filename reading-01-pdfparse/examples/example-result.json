@@ -1,0 +1,44 @@
+{
+ "_note": "合成示例，用一份 6 页虚构 PDF 演示输出形状；数字与文本均为示意，不是任何真实论文或平台案例的结果。",
+ "case_id": "synthetic-demo-001",
+ "status": "success",
+ "title": "A Synthetic Two-Column Paper for Interface Demonstration",
+ "pages": 6,
+ "artifacts": [
+  "parsed.json",
+  "outline.md",
+  "fulltext.md",
+  "evidence.csv",
+  "run_report.json",
+  "tables/table-p03-01.md",
+  "figures/f1-p02.png"
+ ],
+ "checks": {
+  "chars_kept": 18240,
+  "chars_blocks": 18290,
+  "chars_on_page": 18720,
+  "coverage": 0.977,
+  "body_coverage": 0.974,
+  "order_violations": 0,
+  "blocks_with_evidence": 96,
+  "tables": 1,
+  "figures": 1,
+  "sections": 7,
+  "captions": 3,
+  "references": 14
+ },
+ "limits": [
+  "字符覆盖 97.70%，低于 100%，需人工复核缺字页",
+  "图内小字已并入图块，不作为正文输出",
+  "表格合并单元格按检测到的网格输出，跨页续表不自动拼接"
+ ],
+ "parsed_document": "parsed.json",
+ "sections": "outline.md",
+ "evidence": "evidence.csv",
+ "tables": ["tables/table-p03-01.md"],
+ "uncertainties": [
+  "字符覆盖 97.70%，低于 100%，需人工复核缺字页",
+  "图内小字已并入图块，不作为正文输出",
+  "表格合并单元格按检测到的网格输出，跨页续表不自动拼接"
+ ]
+}

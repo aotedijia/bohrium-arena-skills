@@ -1,0 +1,12 @@
+{
+ "_note": "合成示例，仅示范 case.json 的字段形状；不是平台案例，也不含任何真实答案。",
+ "case_id": "synthetic-demo-001",
+ "pdf": "paper.pdf",
+ "output_contract": {
+  "parsed_document": "json",
+  "sections": "outline",
+  "evidence": "csv",
+  "tables": "files",
+  "uncertainties": "list"
+ }
+}
