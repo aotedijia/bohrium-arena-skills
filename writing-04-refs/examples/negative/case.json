@@ -1,0 +1,14 @@
+{
+ "case_id": "example-negative-01",
+ "task": "Renumber the citations in Vancouver style and check that every citation has a matching reference.",
+ "style": "vancouver",
+ "target_language": "en",
+ "manuscript": "# Introduction\n\nImmune profiling improves risk stratification [1]. A recent trial confirmed the same benefit [9].\n\n# Methods\n\nWe enrolled 320 patients (Smith, 2020) and followed them for a median of 41 months.\n\n# Discussion\n\nThe effect persisted after adjustment for stage [1], although the effect size was smaller than reported.\n\n# References\n\n(to be rebuilt)",
+ "references": "library.json",
+ "output_contract": {
+  "revised_manuscript": "renumbered manuscript",
+  "reference_list": "Vancouver reference list",
+  "consistency_check": "citations vs reference list",
+  "uncertainty": "items needing the author"
+ }
+}

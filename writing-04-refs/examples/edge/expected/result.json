@@ -1,0 +1,19 @@
+{
+ "bibliography": null,
+ "case_id": null,
+ "change_log": null,
+ "contract_fields": {},
+ "contract_fields_unmapped": [],
+ "error": {
+  "code": "case_missing",
+  "detail": {
+   "path": "C:\\Users\\象龟\\Desktop\\boer\\bohrium\\repo\\writing-04-refs\\examples\\edge\\case.json"
+  },
+  "message": "输入文件不存在: C:\\Users\\象龟\\Desktop\\boer\\bohrium\\repo\\writing-04-refs\\examples\\edge\\case.json"
+ },
+ "limits": [
+  "输入不可用，未产出稿件与文献表。"
+ ],
+ "manuscript": null,
+ "status": "failed"
+}

@@ -1,0 +1,15 @@
+{
+ "case_id": "example-apa-01",
+ "task": "Check the author-year citations against the reference library, merge duplicate RIS records, and format the reference list in APA 7.",
+ "style": "apa",
+ "target_language": "en",
+ "manuscript": "# Introduction\n\nTumour heterogeneity has been mapped at single-cell resolution (Zhang et al., 2021). Single-cell profiling of the immune microenvironment reported a weaker association (Li & Zhou, 2019), in line with T cell exhaustion markers (Wang et al., 2020).\n\n# Methods\n\nSamples were collected between 2019 and 2021. Cohort composition may bias prognostic estimates (Liu & Xu, 2022).\n\n# Discussion\n\nOur findings agree with reports of intratumoral heterogeneity (Zhang et al., 2021), although sampling differences remain (Chen & Park, 2018).\n\n# References\n\n(to be rebuilt)",
+ "references": "library.ris",
+ "output_contract": {
+  "revised_manuscript": "manuscript with checked citations",
+  "reference_list": "APA 7th reference list",
+  "dedupe_report": "duplicate records and merge basis",
+  "consistency_check": "citation and bibliography checks",
+  "uncertainty": "items needing the author"
+ }
+}

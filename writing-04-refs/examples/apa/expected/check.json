@@ -1,0 +1,152 @@
+{
+ "blocking": [],
+ "checks": [
+  {
+   "detail": "6 处引用全部落到文献条目",
+   "id": "citations_resolved",
+   "status": "pass"
+  },
+  {
+   "detail": "无歧义引用",
+   "id": "citation_unambiguous",
+   "status": "pass"
+  },
+  {
+   "detail": "同一引用内无重复条目",
+   "id": "no_duplicate_numbers",
+   "status": "pass"
+  },
+  {
+   "detail": "编号连续且按首次出现排序",
+   "id": "numbering_continuous",
+   "status": "pass"
+  },
+  {
+   "detail": "1 条文献未被引用",
+   "id": "no_unused_entries",
+   "status": "fail"
+  },
+  {
+   "detail": "正文引用形式与目标制式一致",
+   "id": "system_consistent",
+   "status": "pass"
+  },
+  {
+   "detail": "条目基本字段齐全",
+   "id": "metadata_complete",
+   "status": "pass"
+  },
+  {
+   "detail": "6 条引用句与文献题名有词面重合",
+   "id": "claim_support",
+   "status": "pass"
+  },
+  {
+   "detail": "5 条文献已按目标格式输出",
+   "id": "bibliography_written",
+   "status": "pass"
+  }
+ ],
+ "claims": [
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "(Zhang et al., 2021)",
+   "record_id": "r001",
+   "score": 0.25,
+   "shared_terms": [
+    "heterogeneity"
+   ],
+   "title": "Intratumoral heterogeneity of hepatocellular carcinoma",
+   "unit_id": "p02s01",
+   "verdict": "weak"
+  },
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "(Li & Zhou, 2019)",
+   "record_id": "r002",
+   "score": 0.667,
+   "shared_terms": [
+    "immune",
+    "microenvironment",
+    "profiling",
+    "single-cell"
+   ],
+   "title": "Single-cell profiling of the immune microenvironment in liver cancer",
+   "unit_id": "p02s02",
+   "verdict": "lexical_match"
+  },
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "(Wang et al., 2020)",
+   "record_id": "r003",
+   "score": 0.5,
+   "shared_terms": [
+    "cell",
+    "exhaustion"
+   ],
+   "title": "T cell exhaustion in hepatocellular carcinoma",
+   "unit_id": "p02s02",
+   "verdict": "lexical_match"
+  },
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "(Liu & Xu, 2022)",
+   "record_id": "r004",
+   "score": 0.6,
+   "shared_terms": [
+    "cohort",
+    "composition",
+    "prognostic"
+   ],
+   "title": "Cohort composition affects prognostic associations",
+   "unit_id": "p04s02",
+   "verdict": "lexical_match"
+  },
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "(Zhang et al., 2021)",
+   "record_id": "r001",
+   "score": 0.5,
+   "shared_terms": [
+    "heterogeneity",
+    "intratumoral"
+   ],
+   "title": "Intratumoral heterogeneity of hepatocellular carcinoma",
+   "unit_id": "p06s01",
+   "verdict": "lexical_match"
+  },
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "(Chen & Park, 2018)",
+   "record_id": "r005",
+   "score": 0.25,
+   "shared_terms": [
+    "sampling"
+   ],
+   "title": "Sampling bias in tumour sequencing",
+   "unit_id": "p06s01",
+   "verdict": "weak"
+  }
+ ],
+ "stats": {
+  "ambiguous": 0,
+  "bib_warnings": 0,
+  "bibliography": 5,
+  "cited": 5,
+  "claims_checked": 6,
+  "claims_weak": 0,
+  "missing": 0,
+  "numbers": 0,
+  "occurrences": 6,
+  "records": 6,
+  "unused": 1
+ },
+ "status": "warn",
+ "warnings": [
+  {
+   "check": "no_unused_entries",
+   "detail": "未引用: Biomarkers for early detection of liver cancer (2017)",
+   "record_id": "r007"
+  }
+ ]
+}

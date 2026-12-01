@@ -1,0 +1,37 @@
+[
+ {
+  "id": "smith2020",
+  "type": "article-journal",
+  "title": "Immune profiling improves risk stratification in early breast cancer",
+  "author": [{"family": "Smith", "given": "John A."}, {"family": "Lopez", "given": "Maria"}],
+  "issued": {"date-parts": [[2020]]},
+  "container-title": "Journal of Clinical Oncology",
+  "volume": "38",
+  "issue": "12",
+  "page": "1320-1331",
+  "DOI": "10.1200/JCO.19.02456"
+ },
+ {
+  "id": "okafor2019",
+  "type": "article-journal",
+  "title": "Tumour-infiltrating lymphocytes and response to neoadjuvant therapy",
+  "author": [{"family": "Okafor", "given": "Chidi"}, {"family": "Berg", "given": "Anna"}],
+  "issued": {"date-parts": [[2019]]},
+  "container-title": "Annals of Oncology",
+  "volume": "30",
+  "issue": "8",
+  "page": "1281-1290",
+  "DOI": "10.1093/annonc/mdz169"
+ },
+ {
+  "id": "tanaka2021",
+  "type": "article-journal",
+  "title": "Adjuvant chemotherapy decisions in node-negative disease",
+  "author": [{"family": "Tanaka", "given": "Hiro"}],
+  "issued": {"date-parts": [[2021]]},
+  "container-title": "The Breast",
+  "volume": "58",
+  "page": "44-52",
+  "DOI": "10.1016/j.breast.2021.04.006"
+ }
+]

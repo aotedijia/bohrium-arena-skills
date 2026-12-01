@@ -1,0 +1,12 @@
+{
+ "case_id": "example-edge-empty",
+ "task": "Citations must be checked, but the case ships without a reference library.",
+ "style": "gbt7714",
+ "manuscript": "# 结果\n\n免疫浸润水平与总生存期相关[1]，该结论在多个队列中重复出现[2]。",
+ "references": [],
+ "output_contract": {
+  "revised_manuscript": "稿件",
+  "reference_list": "文献表",
+  "consistency_check": "核验"
+ }
+}

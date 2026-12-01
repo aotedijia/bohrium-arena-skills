@@ -1,0 +1,16 @@
+{
+ "case_id": "example-numeric-01",
+ "task": "把引文编号按首次出现顺序重排，合并重复条目，按 GB/T 7714—2015 输出文献表，并核对正文与文献表是否一致。",
+ "style": "gbt7714",
+ "target_language": "zh",
+ "manuscript": "# 引言\n\n肝细胞癌的免疫微环境异质性已被单细胞技术揭示[3]。多项队列研究表明，T 细胞耗竭与患者预后相关[1,2]。\n\n# 方法\n\n我们回顾性纳入 2019 至 2021 年间的 1 248 例患者，随访中位时间为 36 个月[4,5]。\n\n# 讨论\n\n上述差异可能源于测序深度与取样部位的不同[3]，也可能与队列构成有关[6]。\n\n# 参考文献\n\n（原稿文献表待整理）",
+ "references": "library.bib",
+ "output_contract": {
+  "revised_manuscript": "重排编号后的完整稿件",
+  "reference_list": "按 GB/T 7714—2015 输出的文献表",
+  "bibtex": "去重后的 BibTeX",
+  "dedupe_report": "重复条目与合并依据",
+  "change_log": "正文编号改动逐条记录",
+  "consistency_check": "正文与文献表一致性核验"
+ }
+}

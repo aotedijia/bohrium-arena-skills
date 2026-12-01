@@ -1,0 +1,55 @@
+{
+ "bibliography": "bibliography.md",
+ "bibtex": "bibliography.bib",
+ "case_id": "example-numeric-01",
+ "change_log": "changes.csv",
+ "contract": {
+  "bibtex": "去重后的 BibTeX",
+  "change_log": "正文编号改动逐条记录",
+  "consistency_check": "正文与文献表一致性核验",
+  "dedupe_report": "重复条目与合并依据",
+  "reference_list": "按 GB/T 7714—2015 输出的文献表",
+  "revised_manuscript": "重排编号后的完整稿件"
+ },
+ "contract_fields": {
+  "bibtex": "bibliography.bib",
+  "change_log": "changes.csv",
+  "consistency_check": "check.json",
+  "dedupe_report": "dedupe.json",
+  "reference_list": "bibliography.md",
+  "revised_manuscript": "manuscript.md"
+ },
+ "contract_fields_unmapped": [],
+ "dedupe": "dedupe.json",
+ "limits": [
+  "不联网核验文献真实性；条目元数据全部来自案例提供的文献库。",
+  "DOI 只做格式归一与同库比对，未解析到注册机构。",
+  "论断—文献匹配按词面重合给出线索，不判断语义支持。",
+  "编号重排只作用于数字制引用；著者—年制只做一致性与格式检查。",
+  "文献库字段缺失时按 -- 占位输出，不补造卷期页。"
+ ],
+ "manuscript": "manuscript.md",
+ "skill": {
+  "name": "citation-manager",
+  "version": "1.0.0"
+ },
+ "sources": "sources.json",
+ "status": "warn",
+ "style": {
+  "applied": "gbt7714",
+  "name": "GB/T 7714-2015",
+  "requested": "gbt7714"
+ },
+ "summary": {
+  "ambiguous": 0,
+  "changes": 3,
+  "merged": 2,
+  "missing": 0,
+  "numbers": 6,
+  "occurrences": 5,
+  "records": 7,
+  "unused": 1
+ },
+ "uncertainty": "uncertainty.json",
+ "verification": "check.json"
+}

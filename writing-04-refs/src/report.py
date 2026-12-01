@@ -1,0 +1,259 @@
+"""Write the deliverables: renumbered manuscript, formatted bibliography, change and check records."""
+from __future__ import annotations
+
+import csv
+import datetime
+import json
+import re
+from pathlib import Path
+
+import emit
+import model
+import styles
+from util import truncate, write_json, write_text
+
+SKILL_NAME = "citation-manager"
+SKILL_VERSION = "1.0.0"
+REF_HEADING = re.compile(r"(?im)^(?:#{1,6}\s*)?(?:references?|bibliography|参考文献|引用文献)\s*$")
+
+
+def manuscript_name(fmt):
+    return "manuscript.tex" if fmt == "latex" else "manuscript.md"
+
+
+def split_references(text):
+    """Separate body from an existing reference list, if any."""
+    m = REF_HEADING.search(text)
+    if not m:
+        return text.rstrip(), ""
+    return text[:m.start()].rstrip(), text[m.end():].strip()
+
+
+def build_manuscript(text, bibliography_lines, style, language, fmt="md"):
+    """LaTeX keeps its own bibliography machinery: the .bib is the deliverable, not an appendix."""
+    body, _ = split_references(text)
+    if fmt == "latex":
+        return body.rstrip() + "\n"
+    title = "参考文献" if language == "zh" else "References"
+    lines = [body, "", "## " + title, ""]
+    lines.extend(bibliography_lines)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def bibtex(records, numbers):
+    out = []
+    for rec in records:
+        num = (numbers or {}).get(rec["id"])
+        key = rec.get("key") or "ref%s" % rec["id"]
+        if num:
+            key = "%s_%02d" % (re.sub(r"[^A-Za-z0-9]", "", key) or "ref", num)
+        fields = []
+        if rec.get("authors"):
+            fields.append(("author", " and ".join(
+                "%s, %s" % (model.family_of(a), a.get("given", "")) if a.get("given") else model.family_of(a)
+                for a in rec["authors"])))
+        for name, value in (("title", rec.get("title")), ("journal", rec.get("container")),
+                            ("year", rec.get("year")), ("volume", rec.get("volume")),
+                            ("number", rec.get("issue")), ("pages", rec.get("pages")),
+                            ("publisher", rec.get("publisher")), ("doi", rec.get("doi")),
+                            ("url", rec.get("url"))):
+            if value:
+                fields.append((name, value))
+        kind = {"article": "article", "book": "book", "incollection": "incollection",
+                "inproceedings": "inproceedings", "conference": "inproceedings",
+                "thesis": "phdthesis", "report": "techreport", "preprint": "misc",
+                "dataset": "misc", "web": "misc"}.get(rec.get("type"), "misc")
+        body = ",\n".join("  %s = {%s}" % (k, v) for k, v in fields)
+        out.append("@%s{%s,\n%s\n}" % (kind, key, body))
+    return "\n\n".join(out) + "\n"
+
+
+def write_changes(out_dir, changes):
+    path = out_dir / "changes.csv"
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=["index", "unit_id", "section", "before", "after",
+                                                "old_numbers", "new_numbers", "reason"])
+        writer.writeheader()
+        for i, row in enumerate(changes, 1):
+            writer.writerow({
+                "index": i, "unit_id": row["unit_id"], "section": row.get("section", ""),
+                "before": row["before"], "after": row["after"],
+                "old_numbers": ",".join(map(str, row.get("old_numbers") or [])),
+                "new_numbers": ",".join(map(str, row.get("new_numbers") or [])),
+                "reason": row.get("reason", ""),
+            })
+    lines = ["# 正文引用改动", "", "共 %d 处。" % len(changes), "",
+             "| # | 位置 | 原文 | 改后 | 旧编号 | 新编号 |", "|---|---|---|---|---|---|"]
+    for i, row in enumerate(changes, 1):
+        lines.append("| %d | %s | `%s` | `%s` | %s | %s |" % (
+            i, row["unit_id"], truncate(row["before"], 40), truncate(row["after"], 40),
+            ",".join(map(str, row.get("old_numbers") or [])),
+            ",".join(map(str, row.get("new_numbers") or []))))
+    write_text(out_dir / "changes.md", "\n".join(lines) + "\n")
+    return path
+
+
+def write_dedupe(out_dir, records, clusters, review, stats, decisions):
+    payload = {"clusters": clusters, "review": review, "stats": stats, "decisions": decisions,
+               "records": [{k: r.get(k) for k in ("id", "title", "year", "doi", "type", "source",
+                                                  "cite_keys", "merged_from", "merge_basis", "warnings")}
+                           for r in records]}
+    write_json(out_dir / "dedupe.json", payload)
+    lines = ["# 文献去重", "",
+             "比较 %d 对，形成 %d 个簇，其中 %d 个簇发生合并，共消去 %d 条重复记录；%d 个簇待人工确认。" % (
+                 stats["pairs_compared"], stats["clusters"], stats["merged_clusters"],
+                 stats["redundant_records"], stats["review"]), "",
+             "| 簇 | 保留 | 合并 | 判据 | 置信度 | 冲突字段 |", "|---|---|---|---|---|---|"]
+    for c in clusters:
+        if len(c["record_ids"]) == 1:
+            continue
+        lines.append("| %s | %s | %s | %s | %.2f | %s |" % (
+            c["cluster_id"], c["keep"], ", ".join(c["merged_from"]), ", ".join(c["basis"]),
+            c["confidence"], ", ".join(x["field"] for x in c["conflicts"]) or "-"))
+    if review:
+        lines += ["", "## 待确认", ""]
+        for c in review:
+            lines.append("- %s: %s —— 依据 %s，冲突 %s" % (
+                c["cluster_id"], ", ".join(c["record_ids"]), ",".join(c["basis"]) or "无",
+                c["conflicts"] or "无"))
+    write_text(out_dir / "dedupe.md", "\n".join(lines) + "\n")
+    return payload
+
+
+def write_qa(out_dir, case, analysis, check_result, styles_info, records, changes, skipped):
+    stats = check_result["stats"]
+    lines = ["# 引用整理报告", "",
+             "- 案例：`%s`" % case.get("case_id"),
+             "- 目标格式：%s（%s，%s 排序）" % (styles_info["name"], styles_info["system"],
+                                          "按出现顺序" if styles_info["order"] == "appearance" else "按作者字母"),
+             "- 结果状态：**%s**" % check_result["status"],
+             "- 文献条目 %d 条，正文引用 %d 处，编号 %d 个，正文改动 %d 处" % (
+                 stats["records"], stats["occurrences"], stats["numbers"], len(changes)),
+             "", "## 校验项", "", "| 检查 | 结果 | 说明 |", "|---|---|---|"]
+    for c in check_result["checks"]:
+        lines.append("| %s | %s | %s |" % (c["id"], c["status"], truncate(c["detail"], 90)))
+    if check_result["blocking"]:
+        lines += ["", "## 阻断项", ""]
+        for item in check_result["blocking"][:12]:
+            lines.append("- `%s` %s：%s" % (item.get("check"), item.get("unit_id", "-"),
+                                            item.get("detail", "")))
+    if check_result["warnings"]:
+        lines += ["", "## 提醒项", ""]
+        for item in check_result["warnings"][:12]:
+            lines.append("- `%s` %s：%s" % (item.get("check"), item.get("unit_id", "-"),
+                                            item.get("detail", "")))
+    claims = check_result.get("claims") or []
+    if claims:
+        lines += ["", "## 论断—文献匹配（词面线索，非语义判定）", "",
+                  "| 句 | 引用 | 文献 | 重合度 | 判定 |", "|---|---|---|---|---|"]
+        for row in claims[:20]:
+            score = "-" if row["score"] is None else "%.2f" % row["score"]
+            lines.append("| %s | %s | %s | %s | %s |" % (
+                row["unit_id"], truncate(row["raw"], 20), row["record_id"], score, row["verdict"]))
+    if skipped:
+        lines += ["", "## 未改动的引用", ""]
+        for item in skipped[:10]:
+            lines.append("- %s `%s`：%s" % (item["unit_id"], item["raw"], item["reason"]))
+    if analysis.get("parse_errors"):
+        lines += ["", "## 文献库解析问题", ""]
+        for err in analysis["parse_errors"][:10]:
+            lines.append("- %s" % json.dumps(err, ensure_ascii=False))
+    write_text(out_dir / "qa.md", "\n".join(lines) + "\n")
+
+
+def write_all(out_dir, case, analysis, manuscript_text, bibliography_lines, bibli_bib, changes,
+              check_result, clusters, review, dedupe_stats, decisions, skipped, numbers, style):
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    info = styles.STYLES[style]
+    records = analysis["library"]
+
+    write_changes(out_dir, changes)
+    payload = write_dedupe(out_dir, records, clusters, review, dedupe_stats, decisions)
+    write_json(out_dir / "check.json", check_result)
+
+    manuscript = build_manuscript(manuscript_text, bibliography_lines, style, analysis["language"],
+                                  analysis["format"])
+    write_text(out_dir / manuscript_name(analysis["format"]), manuscript)
+    write_text(out_dir / "bibliography.md", "# %s\n\n%s\n" % (
+        "参考文献" if analysis["language"] == "zh" else "Reference list",
+        "\n\n".join(bibliography_lines)))
+    write_text(out_dir / "bibliography.bib", bibli_bib)
+
+    uncertain = []
+    for c in review:
+        uncertain.append({"kind": "merge_review", "cluster": c["cluster_id"],
+                          "item": ", ".join(c["record_ids"]),
+                          "why": "合并依据为 %s，置信度 %.2f" % (",".join(c["basis"]), c["confidence"]),
+                          "action": "确认合并或拆分为独立条目"})
+    for item in check_result["blocking"]:
+        uncertain.append({"kind": "blocking", "unit": item.get("unit_id", "-"),
+                          "item": item.get("detail", ""), "why": "引用未能闭环",
+                          "action": "补全文献库条目或修正正文引用"})
+    for item in skipped:
+        uncertain.append({"kind": "kept_token", "unit": item["unit_id"], "item": item["raw"],
+                          "why": item["reason"], "action": "补齐对应条目后重跑"})
+    for rec in records:
+        if "缺 DOI" in (rec.get("warnings") or []) and rec.get("type") in ("article", "inproceedings"):
+            uncertain.append({"kind": "missing_doi", "record": rec["id"],
+                              "item": rec.get("title", "")[:80],
+                              "why": "条目无 DOI，无法核验真实性",
+                              "action": "补 DOI 或人工核对"})
+    write_json(out_dir / "uncertainty.json", uncertain)
+
+    sources = {
+        "case": case.get("path"), "case_id": case.get("case_id"),
+        "manuscript_field": analysis.get("text_path"),
+        "library_field": analysis.get("library_path"),
+        "library_format": analysis.get("library_format"),
+        "style_requested": case.get("style"),
+        "style_applied": style,
+        "external_lookups": [],
+        "note": "未联网核验文献；条目元数据全部来自案例提供的文献库，正文引用按文献库匹配。",
+    }
+    write_json(out_dir / "sources.json", sources)
+
+    write_qa(out_dir, case, analysis, check_result, info, records, changes, skipped)
+
+    contract = case.get("contract") or {}
+    mapped, unmapped = {}, []
+    for key in contract:
+        ok, path = emit.map_field(key, out_dir)
+        if ok:
+            mapped[key] = path
+        else:
+            unmapped.append(key)
+
+    result = {
+        "case_id": case.get("case_id"),
+        "status": check_result["status"],
+        "generated_at": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "skill": {"name": SKILL_NAME, "version": SKILL_VERSION},
+        "style": {"requested": case.get("style"), "applied": style, "name": info["name"]},
+        "summary": {
+            "records": len(records), "occurrences": check_result["stats"]["occurrences"],
+            "numbers": len(numbers), "changes": len(changes),
+            "merged": dedupe_stats["redundant_records"], "unused": check_result["stats"]["unused"],
+            "missing": check_result["stats"]["missing"], "ambiguous": check_result["stats"]["ambiguous"],
+        },
+        "manuscript": manuscript_name(analysis["format"]),
+        "bibliography": "bibliography.md",
+        "bibtex": "bibliography.bib",
+        "change_log": "changes.csv",
+        "dedupe": "dedupe.json",
+        "verification": "check.json",
+        "uncertainty": "uncertainty.json",
+        "sources": "sources.json",
+        "limits": [
+            "不联网核验文献真实性；条目元数据全部来自案例提供的文献库。",
+            "DOI 只做格式归一与同库比对，未解析到注册机构。",
+            "论断—文献匹配按词面重合给出线索，不判断语义支持。",
+            "编号重排只作用于数字制引用；著者—年制只做一致性与格式检查。",
+            "文献库字段缺失时按 -- 占位输出，不补造卷期页。",
+        ],
+        "contract": contract,
+        "contract_fields": mapped,
+        "contract_fields_unmapped": unmapped,
+    }
+    write_json(out_dir / "result.json", result)
+    return result

@@ -1,0 +1,135 @@
+{
+ "blocking": [
+  {
+   "check": "citations_resolved",
+   "detail": "未匹配: 9",
+   "raw": "[9]",
+   "unit_id": "p02s02"
+  }
+ ],
+ "checks": [
+  {
+   "detail": "1 处引用找不到对应条目",
+   "id": "citations_resolved",
+   "status": "fail"
+  },
+  {
+   "detail": "无歧义引用",
+   "id": "citation_unambiguous",
+   "status": "pass"
+  },
+  {
+   "detail": "同一引用内无重复条目",
+   "id": "no_duplicate_numbers",
+   "status": "pass"
+  },
+  {
+   "detail": "编号连续且按首次出现排序",
+   "id": "numbering_continuous",
+   "status": "pass"
+  },
+  {
+   "detail": "2 条文献未被引用",
+   "id": "no_unused_entries",
+   "status": "fail"
+  },
+  {
+   "detail": "正文混用引用形式或与目标制式不符",
+   "id": "system_consistent",
+   "status": "fail"
+  },
+  {
+   "detail": "条目基本字段齐全",
+   "id": "metadata_complete",
+   "status": "pass"
+  },
+  {
+   "detail": "2 条引用句与所引文献题名无词面重合",
+   "id": "claim_support",
+   "status": "fail"
+  },
+  {
+   "detail": "1 条文献已按目标格式输出",
+   "id": "bibliography_written",
+   "status": "pass"
+  }
+ ],
+ "claims": [
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "[1]",
+   "record_id": "r001",
+   "score": 0.625,
+   "shared_terms": [
+    "immune",
+    "improves",
+    "profiling",
+    "risk",
+    "stratification"
+   ],
+   "title": "Immune profiling improves risk stratification in early breast cancer",
+   "unit_id": "p02s01",
+   "verdict": "lexical_match"
+  },
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "(Smith, 2020)",
+   "record_id": "r001",
+   "score": 0.0,
+   "shared_terms": [],
+   "title": "Immune profiling improves risk stratification in early breast cancer",
+   "unit_id": "p04s01",
+   "verdict": "no_overlap"
+  },
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "[1]",
+   "record_id": "r001",
+   "score": 0.0,
+   "shared_terms": [],
+   "title": "Immune profiling improves risk stratification in early breast cancer",
+   "unit_id": "p06s01",
+   "verdict": "no_overlap"
+  }
+ ],
+ "stats": {
+  "ambiguous": 0,
+  "bib_warnings": 0,
+  "bibliography": 1,
+  "cited": 1,
+  "claims_checked": 3,
+  "claims_weak": 2,
+  "missing": 1,
+  "numbers": 1,
+  "occurrences": 4,
+  "records": 3,
+  "unused": 2
+ },
+ "status": "fail",
+ "warnings": [
+  {
+   "check": "no_unused_entries",
+   "detail": "未引用: Tumour-infiltrating lymphocytes and response to neoadjuvant  (2019)",
+   "record_id": "r002"
+  },
+  {
+   "check": "no_unused_entries",
+   "detail": "未引用: Adjuvant chemotherapy decisions in node-negative disease (2021)",
+   "record_id": "r003"
+  },
+  {
+   "check": "system_consistent",
+   "detail": "出现形式: ['author_year', 'numeric']；目标制式: numeric"
+  },
+  {
+   "check": "claim_support",
+   "detail": "(Smith, 2020) 与 r001",
+   "unit_id": "p04s01"
+  },
+  {
+   "check": "claim_support",
+   "detail": "[1] 与 r001",
+   "unit_id": "p06s01"
+  }
+ ]
+}
