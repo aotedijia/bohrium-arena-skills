@@ -1,0 +1,8 @@
+{
+ "papers": [
+  {"source_id": "S1", "doi": "10.0000/example.s1", "authors": ["Example A", "Example B"],
+   "year": "2024", "license": "synthetic example, no license needed", "sha256": "0000000000000000000000000000000000000000000000000000000000000000"},
+  {"source_id": "S2", "doi": "10.0000/example.s2", "authors": ["Example C"],
+   "year": "2025", "license": "synthetic example, no license needed", "sha256": "1111111111111111111111111111111111111111111111111111111111111111"}
+ ]
+}

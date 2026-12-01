@@ -1,0 +1,14 @@
+{
+ "case_id": "example-synthetic-orr",
+ "doi": "10.0000/example.s1",
+ "title": "Synthetic example paper S1: Fe-N-C oxygen reduction in alkaline media",
+ "authors": ["Example A", "Example B"],
+ "output_contract": {
+  "knowledge_graph": "path to graph json",
+  "graph_triples": "rdf/trig export",
+  "queries": "executed queries with results and evidence",
+  "entity_alignment": "merge and conflict decisions",
+  "evidence": "node/edge provenance table",
+  "status": "success/partial/failed"
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "papers": [
+  {
+   "source_id": "S1",
+   "doi": "10.0000/example.s1",
+   "title": "Synthetic example paper S1: Fe-N-C oxygen reduction in alkaline media",
+   "authors": ["Example A", "Example B"],
+   "paragraphs": [
+    {"paragraph_id": "s1-p1", "section": "Methods", "text": "Synthetic example text, not a real study. The rotating disk electrode (RDE) measurements were performed in a three-electrode cell filled with 0.1 M KOH. The Fe-N-C catalyst was deposited on a glassy carbon disk at a loading of 0.6 mg cm-2."},
+    {"paragraph_id": "s1-p2", "section": "Results", "text": "Synthetic example text, not a real study. The Fe-N-C catalyst reached a half-wave potential of 0.82 V versus RHE in 0.1 M KOH, which is 40 mV higher than the commercial Pt/C reference measured under identical conditions."},
+    {"paragraph_id": "s1-p3", "section": "Results", "text": "Synthetic example text, not a real study. On an independent test set of five electrodes the half-wave potential varied by less than 10 mV, indicating reproducible preparation of the Fe-N-C catalyst."}
+   ]
+  },
+  {
+   "source_id": "S2",
+   "doi": "10.0000/example.s2",
+   "title": "Synthetic example paper S2: Fe-N-C oxygen reduction in acidic media",
+   "authors": ["Example C"],
+   "paragraphs": [
+    {"paragraph_id": "s2-p1", "section": "Methods", "text": "Synthetic example text, not a real study. All electrochemical data were collected with an RDE in 0.5 M H2SO4 at 1600 rpm. The Fe-N-C catalyst loading was 0.8 mg cm-2 on glassy carbon."},
+    {"paragraph_id": "s2-p2", "section": "Results", "text": "Synthetic example text, not a real study. In 0.5 M H2SO4 the Fe-N-C catalyst showed a half-wave potential of 0.75 V versus RHE, below the value obtained for the same catalyst family in alkaline electrolyte."},
+    {"paragraph_id": "s2-p3", "section": "Results", "text": "Synthetic example text, not a real study. Repeated measurements on an independent test set gave a standard deviation of 12 mV for the half-wave potential of the Fe-N-C catalyst."}
+   ]
+  }
+ ]
+}

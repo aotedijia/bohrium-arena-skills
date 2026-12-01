@@ -1,0 +1,4 @@
+# 运行只需 Python 3.10+ 标准库（json / xml.etree / csv / hashlib），无强制依赖。
+#
+# 可选：安装后会对导出的 TriG 做一次真实 RDF 解析，并在 checks.json 报告三元组与图数。
+#   pip install "rdflib>=6.0"
