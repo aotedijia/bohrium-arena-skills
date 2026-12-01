@@ -42,3 +42,40 @@ python "$SKILL/src/cli.py" finish --case "$SKILL/examples/synthetic/case.json" -
 | 两篇都写 `independent test set` | **不合并**，记 `source_scoped` 冲突：不同电极、不同电解液 |
 | 两篇的半波电位分别是 0.82 V 与 0.75 V | 两个独立 VALUE 节点，查询按来源分列，不取均值 |
 | `outperforms` 的方向 | `Fe-N-C catalyst → commercial Pt/C`，引文覆盖两端 |
+
+## 增量更新（`expected/incremental/`）
+
+只加第二篇论文时，既有节点编号不应该变。本目录存了两次构建的产物，可以直接对比：
+
+```bash
+SKILL=/skills/weekly-skill
+EX=/app/work/example
+
+# 第一步：只用 S1 建图
+python "$SKILL/src/cli.py" finish --case "$SKILL/examples/synthetic/case.json" \
+    --out "$EX/out" --sources S1
+cp "$EX/out/graph.json" "$EX/step1.json"
+
+# 第二步：两篇一起建图（registry.json 保留着第一步的编号）
+python "$SKILL/src/cli.py" finish --case "$SKILL/examples/synthetic/case.json" --out "$EX/out"
+
+python "$SKILL/tools/compare_ids.py" "$EX/step1.json" "$EX/out/graph.json"
+```
+
+实测输出：
+
+```
+build 1 nodes: 12
+build 2 nodes: 17
+preserved     : 11 live + 1 absorbed
+lost          : 0
+renamed       : 0
+gained source : 3
+  n-94ed39f814 'Fe-N-C catalyst' ['S1'] -> ['S1', 'S2'] basis=name_variant
+  n-c3372daa39 'RDE' ['S1'] -> ['S1', 'S2'] basis=abbrev_defined,name_variant
+  n-b83952dd7f 'half-wave potential' ['S1'] -> ['S1', 'S2'] basis=name_variant
+  absorbed n-a067715059 -> n-c3372daa39
+```
+
+`absorbed` 是唯一会被"吃掉"的编号：第一步里 `RDE` 与 `rotating disk electrode` 是两个节点，第二步拿到跨篇缩写依据后合成一个，被并入的编号记在 `alignment.node_collapses` 里。除此之外没有任何编号被重排或改名（`lost = 0`、`renamed = 0`）。
+

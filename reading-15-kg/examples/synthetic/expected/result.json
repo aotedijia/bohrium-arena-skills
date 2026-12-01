@@ -100,6 +100,8 @@
   "id_stability": {
    "previous_nodes": 0,
    "preserved": 0,
+   "absorbed": 0,
+   "lost": [],
    "preserved_ratio": null
   },
   "with_paragraph": 11,

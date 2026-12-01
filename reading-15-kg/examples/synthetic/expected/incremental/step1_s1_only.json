@@ -1,0 +1,520 @@
+{
+ "case_id": "example-synthetic-orr",
+ "schema": {
+  "node_types": [
+   "DATASET",
+   "MATERIAL",
+   "METHOD",
+   "METRIC",
+   "PAPER",
+   "STUDY",
+   "VALUE"
+  ],
+  "relations": [
+   "analyzes_material",
+   "evaluates_on",
+   "measures",
+   "outperforms",
+   "part_of",
+   "reports_value",
+   "uses_method"
+  ],
+  "invariants": [
+   "节点按类型+归一表述分配稳定 ID，登记于 registry.json，增量加入新论文不重编号",
+   "STUDY/DATASET/VALUE 按论文隔离，跨篇不合并",
+   "每条边带 source_id、paragraph_id 与原文短引，边不跨篇合并"
+  ]
+ },
+ "sources": [
+  {
+   "source_id": "S1",
+   "label": "material",
+   "doi": "10.0000/example.s1",
+   "title": "Synthetic example paper S1: Fe-N-C oxygen reduction in alkaline media",
+   "authors": [
+    "Example A",
+    "Example B"
+   ],
+   "year": "",
+   "license": "synthetic example, no license needed",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "paths": [
+    "material.json"
+   ],
+   "paragraphs": 3,
+   "id_source": "",
+   "notes": []
+  }
+ ],
+ "stats": {
+  "nodes": 12,
+  "edges": 7,
+  "by_type": {
+   "DATASET": 1,
+   "MATERIAL": 4,
+   "METHOD": 2,
+   "METRIC": 1,
+   "PAPER": 1,
+   "STUDY": 1,
+   "VALUE": 2
+  },
+  "by_relation": {
+   "analyzes_material": 1,
+   "evaluates_on": 1,
+   "measures": 1,
+   "outperforms": 1,
+   "part_of": 1,
+   "reports_value": 1,
+   "uses_method": 1
+  },
+  "coverage": {
+   "S1": {
+    "paragraphs": 3,
+    "paragraphs_cited": 3,
+    "ratio": 1.0,
+    "words": 109,
+    "entities_per_1k_words": 110.1
+   }
+  },
+  "cross_source_nodes": 0
+ },
+ "nodes": [
+  {
+   "node_id": "n-c4985dfc01",
+   "type": "DATASET",
+   "subtype": "cohort",
+   "label": "independent test set",
+   "scope": "source",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p3",
+     "quote": "On an independent test set of five electrodes the half-wave potential varied by less than 10 mV",
+     "surface": "independent test set",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {},
+   "confidence": "medium"
+  },
+  {
+   "node_id": "n-b5b5a90cc1",
+   "type": "MATERIAL",
+   "subtype": "reagent",
+   "label": "0.1 M KOH",
+   "scope": "concept",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p1",
+     "quote": "performed in a three-electrode cell filled with 0.1 M KOH",
+     "surface": "0.1 M KOH",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {},
+   "confidence": "medium"
+  },
+  {
+   "node_id": "n-3e343a5fe4",
+   "type": "MATERIAL",
+   "subtype": "material",
+   "label": "commercial Pt/C",
+   "scope": "concept",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p2",
+     "quote": "which is 40 mV higher than the commercial Pt/C reference measured under identical conditions",
+     "surface": "commercial Pt/C",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {},
+   "confidence": "medium"
+  },
+  {
+   "node_id": "n-94ed39f814",
+   "type": "MATERIAL",
+   "subtype": "material",
+   "label": "Fe-N-C catalyst",
+   "scope": "concept",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p1",
+     "quote": "The Fe-N-C catalyst was deposited on a glassy carbon disk at a loading of 0.6 mg cm-2.",
+     "surface": "Fe-N-C catalyst",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {},
+   "confidence": "medium"
+  },
+  {
+   "node_id": "n-cba11cea36",
+   "type": "MATERIAL",
+   "subtype": "material",
+   "label": "glassy carbon disk",
+   "scope": "concept",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p1",
+     "quote": "deposited on a glassy carbon disk at a loading of 0.6 mg cm-2",
+     "surface": "glassy carbon disk",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {},
+   "confidence": "medium"
+  },
+  {
+   "node_id": "n-c3372daa39",
+   "type": "METHOD",
+   "subtype": "assay",
+   "label": "RDE",
+   "scope": "concept",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p1",
+     "quote": "The rotating disk electrode (RDE) measurements were performed in a three-electrode cell filled with 0.1 M KOH.",
+     "surface": "RDE",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {},
+   "confidence": "medium"
+  },
+  {
+   "node_id": "n-a067715059",
+   "type": "METHOD",
+   "subtype": "assay",
+   "label": "rotating disk electrode",
+   "scope": "concept",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p1",
+     "quote": "The rotating disk electrode (RDE) measurements were performed in a three-electrode cell filled with 0.1 M KOH.",
+     "surface": "rotating disk electrode",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {},
+   "confidence": "medium"
+  },
+  {
+   "node_id": "n-b83952dd7f",
+   "type": "METRIC",
+   "subtype": "performance",
+   "label": "half-wave potential",
+   "scope": "concept",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p2",
+     "quote": "The Fe-N-C catalyst reached a half-wave potential of 0.82 V versus RHE in 0.1 M KOH",
+     "surface": "half-wave potential",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {},
+   "confidence": "medium"
+  },
+  {
+   "node_id": "n-5383a13a89",
+   "type": "VALUE",
+   "subtype": "number",
+   "label": "0.82 V",
+   "scope": "source",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p2",
+     "quote": "reached a half-wave potential of 0.82 V versus RHE in 0.1 M KOH",
+     "surface": "0.82 V",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {
+    "value": "0.82 V",
+    "metric": "half-wave potential",
+    "condition": "0.1 M KOH, Fe-N-C, RDE"
+   },
+   "confidence": "medium"
+  },
+  {
+   "node_id": "n-201302529a",
+   "type": "VALUE",
+   "subtype": "number",
+   "label": "40 mV",
+   "scope": "source",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [
+    {
+     "source_id": "S1",
+     "paragraph_id": "s1-p2",
+     "quote": "which is 40 mV higher than the commercial Pt/C reference measured under identical conditions",
+     "surface": "40 mV",
+     "strength": "direct",
+     "implicit": false
+    }
+   ],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "attributes": {
+    "value": "40 mV",
+    "metric": "potential difference",
+    "condition": "Fe-N-C 相对商业 Pt/C，0.1 M KOH"
+   },
+   "confidence": "medium"
+  },
+  {
+   "node_id": "p-31a4c0d6e7",
+   "type": "PAPER",
+   "subtype": "",
+   "label": "Synthetic example paper S1: Fe-N-C oxygen reduction in alkaline media",
+   "scope": "source",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "confidence": "high",
+   "attributes": {
+    "doi": "10.0000/example.s1",
+    "year": "",
+    "license": "synthetic example, no license needed",
+    "authors": [
+     "Example A",
+     "Example B"
+    ]
+   }
+  },
+  {
+   "node_id": "s-54f69a9975",
+   "type": "STUDY",
+   "subtype": "",
+   "label": "Example  研究",
+   "scope": "source",
+   "aliases": [],
+   "sources": [
+    "S1"
+   ],
+   "mentions": [],
+   "merge_basis": [],
+   "merge_log": [],
+   "implicit": false,
+   "confidence": "high",
+   "attributes": {
+    "source_id": "S1"
+   }
+  }
+ ],
+ "edges": [
+  {
+   "edge_id": "e-2ef4f9d1e6",
+   "type": "analyzes_material",
+   "subject": "s-54f69a9975",
+   "subject_label": "Example  研究",
+   "subject_type": "STUDY",
+   "object": "n-b5b5a90cc1",
+   "object_label": "0.1 M KOH",
+   "object_type": "MATERIAL",
+   "source_id": "S1",
+   "paragraph_id": "s1-p1",
+   "quote": "performed in a three-electrode cell filled with 0.1 M KOH",
+   "strength": "direct",
+   "polarity": "asserted",
+   "qualifiers": {}
+  },
+  {
+   "edge_id": "e-3a71af9b2b",
+   "type": "uses_method",
+   "subject": "s-54f69a9975",
+   "subject_label": "Example  研究",
+   "subject_type": "STUDY",
+   "object": "n-c3372daa39",
+   "object_label": "RDE",
+   "object_type": "METHOD",
+   "source_id": "S1",
+   "paragraph_id": "s1-p1",
+   "quote": "The rotating disk electrode (RDE) measurements were performed in a three-electrode cell",
+   "strength": "direct",
+   "polarity": "asserted",
+   "qualifiers": {}
+  },
+  {
+   "edge_id": "e-ad2613704a",
+   "type": "measures",
+   "subject": "s-54f69a9975",
+   "subject_label": "Example  研究",
+   "subject_type": "STUDY",
+   "object": "n-b83952dd7f",
+   "object_label": "half-wave potential",
+   "object_type": "METRIC",
+   "source_id": "S1",
+   "paragraph_id": "s1-p2",
+   "quote": "The Fe-N-C catalyst reached a half-wave potential of 0.82 V versus RHE in 0.1 M KOH",
+   "strength": "direct",
+   "polarity": "asserted",
+   "qualifiers": {}
+  },
+  {
+   "edge_id": "e-c130550155",
+   "type": "outperforms",
+   "subject": "n-94ed39f814",
+   "subject_label": "Fe-N-C catalyst",
+   "subject_type": "MATERIAL",
+   "object": "n-3e343a5fe4",
+   "object_label": "commercial Pt/C",
+   "object_type": "MATERIAL",
+   "source_id": "S1",
+   "paragraph_id": "s1-p2",
+   "quote": "The Fe-N-C catalyst reached a half-wave potential of 0.82 V versus RHE in 0.1 M KOH, which is 40 mV higher than the commercial Pt/C reference measured under identical conditions.",
+   "strength": "direct",
+   "polarity": "asserted",
+   "qualifiers": {}
+  },
+  {
+   "edge_id": "e-a898e90fce",
+   "type": "reports_value",
+   "subject": "s-54f69a9975",
+   "subject_label": "Example  研究",
+   "subject_type": "STUDY",
+   "object": "n-5383a13a89",
+   "object_label": "0.82 V",
+   "object_type": "VALUE",
+   "source_id": "S1",
+   "paragraph_id": "s1-p2",
+   "quote": "reached a half-wave potential of 0.82 V versus RHE in 0.1 M KOH",
+   "strength": "direct",
+   "polarity": "asserted",
+   "qualifiers": {
+    "metric": "half-wave potential",
+    "condition": "0.1 M KOH, Fe-N-C"
+   }
+  },
+  {
+   "edge_id": "e-1a637c60d9",
+   "type": "evaluates_on",
+   "subject": "s-54f69a9975",
+   "subject_label": "Example  研究",
+   "subject_type": "STUDY",
+   "object": "n-c4985dfc01",
+   "object_label": "independent test set",
+   "object_type": "DATASET",
+   "source_id": "S1",
+   "paragraph_id": "s1-p3",
+   "quote": "On an independent test set of five electrodes the half-wave potential varied by less than 10 mV",
+   "strength": "direct",
+   "polarity": "asserted",
+   "qualifiers": {}
+  },
+  {
+   "edge_id": "e-9f6cb2796b",
+   "type": "part_of",
+   "subject": "s-54f69a9975",
+   "subject_label": "Example  研究",
+   "subject_type": "STUDY",
+   "object": "p-31a4c0d6e7",
+   "object_label": "Synthetic example paper S1: Fe-N-C oxygen reduction in alkaline media",
+   "object_type": "PAPER",
+   "source_id": "S1",
+   "paragraph_id": null,
+   "quote": "",
+   "strength": "direct",
+   "polarity": "asserted",
+   "qualifiers": {
+    "note": "结构性关系：研究属于论文"
+   }
+  }
+ ],
+ "alignment": {
+  "merges": [],
+  "conflicts": [],
+  "review": [],
+  "node_collapses": []
+ }
+}

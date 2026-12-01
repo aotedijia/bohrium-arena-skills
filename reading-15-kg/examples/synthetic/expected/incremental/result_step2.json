@@ -1,0 +1,129 @@
+{
+ "case_id": "example-synthetic-orr",
+ "status": "success",
+ "stats": {
+  "nodes": 17,
+  "edges": 13,
+  "by_type": {
+   "DATASET": 2,
+   "MATERIAL": 5,
+   "METHOD": 1,
+   "METRIC": 1,
+   "PAPER": 2,
+   "STUDY": 2,
+   "VALUE": 4
+  },
+  "by_relation": {
+   "analyzes_material": 2,
+   "evaluates_on": 2,
+   "measures": 2,
+   "outperforms": 1,
+   "part_of": 2,
+   "reports_value": 2,
+   "uses_method": 2
+  },
+  "coverage": {
+   "S1": {
+    "paragraphs": 3,
+    "paragraphs_cited": 3,
+    "ratio": 1.0,
+    "words": 109,
+    "entities_per_1k_words": 100.9
+   },
+   "S2": {
+    "paragraphs": 3,
+    "paragraphs_cited": 3,
+    "ratio": 1.0,
+    "words": 97,
+    "entities_per_1k_words": 92.8
+   }
+  },
+  "cross_source_nodes": 3
+ },
+ "sources": [
+  {
+   "source_id": "S1",
+   "label": "material",
+   "doi": "10.0000/example.s1",
+   "title": "Synthetic example paper S1: Fe-N-C oxygen reduction in alkaline media",
+   "authors": [
+    "Example A",
+    "Example B"
+   ],
+   "year": "",
+   "license": "synthetic example, no license needed",
+   "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+   "paths": [
+    "material.json"
+   ],
+   "paragraphs": 3,
+   "id_source": "",
+   "notes": []
+  },
+  {
+   "source_id": "S2",
+   "label": "material",
+   "doi": "10.0000/example.s2",
+   "title": "Synthetic example paper S2: Fe-N-C oxygen reduction in acidic media",
+   "authors": [
+    "Example C"
+   ],
+   "year": "",
+   "license": "synthetic example, no license needed",
+   "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+   "paths": [
+    "material.json"
+   ],
+   "paragraphs": 3,
+   "id_source": "",
+   "notes": []
+  }
+ ],
+ "checks": {
+  "ok": true,
+  "quotes_ok": true,
+  "bad_quotes": [],
+  "signatures_ok": true,
+  "bad_signatures": [],
+  "edges_per_source": {
+   "S1": 7,
+   "S2": 6
+  },
+  "queries": 7,
+  "trig_balanced": true,
+  "rdf": {
+   "parsed": true,
+   "ok": true,
+   "triples": 233,
+   "graphs": 4
+  },
+  "id_stability": {
+   "previous_nodes": 12,
+   "preserved": 12,
+   "absorbed": 1,
+   "lost": [],
+   "preserved_ratio": 1.0
+  },
+  "with_paragraph": 11,
+  "without_paragraph": 2
+ },
+ "limits": [
+  "1 组同形/同名冲突被阻断，未合并（见 alignment.json）",
+  "实体与关系的语义正确性由引文子串校验和类型/方向约束保证，仍需人工抽查"
+ ],
+ "graph": "graph.json",
+ "graph_trig": "graph.trig",
+ "nodes": "nodes.csv",
+ "edges": "edges.csv",
+ "queries": "queries.json",
+ "alignment": "alignment.json",
+ "evidence": "edges.csv",
+ "notes": [
+  "读取 corpus-manifest.json（dict）",
+  "material.json: 顶层键 'papers' 含 2 个条目",
+  "根 DOI 与 S1 匹配，题名/作者只绑定到该篇"
+ ],
+ "knowledge_graph": "graph.json",
+ "graph_triples": "graph.trig",
+ "entity_alignment": "alignment.json"
+}

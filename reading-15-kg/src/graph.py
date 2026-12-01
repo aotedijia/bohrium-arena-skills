@@ -52,8 +52,10 @@ def _pick_label(members: list[dict]) -> str:
     return sorted(counts, key=lambda s: (-counts[s], first[s]))[0]
 
 
-def assign_nodes(clusters: list[dict], registry: Registry, docs) -> list[dict]:
+def assign_nodes(clusters: list[dict], registry: Registry, docs) -> tuple[list[dict], list[dict]]:
+    """Cluster mentions into nodes; report any registry id that was absorbed by another."""
     by_id: dict[str, dict] = {}
+    collapses: list[dict] = []
     for cluster in clusters:
         stype, subtype = cluster["type"], cluster["subtype"]
         scope = cluster["scope"]
@@ -70,6 +72,12 @@ def assign_nodes(clusters: list[dict], registry: Registry, docs) -> list[dict]:
                     ids.append(found)
             if ids:
                 node_id = max(set(ids), key=ids.count)
+                for other in sorted(set(ids) - {node_id}):
+                    collapses.append({
+                        "kept": node_id, "absorbed": other, "type": stype,
+                        "surfaces": sorted({m["surface"] for m in cluster["members"]}),
+                        "reason": "新论文提供了别名依据，两个既有节点合并为一个",
+                    })
             else:
                 node_id = "n-" + digest(stype, subtype, key(cluster["label"]))
 
@@ -115,7 +123,7 @@ def assign_nodes(clusters: list[dict], registry: Registry, docs) -> list[dict]:
         node["aliases"] = aliases
         node["confidence"] = _confidence(node)
     registry.save()
-    return sorted(by_id.values(), key=lambda n: (n["type"], n["label"].lower()))
+    return sorted(by_id.values(), key=lambda n: (n["type"], n["label"].lower())), collapses
 
 
 def _confidence(node: dict) -> str:

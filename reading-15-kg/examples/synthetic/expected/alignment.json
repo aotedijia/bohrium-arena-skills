@@ -92,5 +92,6 @@
   }
  ],
  "review": [],
+ "node_collapses": [],
  "note": "合并只认 schema 中的四种依据；无依据的相似一律不合并"
 }

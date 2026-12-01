@@ -49,7 +49,7 @@ python "$SKILL/src/cli.py" finish --case /input/case.json --out /app/output
 
 `prepare` 会打印 `sources=2 paragraphs=N`；`apply` 会打印接受/拒绝计数与拒绝原因分布；`finish` 会打印 `nodes / edges / queries / status`。若 `apply` 之后拒绝数偏高（例如 `quote_not_found`、`endpoint_not_in_quote` 多），修正工作表里被点名的行再跑一次 `apply`，不必重跑 `prepare`。
 
-**增量加入新论文**：把新论文的材料放进输入目录，重跑 `prepare` 与 `apply`，再 `finish`。节点编号登记在 `registry.json`，既有编号保持不变；`checks.id_stability` 会报告上一次的节点有多少被保留。
+**增量加入新论文**：把新论文的材料放进输入目录，重跑 `prepare` 与 `apply`，再 `finish`。节点编号登记在 `registry.json`，既有编号保持不变；`checks.id_stability` 会报告上一次构建的节点有多少被保留。若新论文提供了别名依据、使两个既有节点合并，被并入的编号记在 `alignment.json.node_collapses`（保留者不变），`tools/compare_ids.py` 可对比两次构建核实。
 
 ## 输入
 
@@ -141,7 +141,7 @@ python "$SKILL/src/cli.py" finish --case /input/case.json --out /app/output
 
 ## 核验口径
 
-`checks.json` 记录：引文是否全部命中原文（`quotes_ok`）、类型与方向是否全部合规（`signatures_ok`）、每篇边数（为 0 说明该篇没建起来）、ID 是否保持（`id_stability`）、TriG 括号是否平衡、装了 `rdflib` 时再做一次真实解析并报告三元组与图数。
+`checks.json` 记录：引文是否全部命中原文（`quotes_ok`）、类型与方向是否全部合规（`signatures_ok`）、每篇边数（为 0 说明该篇没建起来）、ID 是否保持（`id_stability`，含 `absorbed` 与 `lost`）、TriG 括号是否平衡、装了 `rdflib` 时再做一次真实解析并报告三元组与图数。
 
 `status` 取值：`success` 需要上述全通过且每篇至少一条边；`partial` 表示图可用但有未覆盖段落或未决合并；`failed` 表示没有可用段落或一条边都建不起来。
 

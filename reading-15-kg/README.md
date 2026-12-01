@@ -51,7 +51,8 @@ src/graph.py             稳定编号、节点与边装配
 src/query.py             查询模板与执行
 src/serialize.py         JSON / TriG / CSV 导出
 src/cli.py               prepare / apply / finish
-examples/synthetic/      合成示例（非真实论文，文件内标注）
+tools/compare_ids.py     对比两次构建的节点编号（增量更新核实）
+examples/synthetic/      合成示例（非真实论文，文件内标注）+ 两次构建的增量对比产物
 ```
 
 ## 设计要点
@@ -60,7 +61,7 @@ examples/synthetic/      合成示例（非真实论文，文件内标注）
 
 **边不跨篇合并。** 每条边带 `source_id` 与段落 ID，TriG 导出时按来源分图，并额外生成 `bohr:Statement` 复述节点。下游 SPARQL 查询无法悄悄把两篇的断言并成一条。
 
-**编号在首次出现时分配。** `registry.json` 记录"表述 → 节点编号"，增量加入新论文只增加节点，不重排既有编号；`checks.id_stability` 报告保留比例。
+**编号在首次出现时分配。** `registry.json` 记录"表述 → 节点编号"，增量加入新论文只增加节点，不重排既有编号；若新论文带来别名依据使两个既有节点合并，被并入的编号记在 `alignment.node_collapses`，保留者不变。`checks.id_stability` 报告保留、并入与丢失的数量，`tools/compare_ids.py` 可对两次构建做对比。
 
 **合并是决定，不是分数。** 没有依据的字面相似一律不合并，进 `review` 待复核。合并率不是指标。
 

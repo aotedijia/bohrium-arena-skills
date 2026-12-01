@@ -132,5 +132,5 @@ def to_json(nodes: list[dict], edges: list[dict], docs, alignment: dict, stats: 
         "stats": stats,
         "nodes": nodes,
         "edges": edges,
-        "alignment": {k: alignment.get(k, []) for k in ("merges", "conflicts", "review")},
+        "alignment": {k: alignment.get(k, []) for k in ("merges", "conflicts", "review", "node_collapses")},
     }

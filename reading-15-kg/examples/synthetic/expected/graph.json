@@ -969,6 +969,7 @@
     "reason": "数据集、队列、数值默认按论文隔离，跨篇不合并"
    }
   ],
-  "review": []
+  "review": [],
+  "node_collapses": []
  }
 }

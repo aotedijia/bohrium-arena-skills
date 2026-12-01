@@ -1,0 +1,108 @@
+{
+ "bases": {
+  "name_variant": "归一后完全相同：大小写、连字符、空格、复数差异",
+  "abbrev_defined": "某篇正文定义了『全称 (缩写)』或『缩写 (全称)』，另一表述与之对应",
+  "explicit_same_as": "正文明确写出『also known as / formerly / renamed』等同义表述",
+  "external_id": "共享外部标识：accession、DOI、注册号、URL"
+ },
+ "merges": [
+  {
+   "kind": "name_variant",
+   "type": "METHOD",
+   "surfaces": [
+    "RDE",
+    "RDE"
+   ],
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "evidence": {
+    "source_id": "S2",
+    "paragraph_id": "s2-p1",
+    "quote": "All electrochemical data were collected with an RDE in 0.5 M H2SO4 at 1600 rpm."
+   }
+  },
+  {
+   "kind": "name_variant",
+   "type": "MATERIAL",
+   "surfaces": [
+    "Fe-N-C catalyst",
+    "Fe-N-C catalyst"
+   ],
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "evidence": {
+    "source_id": "S2",
+    "paragraph_id": "s2-p1",
+    "quote": "The Fe-N-C catalyst loading was 0.8 mg cm-2 on glassy carbon."
+   }
+  },
+  {
+   "kind": "name_variant",
+   "type": "METRIC",
+   "surfaces": [
+    "half-wave potential",
+    "half-wave potential"
+   ],
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "evidence": {
+    "source_id": "S2",
+    "paragraph_id": "s2-p2",
+    "quote": "the Fe-N-C catalyst showed a half-wave potential of 0.75 V versus RHE"
+   }
+  },
+  {
+   "kind": "abbrev_defined",
+   "type": "METHOD",
+   "surfaces": [
+    "rotating disk electrode",
+    "RDE"
+   ],
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "evidence": {
+    "expansion": "rotating disk electrode",
+    "source_id": "S1",
+    "paragraph_id": "s1-p1",
+    "quote": "The rotating disk electrode (RDE)"
+   }
+  }
+ ],
+ "conflicts": [
+  {
+   "kind": "source_scoped",
+   "type": "DATASET",
+   "surfaces": [
+    "independent test set",
+    "independent test set"
+   ],
+   "sources": [
+    "S1",
+    "S2"
+   ],
+   "reason": "数据集、队列、数值默认按论文隔离，跨篇不合并"
+  }
+ ],
+ "review": [],
+ "node_collapses": [
+  {
+   "kept": "n-c3372daa39",
+   "absorbed": "n-a067715059",
+   "type": "METHOD",
+   "surfaces": [
+    "RDE",
+    "rotating disk electrode"
+   ],
+   "reason": "新论文提供了别名依据，两个既有节点合并为一个"
+  }
+ ],
+ "note": "合并只认 schema 中的四种依据；无依据的相似一律不合并"
+}

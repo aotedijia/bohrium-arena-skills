@@ -241,11 +241,15 @@ def _finish(args, case_path: Path, work_dir: Path, out_dir: Path) -> int:
     relations = [r for r in ext.get("relations", []) if r["source_id"] in sid_ok]
 
     registry = graph_mod.Registry(out_dir / "registry.json")
-    before = dict(registry.nodes)
+    before = _previous_nodes(out_dir)
 
     alignment = align_mod.cluster(entities, docs) if entities else {
         "clusters": [], "merges": [], "conflicts": [], "review": [], "bases": {}}
-    nodes = graph_mod.assign_nodes(alignment["clusters"], registry, docs) if alignment["clusters"] else []
+    if alignment["clusters"]:
+        nodes, collapses = graph_mod.assign_nodes(alignment["clusters"], registry, docs)
+    else:
+        nodes, collapses = [], []
+    alignment["node_collapses"] = collapses
     nodes = graph_mod.structural_nodes(docs, nodes)
     edges, edge_rejects = graph_mod.build_edges(relations, nodes, docs)
     edges += graph_mod.structural_edges(docs, nodes)
@@ -259,16 +263,16 @@ def _finish(args, case_path: Path, work_dir: Path, out_dir: Path) -> int:
         "merges": alignment.get("merges", []),
         "conflicts": alignment.get("conflicts", []),
         "review": alignment.get("review", []),
+        "node_collapses": collapses,
         "note": "合并只认 schema 中的四种依据；无依据的相似一律不合并",
     })
-
     g = serialize.to_json(nodes, edges, docs, alignment, stats, _case_id(case_path))
     write_json(out_dir / "graph.json", g)
     (out_dir / "graph.trig").write_text(
         serialize.to_trig(nodes, edges, docs, alignment, _case_id(case_path)), encoding="utf-8")
     serialize.to_csv(nodes, edges, out_dir)
 
-    checks = _checks(nodes, edges, docs, queries, out_dir, before, registry)
+    checks = _checks(nodes, edges, docs, queries, out_dir, before, registry, collapses)
     write_json(out_dir / "checks.json", checks)
 
     rejected = ext.get("rejected_entities", []) + ext.get("rejected_relations", []) + edge_rejects
@@ -316,7 +320,7 @@ def _finish(args, case_path: Path, work_dir: Path, out_dir: Path) -> int:
     return 0
 
 
-def _checks(nodes, edges, docs, queries, out_dir: Path, before: dict, registry) -> dict:
+def _checks(nodes, edges, docs, queries, out_dir: Path, before: dict, registry, collapses: list[dict]) -> dict:
     paras = {(d.source_id, p["paragraph_id"]): p["text"] for d in docs for p in d.paragraphs}
     bad_quotes = []
     for n in nodes:
@@ -334,8 +338,10 @@ def _checks(nodes, edges, docs, queries, out_dir: Path, before: dict, registry) 
                                "paragraph": e["paragraph_id"]})
     sig = graph_mod.edge_signature_ok(edges, schema)
     per_source = {d.source_id: sum(1 for e in edges if e["source_id"] == d.source_id) for d in docs}
-    preserved = sum(1 for nid, meta in before.items()
-                    if any(n["node_id"] == nid and n["label"] == meta.get("label") for n in nodes))
+    live = {n["node_id"] for n in nodes}
+    absorbed = {c["absorbed"]: c["kept"] for c in collapses}
+    preserved = sum(1 for nid in before if nid in live or nid in absorbed)
+    lost = [nid for nid in before if nid not in live and nid not in absorbed]
     trig_path = out_dir / "graph.trig"
     trig_text = trig_path.read_text(encoding="utf-8") if trig_path.exists() else ""
     ok = (not bad_quotes and not sig and all(v > 0 for v in per_source.values())
@@ -351,6 +357,7 @@ def _checks(nodes, edges, docs, queries, out_dir: Path, before: dict, registry) 
         "trig_balanced": _balanced(trig_text),
         "rdf": _rdf_check(trig_path),
         "id_stability": {"previous_nodes": len(before), "preserved": preserved,
+                         "absorbed": len(absorbed), "lost": lost[:10],
                          "preserved_ratio": round(preserved / len(before), 3) if before else None},
         "with_paragraph": sum(1 for e in edges if e.get("paragraph_id")),
         "without_paragraph": sum(1 for e in edges if not e.get("paragraph_id")),
@@ -385,6 +392,23 @@ def _rdf_check(path: Path) -> dict:
 
 
 # --------------------------------------------------------------------------- helpers
+def _previous_nodes(out_dir: Path) -> dict:
+    """Node ids from the previous build, read from graph.json (not from the alias registry).
+
+    The registry only remembers concept nodes; a rebuild has to account for every node it
+    produced last time, including source-scoped ones.
+    """
+    path = out_dir / "graph.json"
+    if not path.exists():
+        return {}
+    try:
+        data = read_json(path)
+        return {n["node_id"]: {"label": n.get("label", ""), "type": n.get("type", "")}
+                for n in data.get("nodes", [])}
+    except Exception:  # noqa: BLE001 - a broken previous graph must not block a rebuild
+        return {}
+
+
 def _corpus(case_path: Path, input_dir: Path) -> dict:
     corpus = load_corpus(case_path, input_dir)
     if not corpus["docs"] and input_dir != case_path.parent:
