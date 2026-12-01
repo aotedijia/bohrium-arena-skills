@@ -5,8 +5,8 @@
 
 `prepare` parses the manuscript and the library, resolves every citation and lists duplicate
 clusters; it writes no manuscript. `finish` merges duplicates, renumbers numeric citations by first
-appearance, formats the bibliography and runs the checks. Exit codes: 0 pass, 1 partial, 2 fail,
-3 unusable input.
+appearance, formats the bibliography and runs the checks. Exit codes: 0 pass or warn, 1 warn under
+--strict, 2 fail, 3 unusable input.
 """
 from __future__ import annotations
 

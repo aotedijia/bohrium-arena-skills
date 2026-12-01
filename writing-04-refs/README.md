@@ -23,7 +23,8 @@ python src/reproduce.py   --case /input/case.json --out /app/output  # 同 finis
 ```
 SKILL.md              技能说明（触发方式、流程、规则、校验、边界）
 src/io_case.py        case.json 字段探测与装配
-src/parsers.py        BibTeX / RIS / CSL-JSON / 纯文本解析
+src/materials.py      旁文件读取（md/txt/tex/docx）
+src/parsers.py        BibTeX / RIS / CSL-JSON / EndNote / 纯文本解析
 src/model.py          统一记录模型、作者与 DOI 归一化
 src/dedupe.py         并查集去重、保留策略、冲突记录
 src/cite.py           引用定位（LaTeX / 数字 / 著者—年）、句级归属
@@ -32,11 +33,12 @@ src/styles.py         五种格式的条目与标记渲染
 src/check.py          9 项一致性检查 + 词面匹配线索
 src/report.py         稿件、文献表、BibTeX、改动表、报告、result.json
 src/emit.py           output_contract 整词映射
+src/util.py           JSON/文本读写、归一化、语言判定
 src/cli.py            prepare / finish / check
 src/reproduce.py      平台单入口
 references/           规则、格式、校验、解析、输入输出细节
-examples/             四个可复现示例（含 expected/ 回归基线）
-tools/check_examples.py  重跑示例并比对
+examples/             五个可复现示例（含 expected/ 回归基线）
+tools/check_examples.py  重跑示例、比对产物、检查输入形态
 ```
 
 ## 快速验证

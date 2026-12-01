@@ -92,8 +92,8 @@ python src/cli.py finish  --case /input/case.json --out /app/output  # 写稿：
 
 ## 校验项
 
-`finish` 结束时跑 9 项检查，写入 `check.json`。前 4 项为 blocking（不通过即 `status: fail`、退出码 2），
-其余为 warning（`status: warn`，退出码 0）：
+`finish` 结束时跑 9 项检查，写入 `check.json`。第 1–4 项与第 9 项为 blocking（不通过即 `status: fail`、
+退出码 2），其余为 warning（`status: warn`，退出码 0）：
 
 | # | 检查 | 类型 | 含义 |
 |---|---|---|---|

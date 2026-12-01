@@ -68,7 +68,7 @@
 | 码 | 含义 |
 |---|---|
 | 0 | `pass` 或 `warn` |
-| 1 | `--strict` 下的 `warn`；或 `partial` |
+| 1 | `--strict` 下的 `warn` |
 | 2 | `fail`（有 blocking） |
 | 3 | 输入不可用（缺稿件、缺文献库、JSON 损坏） |
 
