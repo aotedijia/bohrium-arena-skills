@@ -1,0 +1,14 @@
+{
+ "case_id": "example-intro-zh-01",
+ "task": "为这篇肝细胞癌免疫治疗响应预测论文撰写引言：研究背景、相关工作（按比较维度分组）、研究空白与本文贡献，引用按 GB/T 7714—2015 顺序编码制。",
+ "style": "gbt7714",
+ "paper": "paper.md",
+ "references": "library.bib",
+ "output_contract": {
+  "introduction": "可直接进入论文的四部分引言",
+  "related_work_matrix": "相关工作的分组与比较矩阵",
+  "contributions": "贡献与证据对照表",
+  "citation_list": "引用与文献对应关系",
+  "consistency_check": "立得住/分得清/说得实/对得上 自检"
+ }
+}

@@ -1,0 +1,260 @@
+{
+ "blocking": [
+  {
+   "check": "sections_complete",
+   "detail": "缺 相关工作（≥2 组）"
+  },
+  {
+   "check": "background_sourced",
+   "detail": "Hepatocellular carcinoma is a leading cause of cancer death ",
+   "unit": "b1"
+  },
+  {
+   "check": "groups_compared",
+   "detail": "Machine learning models 未写比较结论",
+   "unit": "g1"
+  },
+  {
+   "check": "gap_from_cited_work",
+   "detail": "空白未指明依据"
+  },
+  {
+   "check": "contributions_evidence",
+   "detail": "材料中找不到 fig:9",
+   "unit": "c1"
+  },
+  {
+   "check": "contribution_numbers",
+   "detail": "材料中找不到数值 0.99",
+   "unit": "c1"
+  },
+  {
+   "check": "schema",
+   "detail": "groups[0].works[0].problem: 缺 problem",
+   "issue": "缺 problem",
+   "path": "groups[0].works[0].problem"
+  },
+  {
+   "check": "schema",
+   "detail": "groups[0].works[0].data: 缺 data",
+   "issue": "缺 data",
+   "path": "groups[0].works[0].data"
+  },
+  {
+   "check": "schema",
+   "detail": "groups[0].works[0].finding: 缺 finding",
+   "issue": "缺 finding",
+   "path": "groups[0].works[0].finding"
+  },
+  {
+   "check": "schema",
+   "detail": "gap.from: 空白没有指明由哪些已引工作推出",
+   "issue": "空白没有指明由哪些已引工作推出",
+   "path": "gap.from"
+  },
+  {
+   "check": "schema",
+   "detail": "groups: 相关工作少于两个分组，无法体现比较",
+   "issue": "相关工作少于两个分组，无法体现比较",
+   "path": "groups"
+  }
+ ],
+ "checks": [
+  {
+   "detail": "缺: 相关工作（≥2 组）",
+   "id": "sections_complete",
+   "status": "fail"
+  },
+  {
+   "detail": "1 条背景论断既无引用也未标注为作者判断",
+   "id": "background_sourced",
+   "status": "fail"
+  },
+  {
+   "detail": "背景没有任何具体问题陈述",
+   "id": "background_problem",
+   "status": "fail"
+  },
+  {
+   "detail": "1 处空转铺垫",
+   "id": "no_empty_framing",
+   "status": "fail"
+  },
+  {
+   "detail": "1 组只有一项工作，未形成比较",
+   "id": "groups_comparable",
+   "status": "fail"
+  },
+  {
+   "detail": "1 组没有比较结论",
+   "id": "groups_compared",
+   "status": "fail"
+  },
+  {
+   "detail": "每个维度只有一个分组，无法横向比较",
+   "id": "dimensions_shared",
+   "status": "fail"
+  },
+  {
+   "detail": "空白未指明依据",
+   "id": "gap_from_cited_work",
+   "status": "fail"
+  },
+  {
+   "detail": "空白与所引工作的局限没有词面联系，可能是独立断言",
+   "id": "gap_linked_to_limitations",
+   "status": "fail"
+  },
+  {
+   "detail": "空白段落没有转折或推论连接词",
+   "id": "gap_has_contrast",
+   "status": "fail"
+  },
+  {
+   "detail": "1 处证据锚点在材料中找不到",
+   "id": "contributions_evidence",
+   "status": "fail"
+  },
+  {
+   "detail": "1 个数值在材料中找不到",
+   "id": "contribution_numbers",
+   "status": "fail"
+  },
+  {
+   "detail": "所有引用标记都能落到文献条目",
+   "id": "citations_resolved",
+   "status": "pass"
+  },
+  {
+   "detail": "结构化引用全部存在",
+   "id": "refs_exist",
+   "status": "pass"
+  },
+  {
+   "detail": "5 条文献未被引用",
+   "id": "reference_coverage",
+   "status": "fail"
+  },
+  {
+   "detail": "引用标记都附着在论断句内",
+   "id": "citation_placement",
+   "status": "pass"
+  },
+  {
+   "detail": "1 处声明引用未在正文出现",
+   "id": "refs_marked_in_text",
+   "status": "fail"
+  },
+  {
+   "detail": "引用形式与目标制式一致",
+   "id": "citation_form",
+   "status": "pass"
+  },
+  {
+   "detail": "1 个数值不在材料中（若引自他人工作需在文献中可查）",
+   "id": "numbers_in_material",
+   "status": "fail"
+  },
+  {
+   "detail": "2 处绝对化表述",
+   "id": "no_unsupported_absolutes",
+   "status": "fail"
+  },
+  {
+   "detail": "语言与目标语言一致（中文字符占比 0%）",
+   "id": "language_consistent",
+   "status": "pass"
+  }
+ ],
+ "stats": {
+  "background": 1,
+  "contributions": 1,
+  "coverage": 0.17,
+  "dimensions": 1,
+  "groups": 1,
+  "refs_cited": 1,
+  "refs_total": 6,
+  "words": 41,
+  "works": 1
+ },
+ "status": "fail",
+ "warnings": [
+  {
+   "check": "background_problem",
+   "detail": "通篇未出现 不足/受限/尚未/难以/however/limited 一类限定词"
+  },
+  {
+   "check": "no_empty_framing",
+   "detail": "hollow: attracted attention：has attracted increasing attention",
+   "unit": "b1"
+  },
+  {
+   "check": "groups_comparable",
+   "detail": "Machine learning models 只有 1 项工作",
+   "unit": "g1"
+  },
+  {
+   "check": "dimensions_shared",
+   "detail": "维度分布: method×1"
+  },
+  {
+   "check": "gap_linked_to_limitations",
+   "detail": "重合度 0.00，未共享实词"
+  },
+  {
+   "check": "gap_has_contrast",
+   "detail": "To our knowledge, no study has addressed this problem."
+  },
+  {
+   "check": "reference_coverage",
+   "detail": "T cell exhaustion predicts response to checkpoint blockade",
+   "record": "r002"
+  },
+  {
+   "check": "reference_coverage",
+   "detail": "Radiomics predicts immunotherapy response in hepatocellular carcinoma",
+   "record": "r003"
+  },
+  {
+   "check": "reference_coverage",
+   "detail": "Multi-omics integration improves response prediction",
+   "record": "r004"
+  },
+  {
+   "check": "reference_coverage",
+   "detail": "External validation of immunotherapy biomarkers: a systematic review",
+   "record": "r005"
+  },
+  {
+   "check": "reference_coverage",
+   "detail": "Machine learning in liver cancer prognosis",
+   "record": "r006"
+  },
+  {
+   "check": "refs_marked_in_text",
+   "detail": "声明了 r001 但正文未标出",
+   "unit": "g1w1"
+  },
+  {
+   "check": "numbers_in_material",
+   "detail": "0.99",
+   "unit": "c1"
+  },
+  {
+   "check": "no_unsupported_absolutes",
+   "detail": "priority claim needs evidence：for the first time",
+   "unit": "c1"
+  },
+  {
+   "check": "no_unsupported_absolutes",
+   "detail": "superlative needs evidence：state-of-the-art",
+   "unit": "c1"
+  },
+  {
+   "check": "schema",
+   "detail": "groups[0].works[0].limitation: 未写局限，空白推导会缺依据",
+   "issue": "未写局限，空白推导会缺依据",
+   "path": "groups[0].works[0].limitation"
+  }
+ ]
+}

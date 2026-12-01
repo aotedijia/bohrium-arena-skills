@@ -1,0 +1,14 @@
+{
+ "case_id": "example-intro-en-01",
+ "task": "Write the introduction and related work for this HCC immunotherapy response paper in APA 7 author-year style: background, grouped related work, research gap, contributions.",
+ "citation_style": "apa",
+ "paper": "paper.md",
+ "references": "../zh/library.bib",
+ "output_contract": {
+  "introduction": "four-part introduction ready for the manuscript",
+  "related_work_matrix": "grouping and comparison matrix",
+  "contributions": "contribution to evidence map",
+  "citation_list": "citation records",
+  "consistency_check": "structural and factual checks"
+ }
+}

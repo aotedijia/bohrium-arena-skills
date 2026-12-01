@@ -1,0 +1,113 @@
+{
+ "language": "en",
+ "title": "",
+ "background": [
+  {
+   "text": "Checkpoint inhibitors changed first-line treatment for advanced hepatocellular carcinoma, yet objective response rates have stayed at 20%-30%, so most patients carry immune-related toxicity without benefit (Liu & Xu, 2023).",
+   "refs": ["r005"],
+   "kind": "evidence"
+  },
+  {
+   "text": "The biomarkers used in practice, PD-L1 expression and tumour mutational burden, discriminate poorly and inconsistently across cohorts (Zhang & Chen, 2021; Li & Zhou, 2019), and both lose most of their signal in PD-L1-low patients.",
+   "refs": ["r001", "r002"],
+   "kind": "evidence"
+  },
+  {
+   "text": "What is missing is therefore not another candidate marker but a model that keeps its discrimination in low-expression patients and survives external validation.",
+   "refs": [],
+   "kind": "author"
+  }
+ ],
+ "groups": [
+  {
+   "dimension": "data modality",
+   "name": "Imaging and clinical-variable models",
+   "comparison": "These models are cheap to obtain and easy to deploy, but their features stay at the phenotypic level: they do not explain why the immune microenvironment changes, and discrimination drops when they move across centres.",
+   "works": [
+    {
+     "ref": "r003",
+     "problem": "whether radiomics can predict immunotherapy response",
+     "method": "1,218 CT radiomic features with logistic regression",
+     "data": "210 patients, single centre, internal cross-validation",
+     "finding": "AUC 0.78, above a clinical-variable model",
+     "limitation": "single centre, small sample, no external validation",
+     "text": "Wang et al. predicted response from CT radiomics in a single-centre cohort of 210 patients and reached an AUC of 0.78, but did not validate externally (Wang et al., 2020)."
+    },
+    {
+     "ref": "r006",
+     "problem": "how stable machine-learning models are for liver cancer prognosis",
+     "method": "systematic comparison of 12 classical models",
+     "data": "public cohorts plus one centre",
+     "finding": "differences came mainly from feature selection, not the algorithm",
+     "limitation": "no immunotherapy cohort, so the conclusion does not transfer",
+     "text": "Xu and Ma compared 12 classical models and traced most of the difference to feature selection rather than the algorithm, though their data contain no immunotherapy cohort (Xu & Ma, 2018)."
+    }
+   ]
+  },
+  {
+   "dimension": "data modality",
+   "name": "Single-cell and multi-omics models",
+   "comparison": "These studies resolve the cellular composition of the microenvironment and explain more, but their cohorts are small and they rarely put atlas features and routine clinical variables into one externally validated model.",
+   "works": [
+    {
+     "ref": "r001",
+     "problem": "the cellular composition of the liver cancer immune microenvironment",
+     "method": "single-cell RNA-seq and clustering",
+     "data": "46 pre-treatment biopsies",
+     "finding": "identified exhausted CD8+ T cells among 18 subsets",
+     "limitation": "descriptive only, no link to treatment response",
+     "text": "Zhang and Chen mapped the immune microenvironment with single-cell RNA-seq and identified exhausted CD8+ T cells among 18 subsets, but stopped at description (Zhang & Chen, 2021)."
+    },
+    {
+     "ref": "r002",
+     "problem": "whether T cell exhaustion predicts checkpoint blockade response",
+     "method": "association between exhaustion scores and response",
+     "data": "two public cohorts",
+     "finding": "exhaustion score correlated with response",
+     "limitation": "no clinical variables, cut-offs differ between cohorts",
+     "text": "Li and Zhou linked exhaustion scores to response in two public cohorts, yet used no clinical variables and let the cut-off differ between cohorts (Li & Zhou, 2019)."
+    },
+    {
+     "ref": "r004",
+     "problem": "whether multi-omics integration improves response prediction",
+     "method": "joint modelling of transcriptome, proteome and clinical variables",
+     "data": "186 patients, single centre",
+     "finding": "AUC improved by about 0.05",
+     "limitation": "limited sample, no separate assessment of the PD-L1-low subgroup",
+     "text": "Chen and Park integrated transcriptome, proteome and clinical variables and gained about 0.05 AUC over single-omics models, but the sample was limited and the PD-L1-low subgroup was not assessed separately (Chen & Park, 2022)."
+    },
+    {
+     "ref": "r005",
+     "problem": "how well existing immunotherapy biomarkers have been externally validated",
+     "method": "systematic review and re-analysis",
+     "data": "37 studies",
+     "finding": "most markers lack independent external validation",
+     "limitation": "heterogeneous studies, no common threshold",
+     "text": "Liu and Xu reviewed 37 studies and found that most markers lack independent external validation, with heterogeneity preventing a common threshold (Liu & Xu, 2023)."
+    }
+   ]
+  }
+ ],
+ "gap": {
+  "text": "Taken together, the atlas studies are small and never place microenvironment features and clinical variables in the same model, while the imaging and clinical models are not externally validated; in PD-L1-low patients neither route shows stable discrimination. Whether a model that fuses single-cell immune features with routine clinical variables can hold up in an independent external cohort, and in the low-expression subgroup, therefore remains open.",
+  "from": ["r001", "r003", "r005"],
+  "type": "common_limitation"
+ },
+ "contributions": [
+  {
+   "text": "We build a response model that fuses single-cell immune features with 12 clinical variables, trained and validated in 1,248 patients, reaching an internal-validation AUC of 0.86.",
+   "evidence": ["fig:2", "tab:1"],
+   "refs": []
+  },
+  {
+   "text": "The model keeps its discrimination in an independent external cohort of 312 patients, with an AUC of 0.83, 0.14 above the PD-L1 baseline.",
+   "evidence": ["fig:2"],
+   "refs": []
+  },
+  {
+   "text": "In the PD-L1-low subgroup the model holds an AUC of 0.82 while the baseline falls to 0.58, showing that atlas features add information where PD-L1 fails.",
+   "evidence": ["tab:2", "sec:3.2"],
+   "refs": []
+  }
+ ]
+}

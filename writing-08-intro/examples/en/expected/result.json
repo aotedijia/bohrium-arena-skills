@@ -1,0 +1,54 @@
+{
+ "bibliography": null,
+ "case_id": "example-intro-en-01",
+ "citations": "citations.json",
+ "contract": {
+  "citation_list": "citation records",
+  "consistency_check": "structural and factual checks",
+  "contributions": "contribution to evidence map",
+  "introduction": "four-part introduction ready for the manuscript",
+  "related_work_matrix": "grouping and comparison matrix"
+ },
+ "contract_fields": {
+  "citation_list": "citations.json",
+  "consistency_check": "check.json",
+  "contributions": "contributions.md",
+  "introduction": "introduction.md",
+  "related_work_matrix": "related_work_matrix.md"
+ },
+ "contract_fields_unmapped": [],
+ "contributions": "contributions.md",
+ "introduction": "introduction.md",
+ "language": "en",
+ "limits": [
+  "不联网：引用元数据来自案例文献库，未核验其真实性；材料外的他人数值只在文献中可查时成立。",
+  "结构检查依赖 intro.json：分组、比较维度、空白依据、贡献锚点都取自填好的结构，未填即报缺。",
+  "文风套话与绝对化表述用词表识别，命中不等于必须改，只提示作者复核。",
+  "不生成新实验数据；贡献中的数值必须能在材料中找到，否则阻断。"
+ ],
+ "mode": "structured",
+ "related_work_matrix": "related_work_matrix.md",
+ "skill": {
+  "name": "intro-related-work",
+  "version": "1.0.0"
+ },
+ "sources": "sources.json",
+ "status": "pass",
+ "style": {
+  "applied": "apa",
+  "requested": "apa"
+ },
+ "summary": {
+  "background": 3,
+  "contributions": 3,
+  "coverage": 1.0,
+  "dimensions": 1,
+  "groups": 2,
+  "refs_cited": 6,
+  "refs_total": 6,
+  "words": 368,
+  "works": 6
+ },
+ "uncertainty": "uncertainty.json",
+ "verification": "check.json"
+}

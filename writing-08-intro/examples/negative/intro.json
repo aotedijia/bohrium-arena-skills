@@ -1,0 +1,38 @@
+{
+ "language": "en",
+ "background": [
+  {
+   "text": "Hepatocellular carcinoma is a leading cause of cancer death worldwide, and immunotherapy has attracted increasing attention in recent years.",
+   "refs": [],
+   "kind": "evidence"
+  }
+ ],
+ "groups": [
+  {
+   "dimension": "method",
+   "name": "Machine learning models",
+   "comparison": "",
+   "works": [
+    {
+     "ref": "r001",
+     "problem": "",
+     "method": "a machine learning model",
+     "data": "",
+     "finding": "",
+     "limitation": ""
+    }
+   ]
+  }
+ ],
+ "gap": {
+  "text": "To our knowledge, no study has addressed this problem.",
+  "from": []
+ },
+ "contributions": [
+  {
+   "text": "We achieve state-of-the-art AUC 0.99 on 500 patients and for the first time solve this problem.",
+   "evidence": ["fig:9"],
+   "refs": []
+  }
+ ]
+}

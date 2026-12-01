@@ -1,0 +1,11 @@
+{
+ "case_id": "example-intro-negative-01",
+ "task": "Write the introduction and related work for this HCC immunotherapy response paper in APA 7 style.",
+ "citation_style": "apa",
+ "paper": "../en/paper.md",
+ "references": "../zh/library.bib",
+ "output_contract": {
+  "introduction": "four-part introduction",
+  "consistency_check": "structural and factual checks"
+ }
+}
