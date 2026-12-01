@@ -21,13 +21,24 @@ fig supplementary here there what when where why how all any some one two three 
 eight nine ten new high low large small significant increased decreased compared associated
 effect effects role roles analysis approach model models data set sets""".split())
 NUMBER = re.compile(r"^[\d\W]+$")
+ZH_STOP = set("""的 了 和 与 及 在 是 为 对 中 上 下 也 都 而 或 但 并 被 由 从 到 其 该 此 这 那 之 者
+个 些 等 各 每 不 无 有 可 能 会 将 已 未 很 更 最 较 又 再 还 就 才 则 若 如 因 故 所 以 于 把 让
+研究 结果 方法 分析 数据 模型 患者 组 我们 本文 该文""".split())
 
 
 def _content(text):
     out = set()
-    for token in re.findall(r"[A-Za-z][A-Za-z\-]{2,}|[\u4e00-\u9fff]{2,}", text or ""):
+    for token in re.findall(r"[A-Za-z][A-Za-z\-]{2,}|[\u4e00-\u9fff]+", text or ""):
         low = token.lower()
         if low in STOP or NUMBER.match(low):
+            continue
+        if re.fullmatch(r"[\u4e00-\u9fff]+", low):
+            if len(low) == 1:
+                continue
+            for i in range(len(low) - 1):
+                gram = low[i:i + 2]
+                if gram not in ZH_STOP:
+                    out.add(gram)
             continue
         out.add(low)
     return out

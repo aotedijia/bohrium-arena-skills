@@ -1,0 +1,112 @@
+{
+ "blocking": [],
+ "checks": [
+  {
+   "detail": "3 处引用全部落到文献条目",
+   "id": "citations_resolved",
+   "status": "pass"
+  },
+  {
+   "detail": "无歧义引用",
+   "id": "citation_unambiguous",
+   "status": "pass"
+  },
+  {
+   "detail": "同一引用内无重复条目",
+   "id": "no_duplicate_numbers",
+   "status": "pass"
+  },
+  {
+   "detail": "编号连续且按首次出现排序",
+   "id": "numbering_continuous",
+   "status": "pass"
+  },
+  {
+   "detail": "1 条文献未被引用",
+   "id": "no_unused_entries",
+   "status": "fail"
+  },
+  {
+   "detail": "正文引用形式与目标制式一致",
+   "id": "system_consistent",
+   "status": "pass"
+  },
+  {
+   "detail": "条目基本字段齐全",
+   "id": "metadata_complete",
+   "status": "pass"
+  },
+  {
+   "detail": "3 条引用句与文献题名有词面重合",
+   "id": "claim_support",
+   "status": "pass"
+  },
+  {
+   "detail": "2 条文献已按目标格式输出",
+   "id": "bibliography_written",
+   "status": "pass"
+  }
+ ],
+ "claims": [
+  {
+   "note": "正文与题名语言不同，词面重合度无意义",
+   "raw": "[2]",
+   "record_id": "r002",
+   "score": null,
+   "shared_terms": [],
+   "title": "Tumour-infiltrating lymphocytes and response to neoadjuvant therapy",
+   "unit_id": "p02s01",
+   "verdict": "not_comparable"
+  },
+  {
+   "note": "词面重合度，仅作线索；是否真正支持论断需读原文",
+   "raw": "[1]",
+   "record_id": "r001",
+   "score": 0.538,
+   "shared_terms": [
+    "免疫",
+    "单细",
+    "境的",
+    "微环",
+    "环境",
+    "疫微",
+    "细胞",
+    "肿瘤"
+   ],
+   "title": "肝细胞癌免疫微环境的单细胞解析",
+   "unit_id": "p02s01",
+   "verdict": "lexical_match"
+  },
+  {
+   "note": "正文与题名语言不同，词面重合度无意义",
+   "raw": "[2]",
+   "record_id": "r002",
+   "score": null,
+   "shared_terms": [],
+   "title": "Tumour-infiltrating lymphocytes and response to neoadjuvant therapy",
+   "unit_id": "p04s01",
+   "verdict": "not_comparable"
+  }
+ ],
+ "stats": {
+  "ambiguous": 0,
+  "bib_warnings": 0,
+  "bibliography": 2,
+  "cited": 2,
+  "claims_checked": 3,
+  "claims_weak": 0,
+  "missing": 0,
+  "numbers": 2,
+  "occurrences": 3,
+  "records": 3,
+  "unused": 1
+ },
+ "status": "warn",
+ "warnings": [
+  {
+   "check": "no_unused_entries",
+   "detail": "未引用: Biomarkers for early detection of liver cancer (2017)",
+   "record_id": "r003"
+  }
+ ]
+}

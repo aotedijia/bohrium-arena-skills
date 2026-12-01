@@ -1,6 +1,6 @@
 # 输入格式与解析
 
-`src/parsers.py` 处理五种输入，`src/io_case.py` 负责从 `case.json` 里把它们找出来。
+`src/parsers.py` 处理六种输入，`src/io_case.py` 负责从 `case.json` 里把它们找出来。
 
 ## 探测顺序
 
@@ -25,6 +25,19 @@
 - `AU`/`A1` 多行累加为作者列表，`KW` 多行累加为关键词；`SP`+`EP` 拼页码。
 - `PY` 优先于 `Y1`；`JO`/`JF`/`T2` 依次取刊名。
 - 标签表见 `RIS_TYPES`：`JOUR` → 期刊、`BOOK` → 专著、`CHAP` → 章节、`CONF` → 会议、`THES` → 学位论文等。
+
+## EndNote / RefWorks-CNKI
+
+两者都是"标签 + 值"的行式格式，共用一个解析器：
+
+- EndNote `.enw`：行首 `%X` 单字符标签，`%0` 是文献类型，记录之间空行分隔；
+- RefWorks / CNKI 导出：行首 `RT`（类型）、`A1`、`T1`、`JF`、`YR`、`VO`、`IS`、`SP`、`OP`、`DO` 等两字符标签。
+
+标签映射见 `ENW_FIELDS`：`%A`/`A1` → 作者（可多行）、`%T`/`T1` → 题名、`%J`/`JF` → 刊名、
+`%D`/`YR` → 年份、`%V`/`VO` → 卷、`%N`/`IS` → 期、`%P` 或 `SP`+`OP` → 页码、`%R`/`DO` → DOI。
+类型映射见 `ENW_TYPES`（`Journal Article` → 期刊、`Book Section` → 章节、`Conference Paper` → 会议…）。
+
+不认识的标签跳过；无法识别的续行并入上一个多值字段（作者、关键词），其余丢弃。
 
 ## CSL-JSON
 

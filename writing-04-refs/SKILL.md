@@ -23,7 +23,7 @@ description: 把稿件里的引用与文献库对齐——按首次出现重排�
 | 内容 | 识别的字段名（任一） | 形态 |
 |---|---|---|
 | 稿件正文 | `manuscript` `draft` `text` `paper` `content` `正文` `稿件` | 字符串、段落列表，或指向 `.md/.tex/.docx` 的文件名 |
-| 文献库 | `references` `library` `bibliography` `bib` `文献库` `参考文献` | BibTeX / RIS / CSL-JSON / 纯文本列表，或文件名 |
+| 文献库 | `references` `library` `bibliography` `bib` `文献库` `参考文献` | BibTeX / RIS / CSL-JSON / EndNote(.enw) / RefWorks-CNKI / 纯文本列表，或文件名 |
 | 目标格式 | `style` `citation_style` `target_style` `格式` | `gbt7714` `apa` `vancouver` `ieee` `nature` |
 
 缺稿件或缺文献库时直接以 `status: failed`、退出码 3 结束，`result.json` 写明缺什么，不猜、不补造。

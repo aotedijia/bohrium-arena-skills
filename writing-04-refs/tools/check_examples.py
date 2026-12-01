@@ -20,6 +20,7 @@ SRC = ROOT / "src" / "cli.py"
 DEMOS = [
     ("numeric", 0, ["manuscript.md", "bibliography.md", "changes.csv", "check.json", "result.json"]),
     ("apa", 0, ["manuscript.md", "bibliography.md", "check.json"]),
+    ("endnote", 0, ["manuscript.md", "check.json"]),
     ("negative", 2, ["manuscript.md", "check.json"]),
     ("edge", 3, ["result.json"]),
 ]

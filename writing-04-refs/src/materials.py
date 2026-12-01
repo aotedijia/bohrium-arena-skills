@@ -13,7 +13,7 @@ from pathlib import Path
 TAG_RE = re.compile(r"<[^>]+>")
 PARA_RE = re.compile(r"</w:p>")
 MULTI_NL = re.compile(r"\n{3,}")
-SUFFIXES = (".md", ".txt", ".tex", ".markdown", ".docx", ".json", ".bib", ".ris", ".nbib")
+SUFFIXES = (".md", ".txt", ".tex", ".markdown", ".docx", ".json", ".bib", ".ris", ".nbib", ".enw")
 
 
 def _docx(path):

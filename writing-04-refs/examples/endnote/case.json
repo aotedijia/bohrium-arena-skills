@@ -1,0 +1,13 @@
+{
+ "case_id": "example-endnote-01",
+ "task": "从 EndNote 导出的文献库出发，合并重复条目、按首次出现重排编号，并按 GB/T 7714—2015 输出文献表。",
+ "style": "gbt7714",
+ "target_language": "zh",
+ "manuscript": "# 引言\n\n肿瘤浸润淋巴细胞与新生辅助治疗的疗效相关[2]。单细胞技术进一步刻画了免疫微环境的构成[1]。\n\n# 讨论\n\n上述结果与既往报道一致[2]，但样本量仍有限。\n\n# 参考文献\n\n（待整理）",
+ "references": "library.enw",
+ "output_contract": {
+  "revised_manuscript": "重排编号后的稿件",
+  "reference_list": "GB/T 7714—2015 文献表",
+  "consistency_check": "引用一致性核验"
+ }
+}

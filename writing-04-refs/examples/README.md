@@ -6,6 +6,7 @@
 |---|---|---|---|---|
 | `numeric/` | 中文稿件 + BibTeX，目标 GB/T 7714—2015 | 编号错乱重排、DOI 重复合并、预印本与正式版合并、未引用条目 | 0 | `warn` |
 | `apa/` | 英文稿件 + RIS，目标 APA 7 | 著者—年制解析、RIS 重复条目、字母序文献表 | 0 | `warn` |
+| `endnote/` | 中文稿件 + EndNote `.enw`（中英混排），目标 GB/T 7714 | EndNote 标签解析、中文条目排版、中文词面匹配 | 0 | `warn` |
 | `negative/` | 英文稿件 + CSL-JSON，目标 Vancouver | 引用 `[9]` 无对应条目、数字制与著者—年制混用 | 2 | `fail` |
 | `edge/` | 稿件 + 空文献库 | 输入不可用时不留半成品 | 3 | `failed` |
 
@@ -30,6 +31,12 @@ python src/cli.py finish  --case examples/numeric/case.json --out /tmp/out
 `(Zhang et al., 2021)`、`(Li & Zhou, 2019)`、`(Li & Zhou, 2019; Wang et al., 2020)` 三种形态都要正确
 拆分成"一条引用 → 一条文献"：分号分隔不同文献，`&` 只是同一篇的两位作者。RIS 里第 6 条与第 1 条
 DOI 相同（大小写不同、题名差一个介词），合并后保留作者更完整的一条。
+
+## endnote
+
+EndNote 导出的 `.enw` 里中英文条目混排：`%0 Journal Article` + `%A`/`%T`/`%J` 标签逐条解析，
+中文作者名不拆姓/名、按 `literal` 保留。稿件先引 `[2]` 再引 `[1]`，重排后两条对调，
+文献表按新编号给出（英文条目在上）。中文引用句与中文题名的匹配用二字组计算重合度，不做整句比对。
 
 ## negative
 

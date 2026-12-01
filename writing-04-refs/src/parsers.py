@@ -209,6 +209,88 @@ def _csl_type(value):
     }.get(str(value or "").lower(), "misc")
 
 
+ENW_TYPES = {
+    "journal article": "article", "book": "book", "book section": "incollection",
+    "conference paper": "inproceedings", "conference proceedings": "inproceedings",
+    "thesis": "thesis", "report": "report", "web page": "web", "dataset": "dataset",
+    "preprint": "preprint", "electronic article": "article",
+}
+ENW_FIELDS = {
+    "A": "authors", "AU": "authors", "A1": "authors", "ED": "authors",
+    "T": "title", "TI": "title", "T1": "title",
+    "J": "container", "JO": "container", "JF": "container", "T2": "container", "B": "container",
+    "D": "year", "PY": "year", "Y1": "year", "YR": "year",
+    "V": "volume", "VL": "volume", "VO": "volume",
+    "N": "issue", "IS": "issue", "M": "issue",
+    "P": "pages", "SP": "pages", "OP": "pages_end", "EP": "pages_end",
+    "R": "doi", "DO": "doi", "U": "url", "UR": "url",
+    "I": "publisher", "PB": "publisher", "C": "place", "CY": "place",
+    "@": "isbn", "SN": "isbn", "K": "keywords", "KW": "keywords", "K1": "keywords",
+    "X": "abstract", "AB": "abstract", "Z": "note", "N1": "note",
+}
+MULTI = ("authors", "keywords")
+
+
+def parse_tagged(text):
+    """EndNote (%A ...) and RefWorks/CNKI (A1 ...) tagged exports."""
+    records, errors = [], []
+    current, last_key = {}, None
+    for raw in text.splitlines():
+        line = raw.rstrip()
+        if not line.strip():
+            if current:
+                records.append(_tagged_record(current, len(records)))
+                current, last_key = {}, None
+            continue
+        m = re.match(r"^(?:%([0-9A-Z@]))\s*(.*)$", line) or re.match(r"^([A-Z][A-Z0-9])\s{1,3}(.*)$", line)
+        if not m:
+            if last_key and current.get(last_key):
+                current[last_key][-1] += " " + line.strip()
+            continue
+        tag, value = m.group(1), m.group(2).strip()
+        if tag == "0" or tag == "RT":
+            if current:
+                records.append(_tagged_record(current, len(records)))
+                current = {}
+            current["type"] = value
+            last_key = None
+            continue
+        key = ENW_FIELDS.get(tag)
+        if not key:
+            last_key = None
+            continue
+        if key in MULTI:
+            current.setdefault(key, []).append(value)
+        elif key == "pages_end":
+            current["pages"] = (current.get("pages", "") + "-" + value).strip("-")
+        else:
+            current[key] = value
+        last_key = key if key in MULTI else None
+    if current:
+        records.append(_tagged_record(current, len(records)))
+    if not records and text.strip():
+        errors.append({"format": "tagged", "error": "no record parsed"})
+    return records, errors, "tagged"
+
+
+def _tagged_record(fields, index):
+    pages = norm(fields.get("pages", "")).replace("--", "-")
+    rec = model.new_record(
+        type=ENW_TYPES.get(norm(fields.get("type", "")).lower(), "misc"),
+        title=fields.get("title", ""),
+        authors=model.parse_authors(fields.get("authors") or []),
+        year=fields.get("year", ""),
+        container=fields.get("container", ""),
+        volume=fields.get("volume", ""), issue=fields.get("issue", ""), pages=pages,
+        publisher=fields.get("publisher", ""), place=fields.get("place", ""),
+        doi=fields.get("doi", ""), url=fields.get("url", ""),
+        isbn=fields.get("isbn", ""), abstract=fields.get("abstract", ""),
+        keywords=fields.get("keywords") or [], note=fields.get("note", ""),
+        source="endnote",
+    )
+    return model.finalize(rec, index)
+
+
 def parse_text_list(text):
     """Fallback for a plain numbered list; every record is marked as low-confidence."""
     records, errors = [], []
@@ -241,6 +323,8 @@ def looks_like(text):
         return "bibtex"
     if re.search(r"(?m)^TY  - ", text):
         return "ris"
+    if re.search(r"(?m)^%[0-9A-Z@]\s", text) or re.search(r"(?m)^(?:RT|A1|T1|JF|YR)\s{1,3}\S", text):
+        return "tagged"
     if text.lstrip().startswith(("[", "{")):
         return "json"
     return "text"
@@ -266,6 +350,8 @@ def parse_library(value, base_dir=None):
         if fmt == "ris":
             records, errors = parse_ris(text)
             return records, errors, "ris"
+        if fmt == "tagged":
+            return parse_tagged(text)
         if fmt == "json":
             try:
                 data = json.loads(text)
