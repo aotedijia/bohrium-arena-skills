@@ -141,7 +141,7 @@ python src/cli.py finish  --case /input/case.json --out /app/output  # 写稿：
 ## 最小示例
 
 ```bash
-cd writing-04-refs
+# 在 skill 目录下执行（平台安装后为 /skills/weekly-skill）
 python src/cli.py finish --case examples/numeric/case.json --out /tmp/out
 # {"status": "warn", "records": 7, "numbers": 6, "changes": 3, ...}
 ```

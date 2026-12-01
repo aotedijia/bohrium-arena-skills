@@ -1,0 +1,2 @@
+# Standard library only. Python 3.8+.
+# Nothing to install: no third-party packages, no network access, no model calls from the scripts.
