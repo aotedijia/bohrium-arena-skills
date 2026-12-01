@@ -14,7 +14,7 @@
 | 阅读14 | Nanopublication | [`reading-14-nanopub/`](reading-14-nanopub/) | 已提交 |
 | 阅读15 | 文献知识图谱构建 | [`reading-15-kg/`](reading-15-kg/) | 已提交 |
 | 写作02 | 学术语言润色 | [`writing-02-polish/`](writing-02-polish/) | 已提交 |
-| 写作04 | 参考文献与引用管理 | [`writing-04-refs/`](writing-04-refs/) | 已建（待提交） |
+| 写作04 | 参考文献与引用管理 | [`writing-04-refs/`](writing-04-refs/) | 已提交 |
 | 写作08 | 引言与相关工作写作 | — | 待建 |
 | 写作09 | 方法与实验章节写作 | — | 待建 |
 | 写作13 | LaTeX 写作与编译 | — | 待建 |
