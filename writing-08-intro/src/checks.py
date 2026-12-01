@@ -162,6 +162,10 @@ def run(doc, library, paper, schema_errors, schema_warnings, language, style="gb
     for item in items:
         if not item.get("refs"):
             continue
+        if str(item.get("path") or "").startswith("groups") and not (item.get("text") or "").strip():
+            # the work sentence is generated from problem/method/data/finding, and the renderer
+            # inserts [@ref] itself, so there is no source text to look for a marker in
+            continue
         declared = set(item["refs"])
         marked = set()
         for _s, _e, keys in _marker_keys(item["text"]):

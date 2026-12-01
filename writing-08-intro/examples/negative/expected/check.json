@@ -141,9 +141,9 @@
    "status": "pass"
   },
   {
-   "detail": "1 处声明引用未在正文出现",
+   "detail": "声明的引用都在正文标出",
    "id": "refs_marked_in_text",
-   "status": "fail"
+   "status": "pass"
   },
   {
    "detail": "引用形式与目标制式一致",
@@ -229,11 +229,6 @@
    "check": "reference_coverage",
    "detail": "Machine learning in liver cancer prognosis",
    "record": "r006"
-  },
-  {
-   "check": "refs_marked_in_text",
-   "detail": "声明了 r001 但正文未标出",
-   "unit": "g1w1"
   },
   {
    "check": "numbers_in_material",

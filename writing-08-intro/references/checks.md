@@ -28,7 +28,7 @@ warning 只提醒（`--strict` 下退出码 1）。
 | `gap_has_contrast` | 空白段是否有转折/推论连接 | 出现 `然而/但/因此/尚未/however/therefore` 等 |
 | `reference_coverage` | 文献库是否被用尽 | 有未被引用的条目（可能是冗余，也可能是漏引） |
 | `citation_placement` | 引用是否贴在论断句内 | 标记落在句末标点之后、或只在段末孤立出现 |
-| `refs_marked_in_text` | 声明过的引用是否在正文标出 | `refs` 里有、正文既无 `[@id]` 也无著者—年写法 |
+| `refs_marked_in_text` | 声明过的引用是否在正文标出 | `refs` 里有、正文既无 `[@id]` 也无著者—年写法（`works[].text` 留空时由渲染器插入标记，不在此列） |
 | `citation_form` | 引用形式是否与目标制式一致 | 数字制里出现著者—年，或反之 |
 | `numbers_in_material` | 背景与空白中的数值能否在材料中核对 | 找不到的数值（可能引自他人工作，需在文献中可查） |
 | `no_unsupported_absolutes` | 是否有未加证据的绝对化表述 | `首次/最优/完全/显著优于/first/state-of-the-art/significantly better` |
