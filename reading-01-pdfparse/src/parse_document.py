@@ -443,10 +443,12 @@ def write_outputs(out_dir: Path, parsed: dict, ordered: list[tuple[int, Block]])
         "limits": default_limits(parsed),
     }
     write_json(out_dir / "run_report.json", report)
-    extra = enrich.write_all(out_dir, parsed)
-    report["enrichment"] = extra
+    try:  # enrichment is additive: a failure here must not cost the reader the main artifacts
+        report["enrichment"] = enrich.write_all(out_dir, parsed)
+    except Exception as exc:  # noqa: BLE001
+        report["enrichment"] = {"error": "%s: %s" % (type(exc).__name__, exc)}
+        report["warnings"].append("补充解析失败，主产物不受影响：%s" % exc)
     write_json(out_dir / "run_report.json", report)
-
 
 def default_limits(parsed: dict) -> list[str]:
     limits = []
