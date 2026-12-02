@@ -9,7 +9,7 @@
 | 数字 | `[1]`、`[1,2]` | 原样保留；若目标为数字制且顺序不符，会由 `citation_placement`/编号规则提醒 |
 
 `cites.scan` 解析方括号 id 与著者—年两种形态，`cites.markers` 只取方括号 id。id 解析大小写不敏感，
-并接受文献库的引用键（BibTeX key）与"首次作者姓+年份"的别名。
+并接受文献库的引用键（BibTeX key / RIS ID / CSL id）。
 
 ## 编号
 

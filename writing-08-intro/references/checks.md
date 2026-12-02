@@ -21,7 +21,7 @@ warning 只提醒（`--strict` 下退出码 1）。
 | id | 提醒什么 | 判据 |
 |---|---|---|
 | `background_problem` | 背景是否点出具体问题 | 出现 `不足/受限/尚未/难以/缺乏/不一致/however/limited/lack` 一类词 |
-| `no_empty_framing` | 是否有空转铺垫 | 匹配「随着……发展」「受到广泛关注」「plays an important role」等 11 种套话 |
+| `no_empty_framing` | 是否有空转铺垫 | 匹配「随着……发展」「受到广泛关注」「plays an important role」等 10 种套话 |
 | `groups_comparable` | 每组是否有 ≥2 项工作 | 只有一项工作无法横向比较 |
 | `dimensions_shared` | 同一 `dimension` 下是否有 ≥2 组 | 每个维度只有一组时无从比较 |
 | `gap_linked_to_limitations` | 空白是否复述了所引工作的局限 | 空白与 `gap.from` 对应工作的 `limitation` 有共享实词 |

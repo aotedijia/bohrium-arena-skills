@@ -95,7 +95,8 @@ def normalize(intro, library, default_language="zh"):
         doc["background"].append({"id": "b%d" % i, "path": path, "text": text,
                                   "refs": refs, "kind": kind})
 
-    groups = _as_list(intro.get("groups") or intro.get("related_work"))
+    groups = _as_list(intro.get("groups") or intro.get("related_work") or intro.get("related")
+                      or intro.get("works"))
     for gi, group in enumerate(groups, 1):
         gpath = "groups[%d]" % (gi - 1)
         if not isinstance(group, dict):
@@ -109,7 +110,8 @@ def normalize(intro, library, default_language="zh"):
             errors.append({"path": gpath + ".name", "issue": "分组缺名称"})
         entry = {"id": "g%d" % gi, "path": gpath, "dimension": dimension, "name": name,
                  "comparison": clean(group.get("comparison") or ""), "works": []}
-        works = _as_list(group.get("works"))
+        works = _as_list(group.get("works") or group.get("work") or group.get("items")
+                         or group.get("papers"))
         if not works:
             errors.append({"path": gpath + ".works", "issue": "分组内没有工作条目"})
         for wi, work in enumerate(works, 1):
@@ -135,7 +137,8 @@ def normalize(intro, library, default_language="zh"):
                                    "text": clean(work.get("text") or ""), **fields})
         doc["groups"].append(entry)
 
-    gap = intro.get("gap") or {}
+    gap = (intro.get("gap") or intro.get("research_gap") or intro.get("gap_text")
+           or intro.get("research_gap_text") or {})
     if isinstance(gap, str):
         gap = {"text": gap}
     gtext = _text(gap)
@@ -152,7 +155,8 @@ def normalize(intro, library, default_language="zh"):
         errors.append({"path": "gap.from", "issue": "空白没有指明由哪些已引工作推出"})
     doc["gap"] = {"id": "gap", "path": "gap", "text": gtext, "from": grefs, "type": gtype}
 
-    contribs = _as_list(intro.get("contributions"))
+    contribs = _as_list(intro.get("contributions") or intro.get("contribution")
+                        or intro.get("contrib") or intro.get("contribution_list"))
     for ci, item in enumerate(contribs, 1):
         cpath = "contributions[%d]" % (ci - 1)
         if isinstance(item, str):

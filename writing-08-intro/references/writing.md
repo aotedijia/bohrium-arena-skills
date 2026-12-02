@@ -39,7 +39,7 @@
 |---|---|---|
 | `common_limitation` | 所引工作共同的局限 | 都在单中心、都停在表型层、都缺外部验证 |
 | `conflict` | 结论互相冲突且未解决 | 两个队列给出相反的预后关联 |
-| `unexplored` | 明确没人做过的组合 | 低表达亚组里没人验证过 |
+| `uncovered` | 明确没人做过的组合 | 低表达亚组里没人验证过 |
 
 写法：先复述局限（与 `gap.from` 的 `limitation` 有词面交集，`gap_linked_to_limitations` 会看），
 再用转折词引出问题（`然而`、`因此`，`gap_has_contrast` 会看），最后一句落到"缺的是什么"。

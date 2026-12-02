@@ -94,7 +94,7 @@ python src/cli.py finish --case /input/case.json --out /app/output --intro /app/
   `Table 1 / 表 1`、`Section 3.2 / 3.2 节` 等写法。
 - 数值比对：材料中出现的写法都算数（`0.78`、`78%`、`1,248`），找不到的记 blocking（贡献条目）或
   warning（背景与空白，因为可能引自他人工作）。
-- 绝对化表述（`首次`、`最优`、`完全`、`显著优于所有`、`first`、`best`、`always`）与空转铺垫
+- 绝对化表述（`首次`、`最优`、`完全`、`显著优于`、`first`、`best`、`state-of-the-art`、`superior`）与空转铺垫
   （`近年来，随着……的发展`、`in recent years, with the rapid development of`）只提醒，不改写。
 
 ## 校验

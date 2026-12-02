@@ -15,8 +15,8 @@
 | `gap` | 是 | `text`、`from[]`、`type` |
 | `contributions[]` | 是（≥1） | `text`、`evidence[]`、`refs[]` |
 
-`gap.type` 取值：`common_limitation`（共同局限）、`conflict`（结论冲突）、`unexplored`（未探索）、
-`scale`（规模/数据缺口）。未知值按 `common_limitation` 处理并提醒。
+`gap.type` 取值：`common_limitation`（共同局限）、`conflict`（结论冲突）、`uncovered`（未覆盖的设定）。
+未知值按 `common_limitation` 处理并提醒。
 
 ## 别名
 
@@ -27,7 +27,7 @@
 ## 引用解析
 
 `refs`、`gap.from`、`works[].ref` 里的 id 会与文献库比对（大小写不敏感，别名表见 `schema.ref_index`：
-记录 `id`、`cite_keys`、首次作者姓+年份）。不存在的 id 记 blocking，路径写进 `error.path`，
+记录 `id`、库内引用键（BibTeX key / RIS ID / CSL id））。不存在的 id 记 blocking，路径写进 `error.path`，
 例如 `background[1].refs`。
 
 ## 结构错误（blocking）
