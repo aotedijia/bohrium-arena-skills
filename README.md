@@ -17,7 +17,7 @@
 | 写作04 | 参考文献与引用管理 | [`writing-04-refs/`](writing-04-refs/) | 已提交 |
 | 写作08 | 引言与相关工作写作 | [`writing-08-intro/`](writing-08-intro/) | 已提交 |
 | 写作09 | 方法与实验章节写作 | [`writing-09-methods/`](writing-09-methods/) | 已提交 |
-| 写作13 | LaTeX 写作与编译 | — | 待建 |
+| 写作13 | LaTeX 写作与编译 | [`writing-13-latex/`](writing-13-latex/) | 已建（待提交） |
 
 ## 共同设计
 
