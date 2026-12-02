@@ -106,9 +106,7 @@ def extract(sources, draft=""):
             errors.append({"source": name, "line": 0, "issue": src["status"]})
             continue
         if kind == "config":
-            fmt = "json" if name.lower().endswith(".json") else \
-                  "toml" if name.lower().endswith(".toml") else \
-                  "ini" if name.lower().endswith((".ini", ".cfg", ".conf")) else "yaml"
+            fmt = parse.detect_format(text, name)
             found, errs = parse.parse_config(text, fmt)
             for p in found:
                 if "baseline" in str(p["key"]).lower():

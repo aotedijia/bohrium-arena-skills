@@ -6,6 +6,7 @@ first and content second, so a `.txt` that is really a training log is still par
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import materials
@@ -52,6 +53,35 @@ def _looks_like_path(value):
     if not isinstance(value, str) or len(value) > 260 or "\n" in value:
         return False
     return Path(value).suffix.lower() in materials.ALL_SUFFIXES
+
+
+FENCE_RE = re.compile(r"```([A-Za-z0-9_+\-]*)\n(.*?)```", re.S)
+
+
+def _classify_block(body):
+    if re.search(r"(?m)^\s*(?:def |class |import |from \w+ import)", body):
+        return "code"
+    if re.search(r"(?m)^\s*\[?(epoch|step|iter)\s*[=: ]?\d", body, re.I) or \
+       re.search(r"(?m)^\s*\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}", body):
+        return "log"
+    if len(re.findall(r"(?m)^\s*[\w.\-]+\s*[:=]", body)) >= 3:
+        return "config"
+    return "note"
+
+
+def _split_fences(source):
+    """A combined material file often puts config/log/code in fenced blocks with prose around them."""
+    text = source.get("text") or ""
+    blocks = FENCE_RE.findall(text)
+    if len(blocks) < 2:
+        return [source]
+    parts, prose = [], FENCE_RE.sub("\u0000", text)
+    for i, (_lang, body) in enumerate(blocks, 1):
+        parts.append(_source("%s#block%d" % (source["name"], i), body, kind=_classify_block(body)))
+    remainder = re.sub(r"\n{3,}", "\n\n", prose.replace("\u0000", "")).strip()
+    if len(remainder) >= 120:
+        parts.append(_source(source["name"] + "#prose", remainder, kind="text"))
+    return parts
 
 
 def _source(name, text, kind=None, status="ok"):
@@ -139,6 +169,20 @@ def load(case_path, extra_intro=None):
     if not sources and not draft:
         raise CaseError("no_materials", "case.json 中没有找到方法与实验材料",
                         {"keys": sorted(case.keys())})
+
+    # a combined material file: split fenced blocks, and use the surrounding prose as the draft
+    expanded = []
+    for src in sources:
+        if len(FENCE_RE.findall(src.get("text") or "")) >= 2:
+            parts = _split_fences(src)
+        else:
+            parts = [src]
+        for part in parts:
+            if part["name"].endswith("#prose") and len(part["text"]) > len(draft):
+                draft = part["text"]
+            else:
+                expanded.append(part)
+    sources = expanded
 
     deduped, seen = [], set()
     for src in sources:

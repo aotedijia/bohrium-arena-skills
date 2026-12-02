@@ -27,6 +27,7 @@ description: 根据配置文件、训练日志、训练脚本、数据说明与�
 | 初稿 | `draft` `manuscript` `section` `text` `草稿` `正文` | 已有初稿；步骤与限制从它的列表项与句子里取 |
 | 其他材料 | `materials` `files` `inputs` `sources` | 路径列表；按后缀与内容判类型 |
 | 目录 | `data_dir` `materials_dir` `input_dir` | 目录下所有可读文件 |
+| 合并材料 | 任意 `materials`/`text` 字段中含 ≥2 个 ``` 代码块 | 按块内容拆成配置/日志/代码，块外散文作为初稿 |
 | 输出契约 | `output_contract` `deliverables` `outputs` | 逐字段映射到产物 |
 
 任一项可缺；全部为空时以 `status: failed`、退出码 3 结束，并写出 `result.json`。
@@ -59,9 +60,10 @@ python src/cli.py check   --case /input/case.json [--elements ...]  # 只跑检�
 
 ## 抽取规则
 
-- **配置**：YAML 按缩进解析（嵌套映射、`- ` 列表、内联 `[a, b]`），TOML 走 `tomllib`（3.8–3.10 用简化解析），
-  INI 走 `configparser`，其余按 `KEY=VALUE`。键名按别名归一：`train.lr`、`learning_rate`、`optim.lr` → `lr`；
-  `data.splits.train` → `train_split`；`preprocess.*`/`train.*` 等前缀会被剥离。
+- **配置**：格式按后缀先判、再按内容判（`[section]`+`=` → TOML，行首 `{`/`[` 且能 json 解析 → JSON，
+  其余按 YAML）；内联配置同样适用。YAML 按缩进解析（嵌套映射、`- ` 列表、内联 `[a, b]`），
+  TOML 走 `tomllib`（3.8–3.10 用简化解析），INI 走 `configparser`，其余按 `KEY=VALUE`。
+  键名按别名归一：`train.lr`、`learning_rate`、`optim.lr` → `lr`；`data.splits.train` → `train_split`。
 - **日志**：`key=value` 与 `key: value` 逐行抽，保留行号；另有版本（`torch==2.1.2`、`torch 2.1.2`）、
   设备（`NVIDIA A100`）、`seed`、命令（含 `--`/`.py`）、commit、epoch 记录与末轮指标。
 - **代码**：`add_argument("--lr", default=0.001)`、`SEED = 42`、`manual_seed(42)`，均带行号。

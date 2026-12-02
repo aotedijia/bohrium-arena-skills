@@ -202,6 +202,35 @@ def parse_kv_text(text, fmt="env"):
     return out, []
 
 
+def detect_format(text, name=""):
+    """Decide the config dialect from the suffix first, then from the text itself.
+
+    Inline configs have no file name, so `[section]` + `=` must not be read as YAML, and a JSON
+    blob must not be read line by line.
+    """
+    low = str(name or "").lower()
+    for suffix, fmt in ((".json", "json"), (".toml", "toml"), (".ini", "ini"), (".cfg", "ini"),
+                        (".conf", "ini"), (".yaml", "yaml"), (".yml", "yaml"), (".env", "env")):
+        if low.endswith(suffix):
+            return fmt
+    body = (text or "").strip()
+    if body[:1] in "{[":
+        try:
+            json.loads(body)
+            return "json"
+        except Exception:
+            pass
+    lines = [l.strip() for l in body.splitlines() if l.strip() and not l.strip().startswith(("#", ";"))]
+    sections = sum(1 for l in lines if re.fullmatch(r"\[[\w.\-]+\]", l))
+    equals = sum(1 for l in lines if re.search(r"^[\w.\-]+\s*=", l))
+    colons = sum(1 for l in lines if re.search(r"^[\w.\-]+\s*:", l))
+    if sections and equals >= 2:
+        return "toml"
+    if equals > colons:
+        return "env" if ("=" in body and not sections and colons == 0) else "toml"
+    return "yaml"
+
+
 def parse_config(text, fmt="yaml"):
     fmt = (fmt or "yaml").lower()
     if fmt in ("json",):
