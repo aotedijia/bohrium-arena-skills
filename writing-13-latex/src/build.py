@@ -15,17 +15,29 @@ from pathlib import Path
 
 CANDIDATES = ("latexmk", "pdflatex", "xelatex", "lualatex")
 DEFAULT_TIMEOUT = 240
+# TeX is often installed outside PATH in the evaluation image; look where TeX Live keeps binaries.
+GLOBS = ("/usr/local/texlive/*/bin/*/pdflatex", "/usr/local/texlive/*/bin/*/latexmk",
+         "/usr/share/texlive/*/bin/*/pdflatex", "/opt/texlive/*/bin/*/pdflatex",
+         "/usr/local/bin/pdflatex", "/opt/homebrew/bin/pdflatex",
+         "/Library/TeX/texbin/pdflatex", "/Library/TeX/texbin/latexmk")
 
 
 def detect(requested=None):
-    if requested:
-        path = shutil.which(requested) or (requested if Path(requested).is_file() else None)
+    """Find a compiler: explicit flag, TEX_COMPILER, PATH, then common TeX Live locations."""
+    for candidate in (requested, os.environ.get("TEX_COMPILER")):
+        if not candidate:
+            continue
+        path = shutil.which(candidate) or (candidate if Path(candidate).is_file() else None)
         if path:
-            return {"name": Path(requested).stem, "path": path, "explicit": True}
+            return {"name": Path(candidate).stem, "path": path, "explicit": True}
     for name in CANDIDATES:
         path = shutil.which(name)
         if path:
             return {"name": name, "path": path, "explicit": False}
+    for pattern in GLOBS:
+        for hit in sorted(Path("/").glob(pattern.lstrip("/"))):
+            if hit.is_file():
+                return {"name": hit.stem, "path": str(hit), "explicit": False, "found_by": "glob"}
     return None
 
 
