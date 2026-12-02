@@ -62,7 +62,7 @@ python src/cli.py check --out /app/output
 | `uncertainty.json` | 未核验项与阻断原因 |
 | `result.json` | `case_id`、`status`、契约字段映射、编译与检查摘要 |
 | `qa.md` | 一页自查说明 |
-| `main.pdf` | 仅在真实编译成功时产生 |
+| `main.pdf` / `preview.png` | 仅在真实编译成功时产生；存在 pdftoppm 时另出首页预览图 |
 
 ## 方法要点
 
