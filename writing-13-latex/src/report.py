@@ -20,6 +20,30 @@ GRAPHIC_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg", ".eps")
 TODO_MARKERS = ("TODO", "TBD", "XXX", "待补", "待确认", "FIXME")
 
 
+def _stage_project(project, work_project):
+    """Copy the whole manuscript directory next to the fixed main.tex.
+
+    A .cls/.sty/.bst/图 that the template needs is part of the project: compiling from a directory
+    that only holds main.tex fails on `File 'x.cls' not found`, which reads like a broken document.
+    """
+    base = Path(project.get("base_dir") or ".")
+    suffixes = (".tex", ".bib", ".cls", ".sty", ".bst", ".bbl", ".png", ".jpg", ".jpeg", ".eps", ".pdf")
+    copied = 0
+    if not base.is_dir():
+        return copied
+    for item in base.rglob("*"):
+        if not item.is_file() or item.suffix.lower() not in suffixes:
+            continue
+        if item.name in ("main.pdf", "result.json"):
+            continue
+        try:
+            shutil.copyfile(item, work_project / item.name)
+            copied += 1
+        except OSError:
+            continue
+    return copied
+
+
 def _engine_preference(text):
     """ctex/中文正文需要 xelatex 或 lualatex；pdflatex 会在字体与 Unicode 上报错。"""
     body = text or ""
@@ -58,6 +82,9 @@ def run(project, out_dir, options=None):
     build_record = {"available": False, "notes": ["未提供项目目录，跳过编译"]}
     if project_dir and options.get("compile", True):
         work_project = Path(project_dir)
+        staged = _stage_project(project, work_project)
+        if staged:
+            project.setdefault("notes", []).append("已把 %d 个工程文件（.cls/.sty/.bib/图）复制到构建目录" % staged)
         _write(work_project / (project.get("main_name") or "main.tex"), fixed_text)
         build_dir = out / "build"
         build_record = build_mod.build(work_project, project.get("main_name") or "main.tex", build_dir,
