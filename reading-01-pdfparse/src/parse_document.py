@@ -17,6 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from extract import block_record, document_stats, load_pages, order_document  # noqa: E402
+import enrich  # noqa: E402
 from layout import Block, Rect  # noqa: E402
 from structure import (  # noqa: E402
     build_sections,
@@ -441,6 +442,9 @@ def write_outputs(out_dir: Path, parsed: dict, ordered: list[tuple[int, Block]])
         "warnings": parsed["warnings"],
         "limits": default_limits(parsed),
     }
+    write_json(out_dir / "run_report.json", report)
+    extra = enrich.write_all(out_dir, parsed)
+    report["enrichment"] = extra
     write_json(out_dir / "run_report.json", report)
 
 

@@ -47,6 +47,10 @@ python src/parse_document.py paper.pdf --out out
 | `tables/*.md` | 表格式数据（带框线的表格）；无框线表格保留为正文行，另存裁剪图 `tables/*.png` 并记入 `table_images` |
 | `figures/*.png` | 图块裁剪，用于人工核对 |
 | `run_report.json` | 版本、统计、自检结果、限制 |
+| `equations.json` / `equations.md` | 公式块：编号、页码、bbox、原文、线性 LaTeX（希腊字母、上下标）；置信度与 `structure: heuristic` |
+| `footnotes.json` | 小字号且位于页面下部的脚注块，与正文分离，含页码与 bbox |
+| `coverage.json` | 逐页保留字符数、被剔除的页眉页脚字符数、无文字层页、覆盖率 |
+| `rubric_coverage.md` | 题面四个关注点（提得全/排得对/拆得清/核得回）到产物的对照 |
 | `result.json` | 按案例 `output_contract` 装配；映射不到的字段写 `contract_fields_unmapped`，不填占位值 |
 
 ## 处理流程

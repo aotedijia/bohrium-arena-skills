@@ -97,7 +97,8 @@ def build_result(case_path: Path | None, out_dir: Path, parsed: dict, limits: li
 
 def _artifact_index(out_dir: Path) -> list[str]:
     out = []
-    for rel in ("parsed.json", "outline.md", "fulltext.md", "evidence.csv", "run_report.json"):
+    for rel in ("parsed.json", "outline.md", "fulltext.md", "evidence.csv", "run_report.json",
+                "equations.json", "footnotes.json", "coverage.json", "rubric_coverage.md"):
         if (out_dir / rel).exists():
             out.append(rel)
     for sub in ("tables", "figures"):
