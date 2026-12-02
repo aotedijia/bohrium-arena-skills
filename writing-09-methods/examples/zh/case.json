@@ -1,0 +1,17 @@
+{
+ "case_id": "methods-zh-01",
+ "task": "根据配置、训练日志、训练脚本与初稿，写出方法与实验章节；每个数值都要能回到材料。",
+ "language": "zh",
+ "config": "config.yaml",
+ "logs": "train.log",
+ "code": "run.py",
+ "draft": "draft.md",
+ "output_contract": {
+  "methods_section": "可编辑的方法与实验章节",
+  "parameter_table": "参数与来源",
+  "dataset_split": "数据与划分",
+  "provenance": "数值到来源的映射",
+  "reproducibility_checklist": "复现清单",
+  "gap_list": "待确认清单"
+ }
+}

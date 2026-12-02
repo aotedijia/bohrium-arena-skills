@@ -1,0 +1,142 @@
+{
+ "blocking": [],
+ "checks": [
+  {
+   "detail": "六小节齐全（数据、步骤、设置、对照、复现、限制）",
+   "id": "sections_present",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "参数表 30 项均有来源",
+   "id": "params_sourced",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "无未裁决冲突",
+   "id": "conflicts_resolved",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "冲突均进入待确认清单",
+   "id": "conflicts_declared",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "底稿数值与材料一致",
+   "id": "numbers_aligned",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "划分合计 1.000",
+   "id": "split_math",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "步骤 5 条",
+   "id": "steps_present",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "随机种子已记录",
+   "id": "missing_seed",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "硬件已记录",
+   "id": "missing_hardware",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "软件版本已记录",
+   "id": "missing_versions",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "运行命令已记录",
+   "id": "missing_command",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "数据集版本已记录",
+   "id": "missing_dataset_version",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "重复次数已记录",
+   "id": "missing_repeats",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "评价指标：dice, loss, metric",
+   "id": "metric_named",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "限制条件 1 条，其中 1 条落到具体场景",
+   "id": "limitation_specific",
+   "items": [
+    {
+     "text": "Limitations: the cohort contains nodules larger than 3 mm only, so the pipeline "
+    }
+   ],
+   "status": "pass"
+  },
+  {
+   "detail": "基线 1 项",
+   "id": "baseline_comparable",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "底稿数值均可追溯",
+   "id": "draft_unsourced",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "无待确认项",
+   "id": "gap_count",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "步骤无重复",
+   "id": "duplicate_steps",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "正文语言与目标一致（中文占比 1%）",
+   "id": "language_consistent",
+   "items": [],
+   "status": "pass"
+  }
+ ],
+ "stats": {
+  "aligned": {
+   "match": 17
+  },
+  "baselines": 1,
+  "conflicts": 0,
+  "gaps": 0,
+  "numbers": 17,
+  "params": 30,
+  "steps": 5
+ },
+ "status": "pass",
+ "warnings": []
+}

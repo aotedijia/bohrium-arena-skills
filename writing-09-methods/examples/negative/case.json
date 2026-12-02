@@ -1,0 +1,14 @@
+{
+ "case_id": "methods-negative-01",
+ "task": "Write the Methods section from the materials.",
+ "language": "en",
+ "config": "config.yaml",
+ "log": "train.log",
+ "code": "run.py",
+ "draft": "draft.md",
+ "output_contract": {
+  "methods_section": "methods section",
+  "parameter_table": "parameter table",
+  "consistency_check": "self-check"
+ }
+}

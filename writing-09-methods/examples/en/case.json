@@ -1,0 +1,17 @@
+{
+ "case_id": "methods-en-01",
+ "task": "Write the Methods and Experiments section from the config, training log, script and draft. Keep every number traceable to the materials.",
+ "language": "en",
+ "config": "config.yaml",
+ "log": "train.log",
+ "code": "run.py",
+ "draft": "draft.md",
+ "output_contract": {
+  "methods_section": "editable Methods and Experiments section",
+  "parameter_table": "parameters with values and sources",
+  "provenance": "value to source mapping",
+  "reproducibility_checklist": "environment, seeds, commands",
+  "gap_list": "open questions for the author",
+  "consistency_check": "self-check results"
+ }
+}

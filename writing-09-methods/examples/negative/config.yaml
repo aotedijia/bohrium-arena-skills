@@ -1,0 +1,34 @@
+data:
+  name: LIDC-IDRI
+  version: v2.1
+  splits:
+    train: 0.70
+    val: 0.20
+    test: 0.20
+preprocess:
+  spacing_xy: 1.0
+  spacing_z: 1.5
+  hu_min: -1000
+  hu_max: 400
+  foreground_ratio: 0.3
+  patch_size: 96
+  min_nodule_mm: 3
+model:
+  name: nnUNet
+train:
+  optimizer: AdamW
+  lr: 0.001
+  weight_decay: 0.0001
+  batch_size: 8
+  epochs: 120
+  seed: 42
+  repeats: 5
+  lr_scheduler: cosine
+eval:
+  metrics: [dice, hd95]
+  primary_metric: dice
+baselines:
+  - name: U-Net
+    version: "2015"
+    same_budget: true
+    metric: dice

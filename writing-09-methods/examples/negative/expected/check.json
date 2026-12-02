@@ -1,0 +1,239 @@
+{
+ "blocking": [
+  {
+   "detail": "底稿有 1 处数值与材料不一致",
+   "id": "numbers_aligned",
+   "items": [
+    {
+     "context": "3. Train nnUNet with AdamW, learning rate",
+     "key": "lr",
+     "line": 5,
+     "note": "上下文指向 lr，材料为 0.001",
+     "raw": "0.0005",
+     "source": "config.yaml:20",
+     "status": "drift",
+     "unit": "",
+     "value": 0.0005
+    }
+   ],
+   "severity": "blocking",
+   "status": "fail"
+  },
+  {
+   "detail": "划分合计 1.100",
+   "id": "split_math",
+   "items": [],
+   "severity": "blocking",
+   "status": "fail"
+  }
+ ],
+ "checks": [
+  {
+   "detail": "六小节齐全（数据、步骤、设置、对照、复现、限制）",
+   "id": "sections_present",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "参数表 30 项均有来源",
+   "id": "params_sourced",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "无未裁决冲突",
+   "id": "conflicts_resolved",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "冲突均进入待确认清单",
+   "id": "conflicts_declared",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "底稿有 1 处数值与材料不一致",
+   "id": "numbers_aligned",
+   "items": [
+    {
+     "context": "3. Train nnUNet with AdamW, learning rate",
+     "key": "lr",
+     "line": 5,
+     "note": "上下文指向 lr，材料为 0.001",
+     "raw": "0.0005",
+     "source": "config.yaml:20",
+     "status": "drift",
+     "unit": "",
+     "value": 0.0005
+    }
+   ],
+   "status": "fail"
+  },
+  {
+   "detail": "划分合计 1.100",
+   "id": "split_math",
+   "items": [],
+   "status": "fail"
+  },
+  {
+   "detail": "步骤 5 条",
+   "id": "steps_present",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "随机种子已记录",
+   "id": "missing_seed",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "硬件已记录",
+   "id": "missing_hardware",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "软件版本已记录",
+   "id": "missing_versions",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "运行命令已记录",
+   "id": "missing_command",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "数据集版本已记录",
+   "id": "missing_dataset_version",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "重复次数已记录",
+   "id": "missing_repeats",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "评价指标：dice, loss, metric",
+   "id": "metric_named",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "未见限制条件（需给出具体失效场景与适用范围）",
+   "id": "limitation_specific",
+   "items": [],
+   "status": "fail"
+  },
+  {
+   "detail": "基线 1 项",
+   "id": "baseline_comparable",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "底稿有 1 处数值材料中未见（可能引自文献，需注明）",
+   "id": "draft_unsourced",
+   "items": [
+    {
+     "context": "The model reaches a Dice of",
+     "key": "",
+     "line": 9,
+     "note": "材料中未找到该数值",
+     "raw": "0.95",
+     "source": "",
+     "status": "unsourced",
+     "unit": "",
+     "value": 0.95
+    }
+   ],
+   "status": "fail"
+  },
+  {
+   "detail": "待确认 2 项",
+   "id": "gap_count",
+   "items": [
+    {
+     "item": "限制条件"
+    },
+    {
+     "item": "数值不一致：0.0005"
+    }
+   ],
+   "status": "fail"
+  },
+  {
+   "detail": "步骤无重复",
+   "id": "duplicate_steps",
+   "items": [],
+   "status": "pass"
+  },
+  {
+   "detail": "正文语言与目标一致（中文占比 3%）",
+   "id": "language_consistent",
+   "items": [],
+   "status": "pass"
+  }
+ ],
+ "stats": {
+  "aligned": {
+   "drift": 1,
+   "match": 12,
+   "unsourced": 1
+  },
+  "baselines": 1,
+  "conflicts": 0,
+  "gaps": 2,
+  "numbers": 14,
+  "params": 30,
+  "steps": 5
+ },
+ "status": "fail",
+ "warnings": [
+  {
+   "detail": "未见限制条件（需给出具体失效场景与适用范围）",
+   "id": "limitation_specific",
+   "items": [],
+   "severity": "warning",
+   "status": "fail"
+  },
+  {
+   "detail": "底稿有 1 处数值材料中未见（可能引自文献，需注明）",
+   "id": "draft_unsourced",
+   "items": [
+    {
+     "context": "The model reaches a Dice of",
+     "key": "",
+     "line": 9,
+     "note": "材料中未找到该数值",
+     "raw": "0.95",
+     "source": "",
+     "status": "unsourced",
+     "unit": "",
+     "value": 0.95
+    }
+   ],
+   "severity": "warning",
+   "status": "fail"
+  },
+  {
+   "detail": "待确认 2 项",
+   "id": "gap_count",
+   "items": [
+    {
+     "item": "限制条件"
+    },
+    {
+     "item": "数值不一致：0.0005"
+    }
+   ],
+   "severity": "warning",
+   "status": "fail"
+  }
+ ]
+}

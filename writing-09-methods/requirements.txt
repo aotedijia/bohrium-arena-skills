@@ -1,0 +1,2 @@
+# Standard library only. Python 3.8+.
+# TOML configs use tomllib on 3.11+; older versions fall back to the built-in simplified parser.

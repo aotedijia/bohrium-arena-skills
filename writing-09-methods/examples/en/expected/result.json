@@ -1,0 +1,57 @@
+{
+ "artifacts": [
+  "methods.md",
+  "parameter_table.md",
+  "dataset_table.md",
+  "baseline_table.md",
+  "provenance.md",
+  "gaps.md",
+  "repro_checklist.md",
+  "check.json"
+ ],
+ "case_id": "methods-en-01",
+ "contract": {
+  "consistency_check": "self-check results",
+  "gap_list": "open questions for the author",
+  "methods_section": "editable Methods and Experiments section",
+  "parameter_table": "parameters with values and sources",
+  "provenance": "value to source mapping",
+  "reproducibility_checklist": "environment, seeds, commands"
+ },
+ "contract_fields": {
+  "consistency_check": "check.json",
+  "gap_list": "gaps.md",
+  "methods_section": "methods.md",
+  "parameter_table": "parameter_table.md",
+  "provenance": "provenance.md",
+  "reproducibility_checklist": "repro_checklist.md"
+ },
+ "contract_fields_unmapped": [],
+ "counts": {
+  "conflicts": 0,
+  "gaps": 0,
+  "numbers": {
+   "match": 17
+  }
+ },
+ "language": "en",
+ "limits": [
+  "Materials only: no external lookup; anything not in the materials becomes an open question.",
+  "Line-level parsing: indentation/separator configs, key=value logs and epoch lines, argparse defaults and constants in code; unknown shapes are reported, not guessed.",
+  "Conflicts are never auto-resolved: every distinct value is shown with its location.",
+  "No judgement on experimental design, only on completeness, traceability and split arithmetic."
+ ],
+ "section": "methods.md",
+ "status": "pass",
+ "summary": {
+  "aligned": {
+   "match": 17
+  },
+  "baselines": 1,
+  "conflicts": 0,
+  "gaps": 0,
+  "numbers": 17,
+  "params": 30,
+  "steps": 5
+ }
+}

@@ -1,0 +1,11 @@
+2026-11-18 09:02:11 [INFO] host gpu-04 NVIDIA A100 80GB x4
+2026-11-18 09:02:11 [INFO] python 3.10.13 torch 2.1.2+cu121 cuda 12.1 numpy 1.26.4
+2026-11-18 09:02:12 [INFO] commit 7f3c2a1
+2026-11-18 09:02:12 [INFO] $ torchrun --nproc_per_node=4 train.py --config config.yaml
+2026-11-18 09:02:13 [INFO] seed = 42 repeats = 5
+2026-11-18 09:03:40 [INFO] epoch 1/120 loss=0.612 dice=0.641 hd95=18.42
+2026-11-18 09:21:05 [INFO] epoch 40/120 loss=0.284 dice=0.842 hd95=8.71
+2026-11-18 09:44:52 [INFO] epoch 120/120 loss=0.193 dice=0.910 hd95=5.83
+2026-11-18 09:45:10 [INFO] best val dice=0.910 at epoch 120
+2026-11-18 09:45:11 [INFO] test dice=0.902 hd95=6.14
+2026-11-18 09:45:12 [INFO] done in 2580s
