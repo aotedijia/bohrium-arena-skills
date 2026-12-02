@@ -44,6 +44,29 @@ def _stage_project(project, work_project):
     return copied
 
 
+def _render_preview(pdf_path, png_path):
+    """First page as PNG when poppler is present; a reviewer can then see the layout without a PDF
+    viewer, and the run says explicitly when this step is unavailable."""
+    tool = shutil.which("pdftoppm")
+    if not tool or not Path(pdf_path).is_file():
+        return None
+    import subprocess
+
+    try:
+        proc = subprocess.run([tool, "-png", "-r", "100", "-f", "1", "-l", "1", str(pdf_path),
+                               str(png_path.with_suffix(""))], capture_output=True, text=True,
+                              timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    candidates = sorted(png_path.parent.glob(png_path.stem + "*.png"))
+    if proc.returncode == 0 and candidates:
+        first = candidates[0]
+        if first != png_path:
+            first.replace(png_path)
+        return png_path
+    return None
+
+
 def _engine_preference(text):
     """ctex/中文正文需要 xelatex 或 lualatex；pdflatex 会在字体与 Unicode 上报错。"""
     body = text or ""
@@ -98,6 +121,9 @@ def run(project, out_dir, options=None):
                 build_record["pdf"] = str(target)
             except OSError as exc:
                 build_record["notes"].append("PDF 复制失败：%s" % exc)
+        preview = _render_preview(out / "main.pdf", out / "preview.png")
+        if preview:
+            build_record["preview"] = str(preview)
 
     log = logscan.parse(build_record.get("log_text") or "", fixed_text.splitlines()) \
         if build_record.get("log_text") else supplied_parsed
