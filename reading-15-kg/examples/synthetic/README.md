@@ -24,8 +24,8 @@ EX=/app/work/example
 python "$SKILL/src/cli.py" prepare --case "$SKILL/examples/synthetic/case.json" \
     --input "$SKILL/examples/synthetic" --work "$EX/work" --out "$EX/out"
 
-cp "$SKILL/examples/synthetic/entities.jsonl"  "$EX/work/entities_S1.jsonl"
-cp "$SKILL/examples/synthetic/relations.jsonl" "$EX/work/relations_S1.jsonl"
+cp "$SKILL/examples/synthetic/entities.jsonl.txt"  "$EX/work/entities_S1.jsonl"
+cp "$SKILL/examples/synthetic/relations.jsonl.txt" "$EX/work/relations_S1.jsonl"
 
 python "$SKILL/src/cli.py" apply  --work "$EX/work" --out "$EX/out"
 python "$SKILL/src/cli.py" finish --case "$SKILL/examples/synthetic/case.json" --out "$EX/out"

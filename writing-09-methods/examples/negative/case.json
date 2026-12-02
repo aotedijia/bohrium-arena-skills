@@ -3,7 +3,7 @@
  "task": "Write the Methods section from the materials.",
  "language": "en",
  "config": "config.yaml",
- "log": "train.log",
+ "log": "train_log.txt",
  "code": "run.py",
  "draft": "draft.md",
  "output_contract": {

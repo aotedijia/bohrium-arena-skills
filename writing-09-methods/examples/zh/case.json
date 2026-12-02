@@ -3,7 +3,7 @@
  "task": "根据配置、训练日志、训练脚本与初稿，写出方法与实验章节；每个数值都要能回到材料。",
  "language": "zh",
  "config": "config.yaml",
- "logs": "train.log",
+ "logs": "train_log.txt",
  "code": "run.py",
  "draft": "draft.md",
  "output_contract": {

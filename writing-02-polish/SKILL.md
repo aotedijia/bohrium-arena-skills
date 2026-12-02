@@ -163,7 +163,7 @@ python <skill>/src/cli.py report --case /input/case.json \
 ```bash
 python src/cli.py prepare --case examples/abstract/case.json --out /tmp/demo
 python src/cli.py report  --case examples/abstract/case.json \
-       --edits examples/abstract/edits.jsonl --out /tmp/demo
+       --edits examples/abstract/edits.jsonl.txt --out /tmp/demo
 ```
 
 示例输出见 `examples/abstract/expected/`，均为**示意结果**，不是正式评测结果。

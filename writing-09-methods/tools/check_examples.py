@@ -75,7 +75,7 @@ def check_shapes():
     try:
         # 1. inline material text instead of file paths
         inline = dict(case, case_id="shape-inline")
-        for field, fname in (("config", "config.yaml"), ("log", "train.log"),
+        for field, fname in (("config", "config.yaml"), ("log", "train_log.txt"),
                              ("code", "run.py"), ("draft", "draft.md")):
             inline[field] = (en / fname).read_text(encoding="utf-8")
         path = base / "inline.json"
@@ -93,7 +93,7 @@ def check_shapes():
         # 2. a directory of materials
         materials = base / "mats"
         materials.mkdir()
-        for fname in ("config.yaml", "train.log", "run.py", "draft.md"):
+        for fname in ("config.yaml", "train_log.txt", "run.py", "draft.md"):
             shutil.copy(str(en / fname), str(materials / fname))
         dircase = {"case_id": "shape-dir", "materials_dir": "mats", "output_contract": {"methods": "x"}}
         dpath = base / "dir.json"

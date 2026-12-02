@@ -67,7 +67,7 @@ def main():
     failed = 0
     for name in CASES:
         case = ROOT / "examples" / name / "case.json"
-        edits = ROOT / "examples" / name / "edits.jsonl"
+        edits = ROOT / "examples" / name / "edits.jsonl.txt"
         with tempfile.TemporaryDirectory() as tmp:
             for command in (["prepare"], ["report", "--edits", str(edits)]):
                 subprocess.run(
