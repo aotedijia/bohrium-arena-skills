@@ -129,6 +129,37 @@ def run(project, out_dir, options=None):
         if build_record.get("log_text") else supplied_parsed
     log_source = "compile" if build_record.get("log_text") else ("supplied" if supplied_parsed else "none")
 
+    # what a reader needs before anything else: did it build, what broke first, what to do next
+    errors = (log or {}).get("errors") or []
+    distro = ""
+    for line in (build_record.get("log_text") or "").splitlines()[:5]:
+        if "TeX Live" in line or "MiKTeX" in line or "pdfTeX" in line:
+            distro = line.strip()[:120]
+            break
+    next_actions = []
+    if not build_record.get("available"):
+        next_actions.append("安装 TeX（命令行加 --compiler，或设置 TEX_COMPILER）后重跑，才能验证编译")
+    for err in errors[:3]:
+        if err.get("hint"):
+            next_actions.append("第 %s 行：%s → %s" % (err.get("line") or "?", err.get("message"), err["hint"]))
+    if build_record.get("available") and build_record.get("converged") and not errors:
+        next_actions.append("编译已收敛，可直接用 main.tex 继续写作")
+    compile_view = {
+        "status": ("ok" if build_record.get("available") and build_record.get("converged") and not errors
+                   else ("failed" if build_record.get("available") else "unavailable")),
+        "engine": (build_record.get("compiler") or {}).get("name"),
+        "engine_path": (build_record.get("compiler") or {}).get("path"),
+        "distribution": distro,
+        "passes": build_record.get("passes", 0),
+        "converged": bool(build_record.get("converged")),
+        "pdf": "main.pdf" if (out / "main.pdf").is_file() else None,
+        "preview": "preview.png" if (out / "preview.png").is_file() else None,
+        "first_error": ({"file": errors[0].get("file"), "line": errors[0].get("line"),
+                         "message": errors[0].get("message"), "hint": errors[0].get("hint")}
+                        if errors else None),
+        "next_actions": next_actions[:5],
+    }
+
     graphics_present = set()
     if project_dir:
         for path in Path(project_dir).rglob("*"):
@@ -195,13 +226,7 @@ def run(project, out_dir, options=None):
         "status": status,
         "contract_fields": mapped,
         "contract_fields_unmapped": unmapped,
-        "compile": {
-            "executed": bool(build_record.get("available")),
-            "compiler": (build_record.get("compiler") or {}).get("name"),
-            "passes": build_record.get("passes", 0),
-            "converged": bool(build_record.get("converged")),
-            "pdf": "main.pdf" if (out / "main.pdf").is_file() else None,
-        },
+        "compile": compile_view,
         "checks": check_result["counts"],
         "fixes": len(fixes),
         "errors": len((log or {}).get("errors") or []),

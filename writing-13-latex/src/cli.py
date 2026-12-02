@@ -69,7 +69,7 @@ def cmd_finish(args):
     print(json.dumps({"case_id": result["case_id"], "status": result["status"],
                       "checks": result["checks"], "fixes": result["fixes"],
                       "errors": result["errors"], "warnings": result["warnings"],
-                      "compiled": result["compile"]["executed"], "out": str(args.out)},
+                      "compiled": result["compile"]["status"] != "unavailable", "out": str(args.out)},
                      ensure_ascii=False))
     return EXIT.get(result["status"], 1)
 
