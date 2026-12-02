@@ -351,8 +351,25 @@ def _checks(nodes, edges, docs, queries, out_dir: Path, before: dict, registry, 
     trig_text = trig_path.read_text(encoding="utf-8") if trig_path.exists() else ""
     ok = (not bad_quotes and not sig and all(v > 0 for v in per_source.values())
           and len(queries) >= 3 and _balanced(trig_text))
+    quote_edges = sum(1 for e in edges if (e.get("quote") or "").strip())
+    quote_ratio = round(quote_edges / len(edges), 3) if edges else 0.0
+    answered = sum(1 for q in queries if q.get("rows"))
+    coverage = {
+        "node_types": sorted({n["type"] for n in nodes}),
+        "relation_types": sorted({e["type"] for e in edges}),
+        "queries_total": len(queries),
+        "queries_answered": answered,
+        "queries_answer_ratio": round(answered / len(queries), 3) if queries else 0.0,
+        "edges_with_quote": quote_edges,
+        "edges_structural": len(edges) - quote_edges,
+        "quote_ratio": quote_ratio,
+        "paragraphs_cited": len({(m["source_id"], m["paragraph_id"]) for n in nodes for m in n["mentions"]}),
+        "paragraphs_total": sum(len(d.paragraphs) for d in docs),
+        "thresholds": {"quote_ratio": 0.8, "queries_answer_ratio": 0.6},
+        "ok": quote_ratio >= 0.8 and (not queries or answered / len(queries) >= 0.6),
+    }
     return {
-        "ok": ok,
+        "ok": ok and coverage["ok"],
         "quotes_ok": not bad_quotes,
         "bad_quotes": bad_quotes[:20],
         "signatures_ok": not sig,
@@ -360,6 +377,7 @@ def _checks(nodes, edges, docs, queries, out_dir: Path, before: dict, registry, 
         "edges_per_source": per_source,
         "queries": len(queries),
         "trig_balanced": _balanced(trig_text),
+        "coverage": coverage,
         "rdf": _rdf_check(trig_path),
         "id_stability": {"previous_nodes": len(before), "preserved": preserved,
                          "absorbed": len(absorbed), "lost": lost[:10],

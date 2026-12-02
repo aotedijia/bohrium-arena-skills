@@ -36,10 +36,17 @@ def q_evidence(nodes, edges, docs, label: str) -> dict:
         rows.append({"source_id": m["source_id"], "paragraph_id": m["paragraph_id"],
                      "surface": m["surface"], "strength": m["strength"], "quote": m["quote"]})
     per_source: dict[str, int] = {}
+    seen_spans = set()
     for m in target["mentions"]:
+        span = (m["source_id"], m["paragraph_id"], (m.get("quote") or "")[:120])
+        if span in seen_spans:
+            continue
+        seen_spans.add(span)
         per_source[m["source_id"]] = per_source.get(m["source_id"], 0) + 1
+    spans = len(seen_spans)
+    surfaces = sorted({m["surface"] for m in target["mentions"]})
     limits = []
-    if len(target["mentions"]) == 1:
+    if spans == 1:
         limits.append("仅一处提及，证据单一")
     if target.get("implicit"):
         limits.append("该节点由关系端点隐式建立，未单独抽取实体行")
@@ -48,9 +55,12 @@ def q_evidence(nodes, edges, docs, label: str) -> dict:
         "question": f"“{target['label']}”在图谱中的全部出现位置与原文依据是什么？",
         "params": {"node_id": target["node_id"], "type": target["type"], "subtype": target["subtype"]},
         "rows": rows,
-        "answer": f"{target['type']}/{target['subtype'] or '-'}，{len(rows)} 处提及，覆盖 {len(per_source)} 篇"
+        "answer": f"{target['type']}/{target['subtype'] or '-'}，{spans} 处提及（{len(surfaces)} 种写法："
+                  f"{'、'.join(surfaces)}），覆盖 {len(per_source)} 篇"
                   f"（{'、'.join(f'{k}:{v}' for k, v in sorted(per_source.items()))}）；"
                   f"别名 {', '.join(target['aliases']) or '无'}；合并依据 {', '.join(target['merge_basis']) or '无'}",
+        "counts": {"spans": spans, "surface_forms": len(surfaces), "rows": len(rows),
+                   "per_source": per_source},
         "evidence": rows,
         "limits": limits,
     }
