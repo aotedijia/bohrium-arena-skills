@@ -1,0 +1,57 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{natbib}
+
+\title{Porous Carbon Electrodes for Oxygen Reduction: A Baseline Study}
+\author{A. Example \and B. Example}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We report a baseline study of porous carbon electrodes in alkaline media. The catalyst reaches a
+half-wave potential of 0.82 V and keeps 91 percent of its current after 10 hours.
+\end{abstract}
+
+\section{Introduction}
+Oxygen reduction is the limiting step in alkaline fuel cells \citep{smith2020}. Porous carbon
+electrodes are cheap and scalable, yet their activity depends strongly on surface chemistry
+\citep{lee2019}.
+
+\section{Method}
+\label{sec:method}
+Electrodes were polished with alumina slurry (0.05 $\mu$m) and scanned from 0.2 to 1.0 V at
+10 mV s$^{-1}$. The loading was 0.4 mg cm$^{-2}$ and the electrolyte was 0.1 M KOH.
+
+\section{Results}
+The onset potential is 0.93 V and the half-wave potential is 0.82 V, in line with earlier reports
+\citep{doe2021}. As described in Section~\ref{sec:method}, all samples were measured under the same
+conditions. Table~\ref{tab:activity} lists the samples and their currents; the difference
+between batches A and B is visible in both runs, and the fit uses a linear model with $x_i$ as the
+predictor.
+
+\begin{table}[t]
+\centering
+\caption{Half-wave potentials and currents.}
+\label{tab:activity}
+\begin{tabular}{lcc}
+\toprule
+Sample & $E_{1/2}$ (V) & $j$ (mA cm$^{-2}$) \\
+\midrule
+C-1 & 0.82 & 4.1 \\
+C-2 & 0.79 & 3.6 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{itemize}
+\item Sample C-1 retains 91 percent of its initial current.
+\item Sample C-2 retains 84 percent.
+\end{itemize}
+
+\section{Conclusion}
+Porous carbon electrodes reach a half-wave potential of 0.82 V and remain stable for 10 hours.
+
+\end{document}

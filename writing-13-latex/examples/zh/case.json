@@ -1,0 +1,14 @@
+{
+ "case_id": "example-zh-orr",
+ "language": "zh",
+ "template": "ctexart (12pt)",
+ "output_contract": {
+  "tex": "修正后的 LaTeX 源码",
+  "build_report": "编译报告，含错误定位",
+  "errors": "结构化错误列表",
+  "fixes": "修改记录",
+  "status": "success/partial/failed"
+ },
+ "files": ["main.tex", "refs.bib"],
+ "notes": "合成示例：中文稿件，未提供编译日志，用来演示静态检查与中文模板必填项。"
+}

@@ -1,0 +1,45 @@
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (TeX Live 2023) (preloaded format=pdflatex)
+ restricted \write18 enabled.
+entering extended mode
+(./main.tex
+LaTeX2e <2023-06-01> patch level 1
+(/usr/share/texlive/texmf-dist/tex/latex/base/article.cls
+Document Class: article 2023/05/17 v1.4n Standard LaTeX document class)
+(/usr/share/texlive/texmf-dist/tex/latex/base/amsmath.sty)
+! LaTeX Error: File `booktabs.sty' not found.
+
+Type  X <return> to quit.
+! Undefined control sequence.
+l.57 \bottomrule
+                
+The control sequence at the end of the top line
+of your error message was never \def'ed.
+! Missing $ inserted.
+<inserted text>
+                $
+l.42 visible in both batches, and the fit uses a linear model with x_i
+                                                                        as the predictor.
+?
+! LaTeX Error: \begin{itemize} on input line 63 ended by \end{document}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.71 \end{document}
+                  
+LaTeX Warning: Citation `Smith2020' on page 3 undefined on input line 20.
+
+LaTeX Warning: Citation `DoE2021' on page 3 undefined on input line 34.
+
+LaTeX Warning: Reference `fig:durability' on page 3 undefined on input line 51.
+
+LaTeX Warning: There were undefined references.
+
+LaTeX Warning: Label(s) may have changed. Rerun to get cross-references right.
+
+Overfull \hbox (12.34567pt too wide) in paragraph at lines 44--45
+[]\OT1/cmr/m/n/10.95 Table 1 lists the samples and their currents; the trend A
+ )
+No pages of output.
+Transcript written on main.log.

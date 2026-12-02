@@ -1,0 +1,152 @@
+"""Write every deliverable and the structured result.json for one case."""
+from __future__ import annotations
+
+import hashlib
+import json
+import shutil
+from pathlib import Path
+
+import bibscan
+import build as build_mod
+import checks as checks_mod
+import emit
+import fix as fix_mod
+import logscan
+import render
+import texscan
+
+GRAPHIC_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg", ".eps")
+TODO_MARKERS = ("TODO", "TBD", "XXX", "待补", "待确认", "FIXME")
+
+
+def _write(path, text):
+    Path(path).write_text(text, encoding="utf-8", newline="\n")
+
+
+def run(project, out_dir, options=None):
+    options = options or {}
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    language = project.get("language") or "en"
+
+    scan = texscan.scan(project.get("main_tex") or "", project.get("main_name") or "main.tex")
+    bib = bibscan.scan(project.get("bib_text") or "") if project.get("bib_text") else {
+        "entries": [], "keys": [], "duplicates": [], "count": 0}
+    scan["cite_keys"] = texscan.cite_keys(scan)
+
+    supplied_log = project.get("log_text") or ""
+    supplied_parsed = logscan.parse(supplied_log, (project.get("main_tex") or "").splitlines()) \
+        if supplied_log else {}
+
+    fixed_text, fixes = fix_mod.apply_fixes(project.get("main_tex") or "", scan, bib.get("keys"),
+                                            options.get("fix_kinds"))
+    if fixed_text.strip() != (project.get("main_tex") or "").strip():
+        scan = texscan.scan(fixed_text, scan["name"])
+        scan["cite_keys"] = texscan.cite_keys(scan)
+
+    project_dir = project.get("project_dir")
+    build_record = {"available": False, "notes": ["未提供项目目录，跳过编译"]}
+    if project_dir and options.get("compile", True):
+        work_project = Path(project_dir)
+        _write(work_project / (project.get("main_name") or "main.tex"), fixed_text)
+        build_dir = out / "build"
+        build_record = build_mod.build(work_project, project.get("main_name") or "main.tex", build_dir,
+                                       compiler=options.get("compiler"),
+                                       max_passes=options.get("max_passes", 4))
+        if build_record.get("pdf"):
+            target = out / "main.pdf"
+            try:
+                shutil.copyfile(build_record["pdf"], target)
+                build_record["pdf"] = str(target)
+            except OSError as exc:
+                build_record["notes"].append("PDF 复制失败：%s" % exc)
+
+    log = logscan.parse(build_record.get("log_text") or "", fixed_text.splitlines()) \
+        if build_record.get("log_text") else supplied_parsed
+    log_source = "compile" if build_record.get("log_text") else ("supplied" if supplied_parsed else "none")
+
+    graphics_present = set()
+    if project_dir:
+        for path in Path(project_dir).rglob("*"):
+            if path.is_file() and path.suffix.lower() in GRAPHIC_SUFFIXES:
+                graphics_present.add(path.name)
+    todo_markers = [m for m in TODO_MARKERS if m in fixed_text]
+    check_result = checks_mod.evaluate(scan, bib, log, build_record, fixes, {
+        "language": language, "graphics_present": graphics_present, "todo_markers": todo_markers,
+        "allow_missing_title": False})
+
+    _write(out / "main.tex", fixed_text)
+    if project.get("bib_text"):
+        _write(out / (project.get("bib_name") or "refs.bib"), project["bib_text"])
+    _write(out / "fixes.jsonl", "".join(json.dumps(f, ensure_ascii=False) + "\n" for f in fixes))
+    _write(out / "errors.json", render.dumps(render.errors_json(scan, log, build_record)))
+    _write(out / "compile.json", render.dumps(render.compile_json(build_record)))
+    _write(out / "checks.json", render.dumps(check_result))
+    _write(out / "build_report.md", render.build_report(language, build_record, log, scan, check_result,
+                                                        fixes, project.get("notes")))
+
+    sources = []
+    for src in project.get("sources") or []:
+        sources.append({"name": src.get("name"), "kind": src.get("kind"), "status": src.get("status"),
+                        "lines": len(src.get("lines") or []),
+                        "sha256": hashlib.sha256((src.get("text") or "").encode("utf-8")).hexdigest()[:16]})
+    sources.insert(0, {"name": project.get("main_name") or "main.tex", "kind": "tex", "status": "ok",
+                       "lines": len(fixed_text.splitlines()),
+                       "sha256": hashlib.sha256(fixed_text.encode("utf-8")).hexdigest()[:16]})
+    if project.get("bib_text"):
+        sources.append({"name": project.get("bib_name") or "refs.bib", "kind": "bib", "status": "ok",
+                        "lines": len(project["bib_text"].splitlines()),
+                        "sha256": hashlib.sha256(project["bib_text"].encode("utf-8")).hexdigest()[:16]})
+    _write(out / "sources.json", render.dumps({"sources": sources, "log_source": log_source,
+                                              "template": project.get("template") or "",
+                                              "language": language}))
+
+    gaps = []
+    if not build_record.get("available"):
+        gaps.append("本环境未安装 TeX，未生成 PDF；编译结论来自静态检查与%s日志。"
+                    % ("编译" if log_source == "compile" else "随案例提供的"))
+    if log_source == "none":
+        gaps.append("没有 .log 也没有编译，编译期错误未核验。")
+    for item in check_result["failed_blocking"]:
+        gaps.append("阻断检查未通过：%s" % item)
+    for err in (log or {}).get("errors") or []:
+        if err.get("line"):
+            gaps.append("第 %s 行：%s" % (err["line"], err.get("message")))
+            break
+    _write(out / "uncertainty.json", render.dumps({"gaps": gaps, "log_source": log_source,
+                                                   "compiler_available": bool(build_record.get("available")),
+                                                   "unresolved_errors": len((log or {}).get("errors") or [])}))
+
+    contract = project.get("contract") or {}
+    mapped, unmapped = {}, []
+    for field in contract:
+        ok, target = emit.map_field(field, out, extra=("result.json", "qa.md"))
+        if ok:
+            mapped[field] = target
+        else:
+            unmapped.append(field)
+    status = check_result["status"]
+    result = {
+        "case_id": project.get("case_id"),
+        "status": status,
+        "contract_fields": mapped,
+        "contract_fields_unmapped": unmapped,
+        "compile": {
+            "executed": bool(build_record.get("available")),
+            "compiler": (build_record.get("compiler") or {}).get("name"),
+            "passes": build_record.get("passes", 0),
+            "converged": bool(build_record.get("converged")),
+            "pdf": "main.pdf" if (out / "main.pdf").is_file() else None,
+        },
+        "checks": check_result["counts"],
+        "fixes": len(fixes),
+        "errors": len((log or {}).get("errors") or []),
+        "warnings": len((log or {}).get("warnings") or []),
+        "log_source": log_source,
+        "outputs": sorted(p.name for p in out.iterdir() if p.is_file() and p.suffix != ".log"),
+    }
+    _write(out / "result.json", render.dumps(result))
+    _write(out / "qa.md", render.qa_markdown(language, scan, bib, log, build_record, check_result, fixes,
+                                             gaps, ", ".join(sorted(mapped)) or "无"))
+    return {"scan": scan, "bib": bib, "log": log, "build": build_record, "fixes": fixes,
+            "checks": check_result, "result": result, "gaps": gaps}

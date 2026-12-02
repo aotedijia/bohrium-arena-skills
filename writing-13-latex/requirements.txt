@@ -1,0 +1,2 @@
+# 仅标准库，无需安装第三方包（Python 3.8+）。
+# 编译需要宿主环境提供 latexmk 或 pdflatex/xelatex/lualatex 之一；没有也能做静态检查与日志分析。

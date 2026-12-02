@@ -1,0 +1,14 @@
+{
+ "case_id": "example-broken-orr",
+ "language": "en",
+ "template": "article (11pt, natbib + booktabs)",
+ "output_contract": {
+  "tex": "Corrected, compilable LaTeX source",
+  "build_report": "Compile report with file/line localization",
+  "errors": "Structured list of located errors",
+  "fixes": "Change log for every edit applied",
+  "status": "success/partial/failed"
+ },
+ "files": ["main.tex", "refs.bib", "build_log.txt"],
+ "notes": "Synthetic example: a manuscript with an unclosed itemize, a duplicate label, an undefined figure reference and an unescaped underscore; the log comes from a failing pdflatex run."
+}
