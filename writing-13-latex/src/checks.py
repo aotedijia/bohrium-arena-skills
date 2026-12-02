@@ -57,9 +57,14 @@ def evaluate(scan, bib, log, build, fixes, options=None):
     has_front = scan.get("has_title") or options.get("allow_missing_title")
     need = REQUIRED_SECTION_ZH if options.get("language") == "zh" else REQUIRED_SECTIONS
     missing_sections = [n for n in need if not _has_any(titles, [n])]
+    missing_front = []
+    if not has_front:
+        missing_front.append("\\title")
+    if not scan.get("has_abstract") and not options.get("allow_missing_abstract"):
+        missing_front.append("abstract 环境")
     _add(rows, "template_required", "blocking",
-         bool(has_front) and not missing_sections,
-         "缺标题或章节：%s" % (missing_sections or ["\\title"]) if (missing_sections or not has_front) else "")
+         not missing_front and not missing_sections,
+         "缺必填项：%s" % (missing_front + missing_sections) if (missing_front or missing_sections) else "")
 
     _add(rows, "math_balanced", "warning", not scan.get("math_state", {}).get("inline") and
          not scan.get("math_state", {}).get("display"),
