@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -17,6 +18,15 @@ import texscan
 
 GRAPHIC_SUFFIXES = (".pdf", ".png", ".jpg", ".jpeg", ".eps")
 TODO_MARKERS = ("TODO", "TBD", "XXX", "待补", "待确认", "FIXME")
+
+
+def _engine_preference(text):
+    """ctex/中文正文需要 xelatex 或 lualatex；pdflatex 会在字体与 Unicode 上报错。"""
+    body = text or ""
+    if re.search(r"\\documentclass(\[[^\]]*\])?\{ctex|\\usepackage(\[[^\]]*\])?\{ctex", body) or \
+            len(re.findall(r"[\u4e00-\u9fff]", body)) > 40:
+        return "xelatex"
+    return None
 
 
 def _write(path, text):
@@ -52,7 +62,8 @@ def run(project, out_dir, options=None):
         build_dir = out / "build"
         build_record = build_mod.build(work_project, project.get("main_name") or "main.tex", build_dir,
                                        compiler=options.get("compiler"),
-                                       max_passes=options.get("max_passes", 4))
+                                       max_passes=options.get("max_passes", 4),
+                                       prefer=_engine_preference(fixed_text))
         if build_record.get("pdf"):
             target = out / "main.pdf"
             try:

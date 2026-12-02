@@ -22,22 +22,31 @@ GLOBS = ("/usr/local/texlive/*/bin/*/pdflatex", "/usr/local/texlive/*/bin/*/late
          "/Library/TeX/texbin/pdflatex", "/Library/TeX/texbin/latexmk")
 
 
-def detect(requested=None):
-    """Find a compiler: explicit flag, TEX_COMPILER, PATH, then common TeX Live locations."""
+def detect(requested=None, prefer=None):
+    """Find a compiler: explicit flag, TEX_COMPILER, PATH, then common TeX Live locations.
+
+    `prefer` puts a specific engine first: ctex documents need xelatex/lualatex because pdflatex
+    cannot handle their fonts and Unicode input.
+    """
     for candidate in (requested, os.environ.get("TEX_COMPILER")):
         if not candidate:
             continue
         path = shutil.which(candidate) or (candidate if Path(candidate).is_file() else None)
         if path:
             return {"name": Path(candidate).stem, "path": path, "explicit": True}
-    for name in CANDIDATES:
+    order = list(CANDIDATES)
+    if prefer and prefer in order:
+        order.remove(prefer)
+        order.insert(0, prefer)
+    for name in order:
         path = shutil.which(name)
         if path:
             return {"name": name, "path": path, "explicit": False}
-    for pattern in GLOBS:
-        for hit in sorted(Path("/").glob(pattern.lstrip("/"))):
-            if hit.is_file():
-                return {"name": hit.stem, "path": str(hit), "explicit": False, "found_by": "glob"}
+    for engine in ([prefer] if prefer else []) + list(CANDIDATES):
+        for pattern in GLOBS:
+            for hit in sorted(Path("/").glob(pattern.lstrip("/"))):
+                if hit.is_file() and hit.stem == engine:
+                    return {"name": hit.stem, "path": str(hit), "explicit": False, "found_by": "glob"}
     return None
 
 
@@ -66,9 +75,10 @@ def _aux_signature(build_dir):
     return hashlib.sha256(aux.read_bytes()).hexdigest()[:16]
 
 
-def build(project_dir, main_name, out_dir, compiler=None, max_passes=4, timeout=DEFAULT_TIMEOUT):
+def build(project_dir, main_name, out_dir, compiler=None, max_passes=4, timeout=DEFAULT_TIMEOUT,
+          prefer=None):
     """Return a build record: commands, passes, log text, and whether it converged."""
-    found = detect(compiler)
+    found = detect(compiler, prefer=prefer)
     record = {"available": bool(found), "compiler": found, "main": main_name, "commands": [],
               "passes": 0, "converged": False, "pdf": None, "log_text": "", "exit_codes": [],
               "seconds": 0.0, "notes": []}
