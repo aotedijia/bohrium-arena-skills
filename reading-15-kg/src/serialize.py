@@ -109,11 +109,14 @@ def to_csv(nodes: list[dict], edges: list[dict], out_dir: Path) -> None:
     with (out_dir / "edges.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
         w.writerow(["edge_id", "type", "subject_label", "subject_type", "object_label", "object_type",
-                    "source_id", "paragraph_id", "strength", "quote"])
+                    "source_id", "paragraph_id", "strength", "evidence_kind", "quote"])
         for e in edges:
+            # an edge either quotes the sentence it came from, or is structural (derived from a
+            # paragraph belonging to a document); the two must not look alike to a reviewer
+            kind = e.get("evidence_kind") or ("quote" if (e.get("quote") or "").strip() else "structural")
             w.writerow([e["edge_id"], e["type"], e["subject_label"], e["subject_type"],
                         e["object_label"], e["object_type"], e["source_id"], e.get("paragraph_id") or "",
-                        e.get("strength", ""), e.get("quote", "")[:200]])
+                        e.get("strength", ""), kind, e.get("quote", "")[:200]])
 
 
 def to_json(nodes: list[dict], edges: list[dict], docs, alignment: dict, stats: dict, case_id: str) -> dict:

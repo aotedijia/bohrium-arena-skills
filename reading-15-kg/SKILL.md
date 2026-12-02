@@ -73,7 +73,11 @@ python "$SKILL/src/cli.py" finish --case /input/case.json --out /app/output
 | `graph.trig` | 按来源分图的 TriG；每条边另有 `bohr:Statement` 复述节点，带 `sourceId`/`paragraphId`/`quote` |
 | `queries.json` / `queries.md` | 实际执行的查询、结果行、支撑引文、无法确定项 |
 | `alignment.json` | 合并决定（依据 + 证据）、阻断冲突、待复核对 |
-| `nodes.csv` / `edges.csv` | 人工通读视图；`edges.csv` 即证据表 |
+| `nodes.csv` / `edges.csv` | 人工通读视图；`edges.csv` 即证据表，含 `evidence_kind`：`quote`（抽取所得，带原文引句）或 `structural`（段落归属推导，无引句） |
+| `evidence_index.md` | 逐边证据索引：来源、段落、页、强度、证据类型与原文引句（≤120 字） |
+| `merge_log.md` | 已合并（依据 + 来源）、阻断的冲突、待人工复核 |
+| `coverage.md` | 实体类型、关系类型、查询有无答案、各来源段落引用比例 |
+| `review_bundle.json` | 上述三份的计数（含 quote/structural/missing 三类边数） |
 | `corpus.json` | 输入识别记录、来源元数据、段落全量（供复查） |
 | `extraction.json` | 抽取行、逐行校验结果、拒绝原因 |
 | `checks.json` | 引文校验、类型/方向校验、每篇边数、ID 稳定性、TriG 与 rdflib 解析 |

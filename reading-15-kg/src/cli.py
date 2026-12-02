@@ -22,6 +22,7 @@ import align as align_mod  # noqa: E402
 import extract_io  # noqa: E402
 import graph as graph_mod  # noqa: E402
 import query as query_mod  # noqa: E402
+import review as review_mod  # noqa: E402
 import schema  # noqa: E402
 import serialize  # noqa: E402
 from candidates import paragraph_candidates, select_relation_paragraphs, sentence_split  # noqa: E402
@@ -271,6 +272,10 @@ def _finish(args, case_path: Path, work_dir: Path, out_dir: Path) -> int:
     (out_dir / "graph.trig").write_text(
         serialize.to_trig(nodes, edges, docs, alignment, _case_id(case_path)), encoding="utf-8")
     serialize.to_csv(nodes, edges, out_dir)
+    try:  # reviewer-facing views only; never let them break the graph outputs
+        review_counts = review_mod.write_all(out_dir, nodes, edges, queries, docs, alignment, stats)
+    except Exception as exc:  # noqa: BLE001
+        review_counts = {"error": "%s: %s" % (type(exc).__name__, exc)}
 
     checks = _checks(nodes, edges, docs, queries, out_dir, before, registry, collapses)
     write_json(out_dir / "checks.json", checks)
