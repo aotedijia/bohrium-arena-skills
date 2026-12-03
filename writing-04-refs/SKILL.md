@@ -152,3 +152,18 @@ python src/cli.py finish --case examples/numeric/case.json --out /tmp/out
 的 fail；`examples/edge` 演示空文献库导致的退出码 3。
 `python tools/check_examples.py` 会重跑五个示例并与 `expected/` 比对，另外检查三种输入形态
 （短正文、`.docx` 路径、`APA（第7版）` 这类格式写法）。
+
+## 预算与时限
+
+平台每次评测给 64 次模型请求、900 秒、单次回答 16384 token。本 skill 的流程是确定性的，正常情况
+不需要模型调用：
+
+1. `prepare` 一次读完稿件与文献库，按格式嗅探（BibTeX / RIS / CSL-JSON / EndNote / RefWorks /
+   纯文本）解析，不做逐条来回提问。
+2. `finish` 在单进程内完成去重、编号重排、文献表渲染、一致性核验，复杂度与条目数线性相关；
+   500 条以内通常 1 秒内结束。
+3. 需要人工判断的只有合并候选（`dedupe.md` 里的 review 列表），逐条给依据与置信度；
+   时间或预算不足时先输出 `uncertainty.json`，把未决项交回，而不是猜。
+
+降级顺序：合并存疑 → 保留原编号并列入 `uncertainty.json`；条目字段缺失 → 照常渲染并在
+`check.json` 标 warning；引用无法落到条目 → 保留原 token 并列入 `skipped`。任何降级都不静默。
