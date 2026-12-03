@@ -77,6 +77,7 @@ python "$SKILL/src/cli.py" finish --case /input/case.json --out /app/output
 | `evidence_index.md` | 逐边证据索引：来源、段落、页、强度、证据类型与原文引句（≤120 字） |
 | `merge_log.md` | 已合并（依据 + 来源）、阻断的冲突、待人工复核 |
 | `coverage.md` | 实体类型、关系类型、查询有无答案、各来源段落引用比例 |
+| `direction_check.md` | 关系方向核验：每条带引句的边比对主语/宾语在引句中的出现顺序（含别名匹配与"主语为论文本身"情形） |
 | `review_bundle.json` | 上述三份的计数（含 quote/structural/missing 三类边数） |
 | `corpus.json` | 输入识别记录、来源元数据、段落全量（供复查） |
 | `extraction.json` | 抽取行、逐行校验结果、拒绝原因 |
