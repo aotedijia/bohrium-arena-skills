@@ -161,6 +161,20 @@ def write_qa(out_dir, case, analysis, check_result, styles_info, records, change
     write_text(out_dir / "qa.md", "\n".join(lines) + "\n")
 
 
+def _close_entry(line):
+    """Terminate an entry with a period unless it already ends in punctuation or in a DOI/URL.
+
+    APA 7 keeps the DOI without a trailing period so the link stays resolvable, so the rule cannot
+    be "always append".
+    """
+    text = line.rstrip()
+    if not text or text.endswith((".", "。", "?", "!")):
+        return text
+    if re.search(r"(https?://\S+|10\.\d{4,}/\S+|\]\S*)$", text):
+        return text
+    return text + "."
+
+
 def style_audit(out_dir, bibliography_lines, style, language):
     """Check each bibliography entry against the mechanical rules of its style.
 
@@ -176,8 +190,10 @@ def style_audit(out_dir, bibliography_lines, style, language):
         defects = []
         if not text:
             continue
-        if not re.search(r"[.。]$", text):
-            defects.append("缺句末标点")
+        if not text.endswith((".", "。")):
+            # APA 7 的 DOI/URL 结尾本就不加句点，不能算缺标点
+            if not re.search(r"(https?://\S+|10\.\d{4,}/\S+)$", text):
+                defects.append("缺句末标点")
         if not re.search(r"(19|20)\d{2}", text):
             defects.append("缺年份")
         if style == "gbt7714":
@@ -217,9 +233,8 @@ def write_all(out_dir, case, analysis, manuscript_text, bibliography_lines, bibl
     out_dir.mkdir(parents=True, exist_ok=True)
     info = styles.STYLES[style]
     records = analysis["library"]
-    # 各制式都要求条目以句点收尾；缺了就补，避免"格式核验"整列待修
-    bibliography_lines = [ln if ln.rstrip().endswith((".", "。")) else ln.rstrip() + "."
-                          for ln in bibliography_lines]
+    # 各制式要求条目以句点收尾，但 APA 7 明确规定 DOI/URL 之后不加句点（会干扰链接解析）
+    bibliography_lines = [_close_entry(ln) for ln in bibliography_lines]
 
     write_changes(out_dir, changes)
     payload = write_dedupe(out_dir, records, clusters, review, dedupe_stats, decisions)
