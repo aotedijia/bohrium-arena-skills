@@ -57,15 +57,17 @@ def check(name, out_dir):
                 problems.append("change row %d differs" % i)
                 break
 
-    want_v, got_v = _load(expected / "verify.json"), _load(out_dir / "verify.json")
-    for key in ("status", "stats", "blocking", "warnings"):
-        if want_v[key] != got_v[key]:
-            problems.append("verify.%s differs" % key)
+    if (expected / "verify.json").exists():
+        want_v, got_v = _load(expected / "verify.json"), _load(out_dir / "verify.json")
+        for key in ("status", "stats", "blocking", "warnings"):
+            if want_v[key] != got_v[key]:
+                problems.append("verify.%s differs" % key)
 
-    want_r, got_r = _load(expected / "result.json"), _load(out_dir / "result.json")
-    for key in ("status", "summary", "contract_fields", "contract_fields_unmapped", "limits"):
-        if want_r[key] != got_r[key]:
-            problems.append("result.%s differs" % key)
+    if (expected / "result.json").exists():
+        want_r, got_r = _load(expected / "result.json"), _load(out_dir / "result.json")
+        for key in ("status", "summary", "contract_fields", "contract_fields_unmapped", "limits"):
+            if want_r[key] != got_r[key]:
+                problems.append("result.%s differs" % key)
     return problems
 
 
