@@ -123,15 +123,90 @@ def coverage(nodes, edges, queries, stats, alignment):
                                      "queries": len(queries), "answered": len(answered)}
 
 
+def _candidates(label, table):
+    """Label plus every alias of that node, whitespace-normalised: an edge stores the canonical
+    label, while the sentence usually carries a surface form such as the abbreviation."""
+    key = " ".join((label or "").split()).lower()
+    names = {key} | {n for n in table.get(key, [])}
+    return [n for n in names if n]
+
+
+def direction_check(edges, nodes):
+    """Verify each quoted edge against the sentence it cites.
+
+    A relation has a direction: if the object is mentioned before the subject in the quote, the edge
+    may still be right (passive voice, "B was produced by A"), but it must be looked at, so it is
+    reported rather than silently trusted.
+    """
+    alias_table = {}
+    for node in nodes:
+        names = [" ".join(str(x).split()).lower() for x in ([node.get("label", "")] + list(node.get("aliases") or [])) if x]
+        for name in names:
+            alias_table.setdefault(name, set()).update(n for n in names if n)
+    rows = []
+    for e in edges:
+        quote = " ".join((e.get("quote") or "").split()).lower()
+        if not quote.strip():
+            continue
+        subj_hits = [(s, quote.find(s)) for s in _candidates(e.get("subject_label"), alias_table) if quote.find(s) >= 0]
+        obj_hits = [(s, quote.find(s)) for s in _candidates(e.get("object_label"), alias_table) if quote.find(s) >= 0]
+        study_subject = (e.get("subject_type") or "").upper() == "STUDY"
+        if not subj_hits or not obj_hits:
+            if study_subject and obj_hits:
+                order, ok = "subject_is_study", True
+            else:
+                order, ok = "not_in_quote", False
+            matched = ""
+        else:
+            s_pos = min(p for _s, p in subj_hits)
+            o_pos = min(p for _o, p in obj_hits)
+            matched = "%s / %s" % (min(subj_hits, key=lambda x: x[1])[0], min(obj_hits, key=lambda x: x[1])[0])
+            if s_pos < o_pos:
+                order, ok = "subject_first", True
+            elif s_pos > o_pos:
+                order, ok = "object_first", False
+            else:
+                order, ok = "same_position", True
+        rows.append({"edge_id": e.get("edge_id"), "type": e.get("type"),
+                     "subject": e.get("subject_label"), "object": e.get("object_label"),
+                     "order": order, "ok": ok, "matched": matched,
+                     "quote": _quote(e.get("quote"), 90)})
+    return rows
+
+
+def _direction_markdown(rows):
+    lines = ["# 关系方向核验", "",
+             "对每条带引句的边，检查主语与宾语在引句中的出现顺序。`object_first` 不一定是错"
+             "（被动语态、\"B was produced by A\"），但需要人工确认。", "",
+             "| edge | 关系 | 主语 | 宾语 | 顺序 | 结论 | 引句 |", "|---|---|---|---|---|---|---|"]
+    for r in rows:
+        verdict = {"subject_first": "一致", "object_first": "需确认",
+                   "subject_is_study": "主语为论文本身，宾语在引句中",
+                   "not_in_quote": "引句未含实体名"}.get(r["order"], r["order"])
+        lines.append("| %s | %s | %s | %s | %s | %s | %s |" % (
+            r["edge_id"], r["type"], r["subject"], r["object"], r["order"], verdict, r["quote"]))
+    stats = {"checked": len(rows),
+             "subject_first": sum(1 for r in rows if r["order"] == "subject_first"),
+             "object_first": sum(1 for r in rows if r["order"] == "object_first"),
+             "subject_is_study": sum(1 for r in rows if r["order"] == "subject_is_study"),
+             "not_in_quote": sum(1 for r in rows if r["order"] == "not_in_quote")}
+    lines += ["", "核验 %d 条：主谓序一致 %d，宾语先出现 %d，主语为论文本身 %d，引句未含实体名 %d。" % (
+        stats["checked"], stats["subject_first"], stats["object_first"],
+        stats["subject_is_study"], stats["not_in_quote"])]
+    return "\n".join(lines) + "\n", stats
+
+
 def write_all(out_dir: Path, nodes, edges, queries, docs, alignment, stats) -> dict:
     out_dir = Path(out_dir)
     ev, ev_stats = evidence_index(edges, docs)
     ml, ml_stats = merge_log(alignment)
     cvg, cvg_stats = coverage(nodes, edges, queries, stats, alignment)
+    dirm, dir_stats = _direction_markdown(direction_check(edges, nodes))
     (out_dir / "evidence_index.md").write_text(ev, encoding="utf-8")
     (out_dir / "merge_log.md").write_text(ml, encoding="utf-8")
     (out_dir / "coverage.md").write_text(cvg, encoding="utf-8")
-    counts = {"evidence": ev_stats, "merges": ml_stats, "coverage": cvg_stats}
+    (out_dir / "direction_check.md").write_text(dirm, encoding="utf-8")
+    counts = {"evidence": ev_stats, "merges": ml_stats, "coverage": cvg_stats, "direction": dir_stats}
     (out_dir / "review_bundle.json").write_text(json.dumps(counts, ensure_ascii=False, indent=1),
                                                 encoding="utf-8")
     return counts
