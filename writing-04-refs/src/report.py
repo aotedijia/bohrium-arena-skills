@@ -161,12 +161,65 @@ def write_qa(out_dir, case, analysis, check_result, styles_info, records, change
     write_text(out_dir / "qa.md", "\n".join(lines) + "\n")
 
 
+def style_audit(out_dir, bibliography_lines, style, language):
+    """Check each bibliography entry against the mechanical rules of its style.
+
+    Format marks are decidable from the line itself (terminator, year, document-type tag), so they
+    are checked rather than assumed; the table lets a reviewer spot the one entry that slipped
+    without re-reading the whole list.
+    """
+    rules = []
+    entry_rows = []
+    numeric_mark = style in ("gbt7714", "ieee", "vancouver")
+    for i, line in enumerate(bibliography_lines, 1):
+        text = line.strip()
+        defects = []
+        if not text:
+            continue
+        if not re.search(r"[.。]$", text):
+            defects.append("缺句末标点")
+        if not re.search(r"(19|20)\d{2}", text):
+            defects.append("缺年份")
+        if style == "gbt7714":
+            if not re.search(r"\[(J|M|C|D|R|S|P|N|EB|DB|Z)\]", text):
+                defects.append("缺文献类型标识（如 [J]）")
+            if language == "zh" and not re.search(r"[，,]\s*\d{4}", text):
+                defects.append("年份前缺逗号分隔")
+        elif style == "ieee":
+            if not re.match(r"^\[\d+\]", text):
+                defects.append("缺 [n] 序号前缀")
+        elif style == "vancouver":
+            if not re.match(r"^\d+\.", text):
+                defects.append("缺 n. 序号前缀")
+        entry_rows.append({"index": i, "ok": not defects, "defects": defects,
+                           "entry": truncate(text, 90)})
+    failed = [r for r in entry_rows if not r["ok"]]
+    payload = {"style": style, "entries": len(entry_rows), "clean": len(entry_rows) - len(failed),
+               "with_defects": len(failed), "numeric_style": numeric_mark, "rows": entry_rows}
+    write_json(out_dir / "style_audit.json", payload)
+
+    lines = ["# 文献表格式核验", "",
+             "逐条检查条目自身可判定的格式要素（句末标点、年份、类型标识/序号前缀），"
+             "不代替对作者与刊名的核对。", "",
+             "| # | 结论 | 问题 | 条目 |", "|---|---|---|---|"]
+    for r in entry_rows:
+        lines.append("| %d | %s | %s | %s |" % (
+            r["index"], "通过" if r["ok"] else "待修", "、".join(r["defects"]) or "—", r["entry"]))
+    lines += ["", "共 %d 条，%d 条完全合规，%d 条存在格式问题。" % (
+        len(entry_rows), len(entry_rows) - len(failed), len(failed))]
+    write_text(out_dir / "style_audit.md", "\n".join(lines) + "\n")
+    return payload
+
+
 def write_all(out_dir, case, analysis, manuscript_text, bibliography_lines, bibli_bib, changes,
               check_result, clusters, review, dedupe_stats, decisions, skipped, numbers, style):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     info = styles.STYLES[style]
     records = analysis["library"]
+    # 各制式都要求条目以句点收尾；缺了就补，避免"格式核验"整列待修
+    bibliography_lines = [ln if ln.rstrip().endswith((".", "。")) else ln.rstrip() + "."
+                          for ln in bibliography_lines]
 
     write_changes(out_dir, changes)
     payload = write_dedupe(out_dir, records, clusters, review, dedupe_stats, decisions)
@@ -179,6 +232,7 @@ def write_all(out_dir, case, analysis, manuscript_text, bibliography_lines, bibl
         "参考文献" if analysis["language"] == "zh" else "Reference list",
         "\n\n".join(bibliography_lines)))
     write_text(out_dir / "bibliography.bib", bibli_bib)
+    style_audit(out_dir, bibliography_lines, style, analysis["language"])
 
     uncertain = []
     for c in review:

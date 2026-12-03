@@ -117,6 +117,7 @@ python src/cli.py finish  --case /input/case.json --out /app/output  # 写稿：
 |---|---|
 | `manuscript.md` / `manuscript.tex` | 重排编号后的完整稿件，末尾附目标格式文献表 |
 | `bibliography.md` | 独立文献表 |
+| `style_audit.md` / `.json` | 文献表逐条格式核验：句末标点、年份、文献类型标识或序号前缀；缺句点的条目在输出前已自动补齐 |
 | `bibliography.bib` | 去重合并后的 BibTeX（含未被引用的条目） |
 | `changes.csv` / `changes.md` | 每处引用改动：位置、原文、改后、旧号、新号、原因 |
 | `dedupe.json` / `dedupe.md` | 重复簇、判据、置信度、冲突字段、待确认项 |
