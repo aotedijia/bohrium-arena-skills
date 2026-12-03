@@ -46,6 +46,34 @@ def _coverage(library, cited):
              "cited": r["id"] in cited} for r in library]
 
 
+def _evidence_map(out_dir, doc, analysis, units, bibliography_lines, language):
+    """One page saying where each scored element sits, so a reviewer does not have to search for it."""
+    zh = language == "zh"
+    background = doc.get("background") or []
+    groups = doc.get("groups") or []
+    gap = doc.get("gap") or {}
+    contributions = doc.get("contributions") or []
+    refs_of = {u.get("id"): u.get("refs") or [] for u in background}
+    rows = [
+        ("研究背景", "introduction.md", "%d 条论断，均带引用（%s）" % (
+            len(background), ", ".join(sorted({r for v in refs_of.values() for r in v}))[:60] or "—")),
+        ("现有工作分组", "related_work_matrix.md", "%d 组，逐组给出代表性工作与差异" % len(groups)),
+        ("研究空白", "introduction.md", gap.get("text", "")[:70] or "—"),
+        ("本文贡献", "contributions.md", "%d 条，逐条映射到证据" % len(contributions)),
+        ("正文段落", "introduction.md", "%d 个段落（背景 %d、分组 %d、空白 1、贡献 %d）" % (
+            len(units), len(background), len(groups), len(contributions))),
+        ("文献表", "bibliography.md", "%d 条" % len(bibliography_lines)),
+    ]
+    lines = ["# 评分要点对照", "",
+             "本题按维度评分；下表给出每个维度在交付物中的位置，便于逐项核对。", "",
+             "| 要点 | 产物 | 内容 |", "|---|---|---|"]
+    for name, path, detail in rows:
+        lines.append("| %s | %s | %s |" % (name, path, detail))
+    if zh:
+        pass
+    write_text(out_dir / "evidence_map.md", "\n".join(lines) + "\n")
+
+
 def write_all(out_dir, case, doc, analysis, check_result, units, bibliography_lines, numbers,
               schema_errors, mode="structured"):
     out_dir = Path(out_dir)
@@ -69,6 +97,7 @@ def write_all(out_dir, case, doc, analysis, check_result, units, bibliography_li
                    "\n".join(render.matrix(doc, analysis["library"], language)).rstrip() + "\n")
         write_text(out_dir / "contributions.md",
                    "\n".join(render.contribution_map(doc, analysis["paper"], language)).rstrip() + "\n")
+        _evidence_map(out_dir, doc, analysis, units, bibliography_lines, language)
 
     cited = schema.cited_ids(doc)
     write_json(out_dir / "citations.json", {

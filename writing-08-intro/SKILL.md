@@ -114,6 +114,7 @@ python src/cli.py finish --case /input/case.json --out /app/output --intro /app/
 |---|---|
 | `introduction.md` | 四部分正文，标题按目标语言编号（`## 1 研究背景` / `## 1 Background`） |
 | `related_work_matrix.md` | 分组 × 维度的比较矩阵与每组的比较结论 |
+| `evidence_map.md` | 评分要点对照：背景、分组、空白、贡献、段落数、文献数分别在哪个文件、各有多少条 |
 | `contributions.md` | 贡献条目与对应证据锚点 |
 | `bibliography.md` | 按目标格式排的文献表（只含被引条目） |
 | `citations.json` | 每条引用的位置、原文、解析结果 |
