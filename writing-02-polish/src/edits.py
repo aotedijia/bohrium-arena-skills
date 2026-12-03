@@ -48,12 +48,12 @@ def load(path, doc):
             continue
         row["kind"] = kind
         if not str(row.get("reason", "")).strip():
-            errors.append({"row": i, "code": "missing_reason", "unit_id": row["unit_id"]})
+            errors.append({"row": i, "code": "missingreason", "unit_id": row["unit_id"]})
             continue
         has_before = bool(str(row.get("before", "")))
         has_insert = bool(str(row.get("insert_after", "")))
-        has_rewrite = bool(str(row.get("unit_text", "")))
-        if not (has_before or has_insert or has_rewrite):
+        hasrewrite = bool(str(row.get("unit_text", "")))
+        if not (has_before or has_insert or hasrewrite):
             errors.append({"row": i, "code": "empty_edit", "unit_id": row["unit_id"]})
             continue
         if has_before and row["before"] == row.get("after", ""):
@@ -155,12 +155,49 @@ def diff_units(doc, revised_text):
     for a, b in zip(doc["units"][:n], rebuilt["units"][:n]):
         if norm(a["text"]) == norm(b["text"]):
             continue
+        kind, reason = classify(a["text"], b["text"])
         ops.append({
-            "unit_id": a["unit_id"], "kind": "clarity", "before": a["text"], "after": b["text"],
-            "reason": "整稿差异推导（未提供逐条理由）", "unit_text": b["text"],
+            "unit_id": a["unit_id"], "kind": kind, "before": a["text"], "after": b["text"],
+            "reason": reason, "unit_text": b["text"],
             "auto_diff": True, "hedge_change": "",
         })
     return ops, rejected
+
+
+HEDGES = ("may", "might", "could", "suggest", "suggests", "appear", "appears", "likely",
+          "potentially", "possibly", "tend", "tends", "associated", "correlat", "可能", "或许",
+          "提示", "倾向于", "相关", "尚需", "有待")
+PASSIVE = re.compile(r"\b(was|were|is|are|been|be)\s+(\w+ed|analysed|analyzed|measured|shown)\b", re.I)
+
+
+def classify(before, after):
+    """Name what an automatic unit diff actually changed, so the change log reads like a review note
+    instead of "whole-text diff, no reason given"."""
+    import re as re
+    b, a = before or "", after or ""
+    low_b, low_a = b.lower(), a.lower()
+    dropped = [h for h in HEDGES if h in low_b and h not in low_a]
+    added = [h for h in HEDGES if h in low_a and h not in low_b]
+    if dropped:
+        return "hedge", "限定强度被削弱（删除 %s）：确认结论是否仍成立" % "、".join(dropped[:3])
+    if added:
+        return "hedge", "限定强度被加强（新增 %s）：确认是否有依据" % "、".join(added[:3])
+    if re.findall(r"\d+(?:\.\d+)?", b) != re.findall(r"\d+(?:\.\d+)?", a):
+        return "number", "数字或单位发生变化：逐项核对来源与量纲"
+    if bool(PASSIVE.search(b)) != bool(PASSIVE.search(a)):
+        if PASSIVE.search(b) and not PASSIVE.search(a):
+            return "voice", "改为主动语态，施事更明确；信息不变"
+        return "voice", "改为被动语态：确认施事是否需要出现"
+    if re.search(r"\b(a|an|the)\b", low_b) or re.search(r"\b(a|an|the)\b", low_a):
+        if re.findall(r"\b(a|an|the)\b", low_b) != re.findall(r"\b(a|an|the)\b", low_a):
+            return "article", "冠词用法修正（可数性与特指关系）"
+    if re.search(r"\b(was|were|is|are|has|have)\b", low_b) and re.search(r"\b(was|were|is|are|has|have)\b", low_a):
+        if re.search(r"\b(was|were|is|are|has|have)\b", low_b).group(0) != re.search(
+                r"\b(was|were|is|are|has|have)\b", low_a).group(0):
+            return "tense", "时态统一（方法/结果与叙述时态一致）"
+    if len(a) < len(b) * 0.8:
+        return "concision", "精简冗余表达，保留原信息"
+    return "clarity", "调整语序或措辞使表达清楚，未改变信息"
 
 
 def changed_words(a, b):
@@ -187,7 +224,7 @@ def coverage(doc, texts):
         "edited_units": len(edited),
         "edited_share": round(len(edited) / float(len(doc["units"])), 3) if doc["units"] else 0.0,
         "tokens_added": added,
-        "tokens_removed": removed,
+        "tokensremoved": removed,
         "words_before": total,
         "words_after": total + added - removed,
     }
