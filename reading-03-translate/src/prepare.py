@@ -143,6 +143,13 @@ def ngrams(text: str, n: int) -> list[str]:
     return out
 
 
+TERM_STOPWORDS = set("""a an the of in on at to for from by with without into than that this these those
+we our us they their it its is are was were be been being can could may might should would will do does
+did done have has had not no also such as and or but if while using used use uses reduce reduces reduced
+require requires required show shows showed propose proposes proposed perform performs performed based
+model models method methods result results table figure section we""".split())
+
+
 def term_candidates(segments: list[dict], limit: int = 40) -> list[dict]:
     text = " ".join(s["src"] for s in segments)
     acr: dict[str, str] = {}
@@ -161,10 +168,17 @@ def term_candidates(segments: list[dict], limit: int = 40) -> list[dict]:
         rows.append({"term": abbr, "full": full, "count": len(re.findall(rf"\b{re.escape(abbr)}\b", text)),
                      "kind": "abbreviation", "zh": "", "locked": False})
     seen = {r["term"].lower() for r in rows}
+    # 短文档（≤20 段）里 3 次共现几乎不可能，阈值随段数放宽，否则术语表会是空的
+    min_count = 3 if len(segments) >= 20 else (2 if len(segments) >= 6 else 1)
     scored = []
     for term, c in seg_count.items():
         low = term.lower()
-        if c < 3 or low in seen or any(ch.isdigit() for ch in term):
+        if c < min_count or low in seen or any(ch.isdigit() for ch in term):
+            continue
+        words = low.split()
+        if words[0] in TERM_STOPWORDS or words[-1] in TERM_STOPWORDS:
+            continue  # "reduces annotation" / "model does" 是句子片段，不是术语
+        if len(words) == 1 and len(low) < 4:
             continue
         pages = pages_of.get(term, set())
         # 只出现在首页的人名/机构行不当术语

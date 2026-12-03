@@ -57,6 +57,7 @@ python "$SKILL/src/cli.py" finish --case /input/case.json --out /app/output
 |---|---|
 | `segments.json` | 翻译单元：`id`、`page`、`block_id`、`section`、`src`、`zh`、`note` |
 | `glossary.csv` | 术语表：`term,count,kind,full,zh,locked`，由调用方填 `zh` |
+| `terminology_audit.md` / `.json` | 术语一致性核验：每个术语在原文出现的段落里，译文是否用了约定译法；不一致处给出段号 |
 | `glossary_locked.csv` | 定稿术语表，供交付与复用 |
 | `bilingual.md` | 段落级对照，每段标 `[p页码 · 段号]`，未译段落显式标注 |
 | `translation.md` | 纯译文，按章节组织 |
