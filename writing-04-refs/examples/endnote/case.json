@@ -4,7 +4,7 @@
  "style": "gbt7714",
  "target_language": "zh",
  "manuscript": "# 引言\n\n肿瘤浸润淋巴细胞与新生辅助治疗的疗效相关[2]。单细胞技术进一步刻画了免疫微环境的构成[1]。\n\n# 讨论\n\n上述结果与既往报道一致[2]，但样本量仍有限。\n\n# 参考文献\n\n（待整理）",
- "references": "library.enw",
+ "references": "library_enw.txt",
  "output_contract": {
   "revised_manuscript": "重排编号后的稿件",
   "reference_list": "GB/T 7714—2015 文献表",
