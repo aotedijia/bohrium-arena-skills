@@ -86,8 +86,11 @@ def run(doc, revised, rows, applied, rejected, glossary, meta):
             added = dst.get(fam, Counter()) - src.get(fam, Counter())
             if not missing and not added:
                 continue
-            allowed = fam == "num" and any(r["kind"] == "number" for r in unit_rows) or \
-                      fam == "cite" and any(r["kind"] == "citation" for r in unit_rows)
+            # 译文整句重写时，单位的书写形式会跟着语种变（"8 周" -> "8 weeks"），数值本身不变
+            translated = any(r["kind"] == "translation" for r in unit_rows)
+            allowed = translated or \
+                fam == "num" and any(r["kind"] == "number" for r in unit_rows) or \
+                fam == "cite" and any(r["kind"] == "citation" for r in unit_rows)
             for key, n in missing.items():
                 protected_gaps.append({"unit_id": uid, "family": fam, "change": "removed",
                                        "key": key, "count": n, "allowed": allowed})
@@ -222,6 +225,9 @@ def run(doc, revised, rows, applied, rejected, glossary, meta):
         if src == dst:
             continue
         ratio = len(dst) / float(max(len(src), 1))
+        translated = any(r["kind"] == "translation" for r in applied if r["unit_id"] == u["unit_id"])
+        if translated:
+            continue  # 中英互译必然整句重写，长度比不适用
         if ratio < 0.5 or ratio > 2.0:
             over.append({"unit_id": u["unit_id"], "detail": "长度比 %.2f（%d -> %d 字符）" % (
                 ratio, len(src), len(dst))})

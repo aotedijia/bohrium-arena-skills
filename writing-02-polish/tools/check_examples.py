@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-CASES = ["abstract", "latex", "zh"]
+CASES = ["abstract", "latex", "zh", "zh2en"]
 
 
 def _load(path):
@@ -34,6 +34,13 @@ def check(name, out_dir):
     problems = []
 
     ext = "tex" if (expected / "polished.tex").exists() else "md"
+    if (expected / "bilingual.md").exists():
+        got_bi = out_dir / "bilingual.md"
+        if not got_bi.exists():
+            problems.append("missing bilingual.md")
+        elif got_bi.read_text(encoding="utf-8") != (expected / "bilingual.md").read_text(
+                encoding="utf-8"):
+            problems.append("bilingual differs")
     got = out_dir / ("polished.%s" % ext)
     if not got.exists():
         problems.append("missing polished.%s" % ext)
