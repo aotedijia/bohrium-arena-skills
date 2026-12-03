@@ -8,6 +8,8 @@ needs without re-parsing the paper.
 """
 from __future__ import annotations
 
+import assertion
+
 import re
 from datetime import datetime, timezone
 
@@ -57,6 +59,8 @@ def nanopub(case_slug: str, claim: dict, meta: dict, stamp: str) -> str:
         f"<{base}assertion> {{",
         f"  <{base}claim> a bohr:Claim ;",
         f"      rdfs:label {lit(claim['text'])} ;",
+        f"      bohr:assertionId {lit(assertion.assertion_id(claim))} ;",
+        f"      bohr:confidence {lit(assertion.confidence(claim)['level'])} ;",
         f"      bohr:subject {subj_uri} ;",
         f"      bohr:relation {rel_uri} ;",
         f"      bohr:object {obj_uri} .",

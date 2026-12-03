@@ -14,6 +14,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
+import assertion  # noqa: E402
 from cli_common import find_pdfs  # noqa: E402
 from emit import load_contract, map_field  # noqa: E402
 from parse_document import parse  # noqa: E402
@@ -101,12 +102,15 @@ def _finish(args, case: dict, case_path: Path, out_dir: Path) -> int:
 
     with (out_dir / "claims.csv").open("w", encoding="utf-8", newline="") as fh:
         w = csv.writer(fh)
-        w.writerow(["id", "subject", "subject_type", "relation", "object", "object_type",
-                    "condition", "scope", "page", "block_id", "evidence", "status"])
+        w.writerow(["id", "assertion_id", "confidence", "confidence_basis", "subject",
+                    "subject_type", "relation", "object", "object_type", "condition",
+                    "scope", "page", "block_id", "evidence", "status"])
         by_id = {r["id"]: r for r in report["results"]}
         for c in claims:
             r = by_id.get(c["id"], {})
-            w.writerow([c["id"], c["subject"]["label"], c["subject"]["type"], c["relation"],
+            conf = assertion.confidence(c, r if r else None)
+            w.writerow([c["id"], assertion.assertion_id(c), conf["level"], conf["basis"],
+                        c["subject"]["label"], c["subject"]["type"], c["relation"],
                         c["object"]["label"], c["object"]["type"],
                         (c.get("qualifiers") or {}).get("condition", ""),
                         (c.get("qualifiers") or {}).get("scope", ""),
