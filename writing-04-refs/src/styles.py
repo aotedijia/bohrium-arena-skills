@@ -74,7 +74,9 @@ def _names(rec, style):
     authors = [a for a in rec.get("authors") or [] if model.family_of(a)]
     if not authors:
         return ""
-    zh = has_cjk(rec.get("title") or "")
+    # 语种只看作者姓名：中文作者可能写英文题名，英文作者也可能出现在中文题名的条目里；
+    # 用题名兜底会把后者误判成中文条目
+    zh = any(has_cjk(model.family_of(a) or "") for a in authors)
     etal = "等" if zh else "et al."
     limit = {"gbt7714": 3, "vancouver": 6, "apa": 20, "ieee": 6, "nature": 1}[style]
     shown = authors if len(authors) <= limit else authors[:limit]
