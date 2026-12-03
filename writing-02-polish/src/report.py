@@ -174,6 +174,36 @@ def polished_name(fmt):
     return "polished.tex" if fmt == "latex" else "polished.md"
 
 
+def _bilingual(out_dir, case, doc, revised):
+    """Paragraph-level source/target pairs when the task translates rather than polishes in place.
+
+    Only a language change makes this file meaningful; for same-language polishing the change log
+    already carries both sides, and a second copy would just split the reviewer's attention.
+    """
+    src_lang = (case.get("language") or "").lower()
+    tgt_lang = (case.get("target_language") or "").lower()
+    if not src_lang:
+        # 案件里常常只有目标语言；源语言按正文的汉字比例判断
+        sample = "".join((u.get("text") or "") for u in (doc.get("units") or []))[:4000]
+        cjk = sum(1 for ch in sample if "\u4e00" <= ch <= "\u9fff")
+        src_lang = "zh" if cjk > max(20, len(sample) * 0.15) else "en"
+    if not src_lang or not tgt_lang or src_lang == tgt_lang:
+        return None
+    texts = {u["unit_id"]: u["text"] for u in revised} if isinstance(revised, list) else {}
+    if not texts:
+        return None
+    lines = ["# 双语对照", "", "| 段 | 原文 | 译文 |", "|---|---|---|"]
+    for unit in doc["units"]:
+        after = (texts.get(unit["unit_id"]) or "").strip()
+        if not after:
+            continue
+        lines.append("| %s | %s | %s |" % (unit["unit_id"],
+                                           unit["text"].strip().replace("|", "\\|")[:400],
+                                           after.replace("|", "\\|")[:400]))
+    write_text(out_dir / "bilingual.md", "\n".join(lines) + "\n")
+    return out_dir / "bilingual.md"
+
+
 def write_all(out_dir, case, doc, revised, applied, rejected, glossary, violations,
               verification, polished_text):
     out_dir = Path(out_dir)
@@ -183,6 +213,7 @@ def write_all(out_dir, case, doc, revised, applied, rejected, glossary, violatio
     payload = write_glossary(out_dir, glossary, verification.get("term_violations") or [], violations)
     write_verify(out_dir, verification)
     write_text(out_dir / polished_name(case.get("format")), polished_text)
+    _bilingual(out_dir, case, doc, revised)
 
     uncertain = uncertainty(case, verification, glossary, applied)
     write_json(out_dir / "uncertainty.json", uncertain)
