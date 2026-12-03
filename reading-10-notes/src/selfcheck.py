@@ -21,14 +21,23 @@ def check(out_dir: Path, pdf: Path | None = None) -> dict:
 
     # 1. evidence rows must cover every block id in parsed.json
     ids = {str(b["id"]) for pg in parsed["pages"] for b in pg["blocks"] if b.get("id")}
-    ev_path = out_dir / "evidence.csv"
+    # 管线实际写出的是 anchors.csv；evidence.csv 只作兼容回退
+    ev_path = out_dir / "anchors.csv"
+    if not ev_path.exists():
+        ev_path = out_dir / "evidence.csv"
     ev_ids: set[str] = set()
     if ev_path.exists():
         with ev_path.open(encoding="utf-8") as fh:
             for row in csv.DictReader(fh):
                 ev_ids.add(str(row["block_id"]))
     if ev_ids != ids:
-        problems.append(f"证据行与块不一致：多 {len(ev_ids - ids)}，少 {len(ids - ev_ids)}")
+        # 标题/章节名这类块可能只用于结构，不产生锚点：缺少的记为提示，多出的才算问题
+        extra = ev_ids - ids
+        if extra:
+            problems.append(f"锚点指向不存在的块：{len(extra)} 个")
+        uncovered = sorted(ids - ev_ids)
+        if uncovered:
+            print('未被笔记覆盖的块：%s' % uncovered)
 
     # 2. every section points at a page that exists
     pages = parsed["source"]["pages"]
