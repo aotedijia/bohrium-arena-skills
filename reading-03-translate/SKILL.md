@@ -104,3 +104,13 @@ Python 3.10+，`pymupdf>=1.23`；可选 `pdftotext`（回退抽取）、`pillow`
 ## 示例
 
 `examples/` 内为合成示例（非真实论文结果）：`example-case.json` 说明输入，`example-segments.json` 展示切分结果，`example-result.json` 展示 `result.json` 与合同字段的装配方式。
+
+## 复现与版本
+
+- 版本：见 `README.md` 的变更记录；同一版本在相同输入上产出逐字节相同的 `segments.json` 与
+  `term_candidates` 顺序（无随机源，词典遍历按插入顺序）。
+- 输入标识：`parsed.json` 记录 PDF 的 sha1 与页数；`result.json.sources` 记录 case 路径与
+  文本字段名。两次运行只要 sha1 相同，分段与术语候选即相同。
+- 重跑：`python src/cli.py prepare --case <case.json> --pdf <paper.pdf> --out <work>`，
+  填完 `segments.json` 的 `zh` 后 `python src/cli.py finish --case <case.json> --out <out>`。
+- 依赖：仅标准库（见 `requirements.txt`）；Python 3.8+。
