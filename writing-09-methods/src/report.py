@@ -81,6 +81,44 @@ def _loc(entry):
     return str(source or "—")
 
 
+def _scan_pending(table_lines, kind):
+    """表格里凡是标了待确认的单元格，都要在待确认清单里出现，否则正文与清单互相矛盾。"""
+    out = []
+    for line in table_lines:
+        if "to confirm" not in line and "待确认" not in line:
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if not cells:
+            continue
+        out.append({"item": "%s：%s" % (kind, cells[0]),
+                    "question": "材料中未给出该字段，表中暂标待确认，需作者补充",
+                    "where": cells[-1] if len(cells) > 1 else ""})
+    return out
+
+
+def _merged_gaps(gaps, align_rows, extra_tables=()):
+    """待确认清单必须与正文一致：正文里标了 to confirm 的值，这里也要出现。"""
+    merged = list(gaps or [])
+    seen = {(g.get("item") or "").strip() for g in merged}
+    for row in align_rows or []:
+        if row.get("status") not in ("pending", "missing", "unconfirmed"):
+            continue
+        raw = (row.get("raw") or "").strip()
+        if not raw or raw in seen:
+            continue
+        where = "%s:%s" % (row.get("source") or "材料", row.get("line")) if row.get("line") else (row.get("source") or "")
+        merged.append({"item": raw,
+                       "question": "材料中未给出该值，正文暂标待确认，需作者补充或确认口径",
+                       "where": where})
+        seen.add(raw)
+    for gap in extra_tables or []:
+        key = (gap.get("item") or "").strip()
+        if key and key not in seen:
+            merged.append(gap)
+            seen.add(key)
+    return merged
+
+
 def write_all(out_dir, case, elements, gaps, align_rows, align_summary, check_result,
               section_lines, claims, language="zh"):
     out = Path(out_dir)
@@ -88,10 +126,14 @@ def write_all(out_dir, case, elements, gaps, align_rows, align_summary, check_re
     section_text = "\n".join(section_lines).rstrip() + "\n"
     _write(out / "methods.md", section_text)
     _write(out / "parameter_table.md", "\n".join(render.parameter_table(elements, language)) + "\n")
-    _write(out / "dataset_table.md", "\n".join(render.dataset_table(elements, language)) + "\n")
-    _write(out / "baseline_table.md", "\n".join(render.baseline_table(elements, language)) + "\n")
+    ds_lines = render.dataset_table(elements, language)
+    bl_lines = render.baseline_table(elements, language)
+    _write(out / "dataset_table.md", "\n".join(ds_lines) + "\n")
+    _write(out / "baseline_table.md", "\n".join(bl_lines) + "\n")
     _write(out / "provenance.md", "\n".join(render.provenance_table(align_rows, language)) + "\n")
-    _write(out / "gaps.md", "\n".join(render.gap_list(gaps, language)) + "\n")
+    pending_rows = _scan_pending(ds_lines, "数据集") + _scan_pending(bl_lines, "对照实验")
+    _write(out / "gaps.md", "\n".join(render.gap_list(
+        _merged_gaps(gaps, align_rows, pending_rows), language)) + "\n")
     _write(out / "repro_checklist.md", "\n".join(repro_checklist(elements, language)) + "\n")
     _json(out / "check.json", check_result)
 

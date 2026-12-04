@@ -274,10 +274,20 @@ def gap_list(gaps, language="zh"):
 
 def baseline_table(elements, language="zh"):
     baselines = elements.get("baselines") or []
-    head = ["| %s | %s | %s |" % (_l(language, "baseline"), _l(language, "budget"), _l(language, "source")),
-            "|---|---|---|"]
-    rows = ["| %s | %s | %s |" % (b["name"][:60], _l(language, "pending"), src(b))
-            for b in baselines]
+    head = ["| %s | %s | %s | %s |" % (_l(language, "baseline"), _l(language, "budget"),
+                                       "设置" if language == "zh" else "Setting",
+                                       _l(language, "source")),
+            "|---|---|---|---|"]
+    rows = []
+    for b in baselines:
+        # 预算与设置若在材料里给了就照实写，只有真缺才标待确认
+        budget = b.get("budget") or b.get("params") or b.get("budget_value")
+        setting = b.get("setting") or b.get("epochs") or b.get("details")
+        rows.append("| %s | %s | %s | %s |" % (
+            b["name"][:60],
+            _fmt(budget) if budget not in (None, "") else _l(language, "pending"),
+            _fmt(setting)[:60] if setting not in (None, "") else _l(language, "pending"),
+            src(b)))
     if not rows:
-        rows = ["| %s | — | — |" % _l(language, "pending")]
+        rows = ["| %s | — | — | — |" % _l(language, "pending")]
     return ["# %s" % ("对照实验" if language == "zh" else "Baselines"), ""] + head + rows
