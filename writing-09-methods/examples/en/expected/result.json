@@ -10,6 +10,8 @@
   "check.json"
  ],
  "case_id": "methods-en-01",
+ "change_records": [],
+ "consistency_check": "check.json",
  "contract": {
   "consistency_check": "self-check results",
   "gap_list": "open questions for the author",
@@ -29,11 +31,12 @@
  "contract_fields_unmapped": [],
  "counts": {
   "conflicts": 0,
-  "gaps": 0,
+  "gaps": 1,
   "numbers": {
    "match": 17
   }
  },
+ "gap_list": "gaps.md",
  "language": "en",
  "limits": [
   "Materials only: no external lookup; anything not in the materials becomes an open question.",
@@ -41,17 +44,49 @@
   "Conflicts are never auto-resolved: every distinct value is shown with its location.",
   "No judgement on experimental design, only on completeness, traceability and split arithmetic."
  ],
+ "methods_section": "methods.md",
+ "parameter_table": "parameter_table.md",
+ "provenance": "provenance.md",
+ "reproducibility_checklist": "repro_checklist.md",
  "section": "methods.md",
- "status": "pass",
+ "sources": [
+  {
+   "chars": 531,
+   "kind": "config",
+   "name": "config.yaml",
+   "status": "ok"
+  },
+  {
+   "chars": 691,
+   "kind": "log",
+   "name": "train_log.txt",
+   "status": "ok"
+  },
+  {
+   "chars": 973,
+   "kind": "code",
+   "name": "run.py",
+   "status": "ok"
+  }
+ ],
+ "status": "warn",
  "summary": {
   "aligned": {
    "match": 17
   },
   "baselines": 1,
   "conflicts": 0,
-  "gaps": 0,
+  "gaps": 1,
   "numbers": 17,
-  "params": 30,
+  "params": 27,
   "steps": 5
- }
+ },
+ "uncertainty": [
+  {
+   "item": "Dataset: LIDC-IDRI",
+   "kind": "gap",
+   "question": "Field not found in materials; marked to confirm in table and requires author confirmation.",
+   "where": "config.yaml:2, config.yaml:3"
+  }
+ ]
 }

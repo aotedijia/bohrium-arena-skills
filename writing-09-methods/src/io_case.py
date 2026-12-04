@@ -52,7 +52,8 @@ def _as_paths(value):
 def _looks_like_path(value):
     if not isinstance(value, str) or len(value) > 260 or "\n" in value:
         return False
-    return Path(value).suffix.lower() in materials.ALL_SUFFIXES
+    suf = Path(value).suffix.lower()
+    return suf in materials.ALL_SUFFIXES or suf == ".pdf"
 
 
 FENCE_RE = re.compile(r"```([A-Za-z0-9_+\-]*)\n(.*?)```", re.S)
@@ -166,9 +167,10 @@ def load(case_path, extra_intro=None):
             draft = best["text"]
             sources = [s for s in sources if s is not best]
 
+    case_id = case.get("case_id") or case.get("id") or path.stem
     if not sources and not draft:
         raise CaseError("no_materials", "case.json 中没有找到方法与实验材料",
-                        {"keys": sorted(case.keys())})
+                        {"keys": sorted(case.keys()), "case_id": case_id})
 
     # a combined material file: split fenced blocks, and use the surrounding prose as the draft
     expanded = []
@@ -194,6 +196,16 @@ def load(case_path, extra_intro=None):
         deduped.append(src)
 
     _tk, task = _pick(case, TASK_KEYS)
+    task_text = ""
+    for sibling in ("task.md", "task.txt"):
+        cand = base_dir / sibling
+        if cand.is_file():
+            try:
+                task_text = cand.read_text(encoding="utf-8-sig")
+            except OSError:
+                task_text = ""
+            if task_text:
+                break
     _lk, language = _pick(case, LANG_KEYS)
     language = str(language or "").lower()
     if language not in ("zh", "en"):
@@ -202,7 +214,7 @@ def load(case_path, extra_intro=None):
             sample = " ".join(s["text"][:600] for s in deduped[:3])
             language = "zh" if any("\u4e00" <= ch <= "\u9fff" for ch in sample) else "en"
     _ck, contract = _pick(case, CONTRACT_KEYS)
-    return {"case_id": case.get("case_id") or case.get("id") or path.stem,
-            "task": str(task or ""), "language": language, "draft": draft,
+    return {"case_id": case_id,
+            "task": str(task or ""), "task_text": task_text, "language": language, "draft": draft,
             "sources": deduped, "contract": contract or {}, "raw_keys": sorted(case.keys()),
             "path": str(path)}

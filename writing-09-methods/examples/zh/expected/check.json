@@ -8,7 +8,7 @@
    "status": "pass"
   },
   {
-   "detail": "参数表 30 项均有来源",
+   "detail": "参数表 27 项均有来源",
    "id": "params_sourced",
    "items": [],
    "status": "pass"
@@ -80,7 +80,7 @@
    "status": "pass"
   },
   {
-   "detail": "评价指标：dice, loss, metric",
+   "detail": "评价指标：dice, hd95, loss, metric, primary_metric",
    "id": "metric_named",
    "items": [],
    "status": "pass"
@@ -108,10 +108,14 @@
    "status": "pass"
   },
   {
-   "detail": "无待确认项",
+   "detail": "待确认 1 项",
    "id": "gap_count",
-   "items": [],
-   "status": "pass"
+   "items": [
+    {
+     "item": "数据集：LIDC-IDRI"
+    }
+   ],
+   "status": "fail"
   },
   {
    "detail": "步骤无重复",
@@ -132,11 +136,23 @@
   },
   "baselines": 1,
   "conflicts": 0,
-  "gaps": 0,
+  "gaps": 1,
   "numbers": 17,
-  "params": 30,
+  "params": 27,
   "steps": 5
  },
- "status": "pass",
- "warnings": []
+ "status": "warn",
+ "warnings": [
+  {
+   "detail": "待确认 1 项",
+   "id": "gap_count",
+   "items": [
+    {
+     "item": "数据集：LIDC-IDRI"
+    }
+   ],
+   "severity": "warning",
+   "status": "fail"
+  }
+ ]
 }

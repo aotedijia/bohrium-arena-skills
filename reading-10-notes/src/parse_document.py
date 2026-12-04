@@ -17,7 +17,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 
 from extract import block_record, document_stats, load_pages, order_document  # noqa: E402
-from layout import Block, Rect  # noqa: E402
+from layout import Block, Line, Rect  # noqa: E402
 from structure import (  # noqa: E402
     build_sections,
     caption_of,
@@ -45,7 +45,9 @@ def parse(pdf_path: Path, out_dir: Path, *, render_figures: bool = True) -> dict
                 continue
             ordered.append((len(ordered) + 1, b))
 
-    doc_title, front_ids = extract_front_matter(ordered, stats["body_size"], page_sizes[0][0])
+    doc_title, front_ids = extract_front_matter(
+        ordered, stats["body_size"], page_sizes[0][0], page_sizes[0][1]
+    )
     sections = build_sections(ordered, stats["body_size"], skip_ids=front_ids)
     # Captions -------------------------------------------------------------
     captions: list[dict] = []
@@ -140,7 +142,11 @@ def parse(pdf_path: Path, out_dir: Path, *, render_figures: bool = True) -> dict
     ref_heads = [s for s in sections if s.title.strip().lower().rstrip(":") in {"references", "bibliography", "参考文献"}]
     if ref_heads:
         head = ref_heads[-1]
-        ref_blocks = [(gid, b) for gid, b in ordered if b.page >= head.page and b.rect.y0 > head.bbox[1]]
+        ref_blocks = [
+            (gid, b)
+            for gid, b in ordered
+            if b.page > head.page or (b.page == head.page and b.rect.y0 > head.bbox[1])
+        ]
         ref_blocks = [x for x in ref_blocks if x[0] not in {c["block_id"] for c in captions}]
         refs = split_references(ref_blocks[:400])
 
@@ -176,6 +182,7 @@ def parse(pdf_path: Path, out_dir: Path, *, render_figures: bool = True) -> dict
         "title": doc_title,
         "stats": stats,
         "scanned_pages": meta.get("scanned_pages", []),
+        "ocr_pages": meta.get("ocr_pages", []),
         "warnings": meta.get("warnings", []),
         "pages": page_records,
         "sections": section_tree(sections),
@@ -186,6 +193,84 @@ def parse(pdf_path: Path, out_dir: Path, *, render_figures: bool = True) -> dict
         "references": refs,
     }
     parsed["checks"] = run_checks(pages, parsed, pdf_path, meta.get("raw_chars"))
+    write_outputs(out_dir, parsed, ordered)
+    return parsed
+
+
+def parse_text_source(text: str, source_name: str, out_dir: Path) -> dict:
+    """Parse plain text or Markdown into the same parsed.json bundle schema."""
+    import hashlib
+
+    raw_chunks = [c.strip() for c in re.split(r"\r?\n\s*\r?\n", text or "") if c.strip()]
+    blocks: list[Block] = []
+    doc_title = ""
+    y = 36.0
+    for idx, chunk in enumerate(raw_chunks):
+        md_h = re.match(r"^(#{1,4})\s+(.+)$", chunk)
+        if md_h:
+            lvl = len(md_h.group(1))
+            clean_txt = md_h.group(2).strip()
+            if lvl == 1 and not doc_title and idx <= 2:
+                doc_title = clean_txt
+                continue
+            size = {1: 16.0, 2: 14.0, 3: 12.0, 4: 11.0}.get(lvl, 11.0)
+            bold = True
+        else:
+            clean_txt = re.sub(r"\s+", " ", chunk).strip()
+            size = 10.0
+            bold = False
+        if not clean_txt:
+            continue
+        rect = Rect(36.0, y, 576.0, y + 14.0)
+        ln = Line(rect=rect, text=clean_txt, size=size, bold=bold, font="text")
+        blocks.append(Block(rect=rect, kind="text", lines=[ln], column=0, order=len(blocks), page=1))
+        y += 20.0
+
+    ordered: list[tuple[int, Block]] = [(i + 1, b) for i, b in enumerate(blocks)]
+    pages = [blocks]
+    body_size = 10.0
+    front_ids: set[int] = set()
+    if not doc_title and ordered:
+        doc_title, front_ids = extract_front_matter(ordered, body_size, 612.0, max(792.0, y + 40.0))
+    sections = build_sections(ordered, body_size, skip_ids=front_ids)
+    captions: list[dict] = []
+    for gid, b in ordered:
+        cap = caption_of(b.text)
+        if cap and len(b.text) <= CAPTION_MAX:
+            cap.update({"page": 1, "block_id": gid, "bbox": b.rect.as_list()})
+            captions.append(cap)
+
+    id_of = {id(b): gid for gid, b in ordered}
+    recs = []
+    for b in blocks:
+        rec = block_record(b, 1)
+        rec["id"] = id_of.get(id(b))
+        recs.append(rec)
+
+    raw_chars = sum(len("".join(b.text.split())) for b in blocks)
+    parsed = {
+        "source": {
+            "file": source_name,
+            "sha256_16": hashlib.sha256((text or "").encode("utf-8")).hexdigest()[:16],
+            "pages": 1,
+            "engine": "text",
+            "error": None,
+            "pdf_metadata": {},
+        },
+        "title": doc_title or Path(source_name).stem,
+        "stats": document_stats(pages),
+        "scanned_pages": [],
+        "ocr_pages": [],
+        "warnings": ["输入为纯文本/Markdown，未经过 PDF 版面解析"],
+        "pages": [{"page": 1, "width": 612.0, "height": round(max(792.0, y + 40.0), 1), "blocks": recs}],
+        "sections": section_tree(sections),
+        "captions": captions,
+        "tables": [],
+        "table_images": [],
+        "figures": [],
+        "references": [],
+    }
+    parsed["checks"] = run_checks(pages, parsed, Path(source_name), [raw_chars])
     write_outputs(out_dir, parsed, ordered)
     return parsed
 
@@ -223,25 +308,34 @@ ABSTRACT_HEADS = {"abstract", "摘要", "summary"}
 
 
 def extract_front_matter(
-    ordered: list[tuple[int, Block]], body_size: float, page_w: float
+    ordered: list[tuple[int, Block]], body_size: float, page_w: float, page_h: float = 792.0
 ) -> tuple[str, set[int]]:
     """Split the title block from authors/affiliations on page 1.
 
-    Returns the merged document title and the ids that must not become sections:
-    a multi-line title would otherwise produce one bogus heading per line, and
-    the author line would be read as a subsection of the last title line.
+    Supports both centered titles (arXiv/ACM/IEEE) and left-aligned journal
+    titles (Nature/Science/Elsevier/PNAS). Returns the merged document title
+    and the ids that must not become sections.
     """
     page1 = [(gid, b) for gid, b in ordered if b.page == 1]
     if not page1:
         return "", set()
 
-    abstract_ids = {gid for gid, b in page1 if b.text.strip().lower().rstrip(":") in ABSTRACT_HEADS}
-    cut_y = min((b.rect.y0 for gid, b in page1 if gid in abstract_ids), default=1e9)
+    cut_y = min(
+        (
+            b.rect.y0
+            for gid, b in page1
+            if b.text.strip().lower().rstrip(":") in ABSTRACT_HEADS
+            or re.match(r"^(?:abstract|summary|摘要)\s*[:：—–\-]", b.text.strip(), re.I)
+            or re.match(r"^(?:1\.?\s+introduction|一、)", b.text.strip(), re.I)
+        ),
+        default=1e9,
+    )
+    max_y = cut_y if cut_y < 1e9 else page_h * 0.45
 
     head = [
         (gid, b) for gid, b in page1
-        if b.rect.y0 < cut_y and b.rect.w < page_w * 0.9
-        and abs(b.rect.cx - page_w / 2) < page_w * 0.22
+        if b.rect.y0 < max_y and b.rect.w < page_w * 0.96
+        and (abs(b.rect.cx - page_w / 2) < page_w * 0.25 or b.rect.x0 < page_w * 0.28)
         and not b.text.strip().lower().startswith(("arxiv", "doi", "http"))
     ]
     if not head:
@@ -250,9 +344,18 @@ def extract_front_matter(
     if biggest < body_size * 1.35:
         return "", set()
 
-    title_parts = [b.text.strip() for _, b in head if b.size >= biggest - 1.0]
+    title_blocks = [(gid, b) for gid, b in head if b.size >= biggest - 1.0]
+    title_parts = [b.text.strip() for _, b in title_blocks]
     title = re.sub(r"\s+", " ", " ".join(title_parts)).strip()
-    return title, {gid for gid, _ in head}
+    if cut_y < 1e9:
+        front_ids = {gid for gid, _ in head}
+    else:
+        title_bottom = max(b.rect.y1 for _, b in title_blocks)
+        front_ids = {
+            gid for gid, b in head
+            if b.size >= biggest - 1.0 or (b.rect.y0 <= title_bottom + 120 and len(b.text) < 260)
+        }
+    return title, front_ids
 
 
 def _prune_tables(table_dir: Path, tables: list[dict]) -> None:

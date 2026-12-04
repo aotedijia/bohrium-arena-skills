@@ -25,25 +25,55 @@ description: 根据配置文件、训练日志、训练脚本、数据说明与�
 | 代码 | `code` `script` `scripts` `source_code` `代码` | 取 argparse 默认值、模块常量、`manual_seed` |
 | 数据 | `dataset` `data` `data_note` `数据` | 数据说明或 CSV/TSV（取列名与行数） |
 | 初稿 | `draft` `manuscript` `section` `text` `草稿` `正文` | 已有初稿；步骤与限制从它的列表项与句子里取 |
-| 其他材料 | `materials` `files` `inputs` `sources` | 路径列表；按后缀与内容判类型 |
-| 目录 | `data_dir` `materials_dir` `input_dir` | 目录下所有可读文件 |
+| 其他材料 | `materials` `files` `inputs` `sources` | 路径列表（含 `.pdf`/`.docx`/`.yaml`/`.json`/`.toml`/`.log`/`.py`/`.csv`）；按后缀与内容判类型 |
+| 目录 | `data_dir` `materials_dir` `input_dir` | 目录下所有可读文件（含 `.pdf`） |
+| 任务说明 | 同目录 `task.md` / `task.txt` 或 `task` 字段 | 自动读取；决定学科体裁、目标期刊/会议风格与特定交付要求 |
 | 合并材料 | 任意 `materials`/`text` 字段中含 ≥2 个 ``` 代码块 | 按块内容拆成配置/日志/代码，块外散文作为初稿 |
-| 输出契约 | `output_contract` `deliverables` `outputs` | 逐字段映射到产物 |
+| 输出契约 | `output_contract` `deliverables` `outputs` | 逐字段映射到产物并提升至 `result.json` 顶层 |
 
-任一项可缺；全部为空时以 `status: failed`、退出码 3 结束，并写出 `result.json`。
+任一项可缺；全部为空时以 `status: failed`、退出码 3 结束，并写出 `result.json`（保留 `case_id`）。
 
-## 三步流程
+## 三步工作流
+
+技能脚本位于 `/skills/weekly-skill/src/cli.py`（若在本地仓库运行则为 `src/cli.py`）。
+
+### 第一步：读取输入与抽取（`prepare`）
+
+1. 先阅读 `/input/case.json` 与同目录 `/input/task.md`（若存在），并检查全部输入材料（包括配置、日志、代码、数据表与 PDF/DOCX 文献或实验记录）。
+2. 运行 `prepare` 生成结构化抽取结果与工作表：
 
 ```bash
-python src/cli.py prepare --case /input/case.json --out /app/work   # 抽取 + 工作表
-python src/cli.py finish  --case /input/case.json --out /app/output [--elements /app/work/elements.json]
-python src/cli.py check   --case /input/case.json [--elements ...]  # 只跑检查
+python /skills/weekly-skill/src/cli.py prepare --case /input/case.json --out /app/work
 ```
 
-`prepare` 写 `elements.json`（抽取结果，可编辑）、`materials-inventory.json`（材料清单与解析统计）、
-`worksheet.md`（已抽取参数、待补要素、底稿数值对照）。
+`prepare` 写出 `elements.json`（抽取结果，可编辑）、`materials-inventory.json`（材料清单与解析统计）和 `worksheet.md`（已抽取参数、待补要素、底稿数值对照）。
 
-`finish` 直接重抽一遍，若给了 `--elements` 则以编辑后的结构为准（合并：字典逐键覆盖，列表整体替换）。
+### 第二步：按学科与目标体裁起草/润色 `methods.md`
+
+结合 `/input/task.md` 的学科背景、目标期刊/会议要求与 `/app/work/elements.json`，撰写或润色可直接投稿的 `/app/output/methods.md`：
+
+- 保留六小节结构（`## 1` 至 `## 6`），语言与目标语种一致，不混入另一语种的模板标签。
+- **只使用材料中可核验的数值**（或作者确认的值），不凭空补值、不平滑冲突。
+- 材料缺失的必要信息显式标注 `【待确认：…】`（英文写作可用 `[to confirm: ...]`）。
+- **不向非机器学习研究强塞 ML 占位符**：若为湿实验、化学、生物、物理或临床研究且材料无训练信号，不要硬塞 `optimizer`/`lr`/`batch_size`/`epochs` 的待确认项。
+
+### 第三步：对齐、出表与自检（`finish --methods`）
+
+```bash
+python /skills/weekly-skill/src/cli.py finish \
+  --case /input/case.json \
+  --out /app/output \
+  --methods /app/output/methods.md \
+  [--elements /app/work/elements.json]
+```
+
+传入 `--methods` 时，`finish` 会保留你撰写的 `methods.md` 正文，对其全部数值执行 `align.py` 对齐核验，生成全部配套表（`parameter_table.md`、`dataset_table.md`、`baseline_table.md`、`provenance.md`、`repro_checklist.md`、`gaps.md`、`qa.md`），并写出一致的 `check.json`、`uncertainty.json`、`sources.json` 与 `result.json`。随后检查 `check.json`（确认无阻断项、冲突与缺口一致）与 `result.json`（确认 `output_contract` 字段已提升至顶层）。
+
+也可单独运行检查：
+
+```bash
+python /skills/weekly-skill/src/cli.py check --case /input/case.json [--methods /app/output/methods.md] [--elements /app/work/elements.json]
+```
 
 ## 章节结构
 

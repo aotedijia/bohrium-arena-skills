@@ -55,6 +55,7 @@ class Block:
     order: int = 0
     furniture: bool = False
     page: int = 0
+    ocr: bool = False
 
     @property
     def text(self) -> str:

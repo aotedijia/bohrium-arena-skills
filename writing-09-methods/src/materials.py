@@ -7,6 +7,7 @@ found by a parser can be reported as `file:line`.
 from __future__ import annotations
 
 import re
+import subprocess
 import zipfile
 from pathlib import Path
 
@@ -18,7 +19,7 @@ CONFIG_SUFFIXES = (".yaml", ".yml", ".json", ".toml", ".ini", ".cfg", ".conf", "
 LOG_SUFFIXES = (".log", ".out", ".err", ".jsonl", ".txt~")
 CODE_SUFFIXES = (".py", ".sh", ".bash", ".ipynb", ".yaml~")
 DATA_SUFFIXES = (".csv", ".tsv", ".json~")
-TEXT_SUFFIXES = (".md", ".txt", ".tex", ".markdown", ".docx", ".rst")
+TEXT_SUFFIXES = (".md", ".txt", ".tex", ".markdown", ".docx", ".rst", ".pdf")
 
 SUFFIX_KIND = {}
 for _s in CONFIG_SUFFIXES:
@@ -45,13 +46,52 @@ def _docx(path):
     return MULTI_NL.sub("\n\n", text).strip()
 
 
+def _pdf(path):
+    """Extract text from PDF via pdftotext -> pypdf/PyPDF2 -> fitz fallback."""
+    try:
+        proc = subprocess.run(
+            ["pdftotext", str(path), "-"],
+            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=30
+        )
+        if proc.returncode == 0 and proc.stdout.strip():
+            return proc.stdout
+    except (OSError, subprocess.SubprocessError):
+        pass
+    for mod_name in ("pypdf", "PyPDF2"):
+        try:
+            mod = __import__(mod_name)
+            reader = mod.PdfReader(str(path))
+            pages = [(page.extract_text() or "") for page in reader.pages]
+            text = "\n".join(pages).strip()
+            if text:
+                return text
+        except Exception:
+            pass
+    try:
+        import fitz  # type: ignore
+        doc = fitz.open(str(path))
+        try:
+            pages = [page.get_text("text") or "" for page in doc]
+        finally:
+            doc.close()
+        text = "\n".join(pages).strip()
+        if text:
+            return text
+    except Exception:
+        pass
+    raise RuntimeError("pdf_extract_failed")
+
+
 def read_text(path):
     p = Path(path)
     try:
-        if p.suffix.lower() == ".docx":
+        suf = p.suffix.lower()
+        if suf == ".docx":
             return _docx(p), "ok"
+        if suf == ".pdf":
+            return _pdf(p), "ok"
         return p.read_text(encoding="utf-8-sig"), "ok"
-    except (OSError, zipfile.BadZipFile, UnicodeDecodeError) as exc:
+    except (OSError, zipfile.BadZipFile, UnicodeDecodeError, RuntimeError) as exc:
         return "", "error:%s" % exc
 
 

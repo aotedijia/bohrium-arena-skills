@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """Offline replay: parsed.json -> notes / evidence / card -> self check, without a PDF."""
 from __future__ import annotations
 

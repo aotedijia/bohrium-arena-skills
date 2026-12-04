@@ -56,6 +56,25 @@ GIT_RE = re.compile(r"\b(?:commit|revision|git)\s*[:= ]\s*([0-9a-f]{7,40})\b", r
 
 SCOPE_PREFIXES = ("preprocess", "train", "training", "data", "eval", "evaluation", "model",
                   "optim", "optimizer", "args")
+LOG_METRIC_RE = re.compile(
+    r"^(?:(?:train|val|valid|validation|test|best|eval|avg|mean)[_.\-])?"
+    r"(?:loss|dice|hd95|iou|miou|acc|accuracy|auc|auroc|auprc|f1|precision|recall|"
+    r"rmse|mae|mse|r2|bleu|rouge|ppl|perplexity|map|ap|psnr|ssim|cer|wer|top1|top5|epoch)$",
+    re.I,
+)
+ML_PARAM_KEYS = {"optimizer", "lr", "batch_size", "epochs", "weight_decay", "schedule",
+                 "patch_size", "train_split", "val_split", "test_split", "dropout",
+                 "warmup", "grad_clip", "backbone", "arch"}
+ML_FRAMEWORKS = {"torch", "pytorch", "tensorflow", "jax", "keras", "transformers",
+                 "xgboost", "lightgbm", "sklearn", "scikit-learn", "cuda", "cudnn"}
+ML_TEXT_RE = re.compile(
+    r"\b(?:optimizer|optimiser|learning[\s\-]rate|batch[\s\-]size|epochs?|neural\s+network|"
+    r"deep\s+learning|backprop|gradient\s+descent|fine[\s\-]tun\w*|pytorch|tensorflow|"
+    r"cross[\s\-]validation|train/val|nnunet|resnet|transformer)\b|"
+    r"优化器|学习率|批大小|训练轮数|神经网络|深度学习|反向传播|微调",
+    re.I,
+)
+BASELINE_PREFIX_RE = re.compile(r"^baselines?(?:\[\d+\])?\.", re.I)
 
 
 def _canonical(key):
@@ -74,7 +93,7 @@ def _canonical(key):
 
 
 def _add(bucket, canonical, entry):
-    if canonical.startswith("baselines."):
+    if BASELINE_PREFIX_RE.match(canonical):
         return
     bucket.setdefault(canonical, []).append(entry)
 
@@ -93,6 +112,7 @@ def _num(value):
 def extract(sources, draft=""):
     """sources: [{'name','kind','text','lines'}]. Returns elements, errors, notes."""
     params = {}
+    log_metrics = {}
     baseline_rows = []
     errors, notes = [], []
     versions, devices, seeds, commands, epochs, gits = [], [], [], [], [], []
@@ -111,13 +131,23 @@ def extract(sources, draft=""):
             for p in found:
                 if "baseline" in str(p["key"]).lower():
                     baseline_rows.append(dict(p, source=name, tier="config"))
+                    continue
                 _add(params, _canonical(p["key"]), dict(p, source=name, tier="config"))
             for e in errs:
                 errors.append(dict(e, source=name))
         elif kind == "log":
             log = parse.parse_log(text)
+            epoch_lines = {e["line"] for e in log["epochs"]}
             for p in log["pairs"]:
-                _add(params, _canonical(p["key"]), dict(p, source=name, tier="log"))
+                canon = _canonical(p["key"])
+                entry = dict(p, source=name, tier="log")
+                if LOG_METRIC_RE.match(canon):
+                    if canon != "epoch":
+                        log_metrics.setdefault(canon, []).append(entry)
+                    continue
+                if p["line"] in epoch_lines:
+                    continue
+                _add(params, canon, entry)
             versions += [dict(v, source=name) for v in log["versions"]]
             devices += [dict(v, source=name) for v in log["devices"]]
             seeds += [dict(v, source=name) for v in log["seeds"]]
@@ -155,23 +185,40 @@ def extract(sources, draft=""):
         # keep every distinct value; entries that repeat the same value collapse to the first
         params[key] = [group[0] for group in seen.values()]
 
+    deduped_versions = _dedupe(versions, ("name", "value"))
+    deduped_devices = _dedupe(devices, ("value",))
+    is_ml = _is_ml_study(params, epochs, deduped_versions, deduped_devices, sources, draft)
     elements = {
         "params": params,
         "datasets": _datasets(params, tables, sources),
         "baselines": _baselines(baseline_rows, draft, sources),
         "steps": _steps(params, draft),
-        "versions": _dedupe(versions, ("name", "value")),
-        "devices": _dedupe(devices, ("value",)),
+        "versions": deduped_versions,
+        "devices": deduped_devices,
         "seeds": _dedupe(seeds, ("value",)),
         "commands": _dedupe(commands, ("value",)),
         "epochs": epochs,
         "git": _dedupe(gits, ("value",)),
-        "metrics": _metrics(params, epochs),
+        "metrics": _metrics(params, epochs, log_metrics),
         "limitations": _limitations(params, draft),
+        "is_ml": is_ml,
     }
     conflicts = _conflicts(params, elements)
     elements["conflicts"] = conflicts
     return elements, errors, notes
+
+
+def _is_ml_study(params, epochs, versions, devices, sources, draft):
+    if epochs:
+        return True
+    if set(params) & ML_PARAM_KEYS:
+        return True
+    if any(str(v.get("name") or "").lower() in ML_FRAMEWORKS for v in versions):
+        return True
+    if devices:
+        return True
+    sample = (draft or "")[:4000] + "\n" + "\n".join((s.get("text") or "")[:1500] for s in sources[:5])
+    return bool(ML_TEXT_RE.search(sample))
 
 
 def json_key(value):
@@ -206,13 +253,22 @@ def _datasets(params, tables, sources):
         if entry:
             value = _num(entry["value"])
             splits[label] = {"value": value, "source": entry["source"], "line": entry["line"]}
+    ds_sources = []
+    for e in (name, version):
+        if not e:
+            continue
+        loc = "%s:%s" % (e["source"], e["line"]) if e.get("source") and e.get("line") else str(e.get("source") or "")
+        if loc and loc not in ds_sources:
+            ds_sources.append(loc)
     entry = {"name": name["value"] if name else "", "version": version["value"] if version else "",
-             "splits": splits, "sources": [e["source"] for e in (name, version) if e]}
+             "splits": splits, "sources": ds_sources}
     if tables:
         table = tables[0]
         entry["size"] = table.get("rows")
         entry["columns"] = table.get("columns") or []
         entry["table_source"] = table.get("source")
+        if table.get("source") and table.get("source") not in ds_sources:
+            ds_sources.append(table["source"])
     out.append(entry)
     return out
 
@@ -263,12 +319,15 @@ def _steps(params, draft):
     return out
 
 
-def _metrics(params, epochs):
+def _metrics(params, epochs, log_metrics=None):
     out = {}
-    for key in ("metric", "acc", "accuracy", "auc", "f1", "rmse", "mae", "loss", "dice", "iou"):
+    for key in ("metric", "primary_metric", "acc", "accuracy", "auc", "f1", "rmse", "mae", "loss", "dice", "iou", "hd95"):
         entries = params.get(key)
         if entries:
             out[key] = [{"value": e["value"], "source": e["source"], "line": e["line"]} for e in entries]
+    for key, entries in (log_metrics or {}).items():
+        for e in entries:
+            out.setdefault(key, []).append({"value": e["value"], "source": e["source"], "line": e["line"]})
     if epochs:
         last = epochs[-1]
         for key, value in last.items():

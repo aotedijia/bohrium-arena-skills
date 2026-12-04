@@ -87,8 +87,10 @@ def check_shapes():
             problems.append("inline exit %d" % proc.returncode)
         else:
             res = json.loads((base / "out-inline" / "result.json").read_text(encoding="utf-8"))
-            if res.get("status") != "pass":
+            if res.get("status") not in ("pass", "warn"):
                 problems.append("inline status %s" % res.get("status"))
+            if res.get("counts", {}).get("gaps") != res.get("summary", {}).get("gaps"):
+                problems.append("inline gaps mismatch")
 
         # 2. a directory of materials
         materials = base / "mats"

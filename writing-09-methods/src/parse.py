@@ -76,6 +76,29 @@ def _flatten(obj, prefix, out, line=0):
         out.append(_param(prefix, obj, str(obj), line, "json"))
 
 
+def _json_lines(text):
+    hits = {}
+    for i, line in enumerate(text.splitlines(), 1):
+        for m in re.finditer(r'"([^"]+)"\s*:', line):
+            hits.setdefault(m.group(1), []).append(i)
+    return hits
+
+
+def _assign_lines(params, line_map, fmt=None):
+    used = {}
+    for p in params:
+        if fmt:
+            p["format"] = fmt
+        if p.get("line"):
+            continue
+        tail = re.sub(r"\[\d+\]$", "", str(p["key"]).rsplit(".", 1)[-1])
+        lines = line_map.get(tail) or line_map.get(tail.lower()) or []
+        idx = used.get(tail, 0)
+        if idx < len(lines):
+            p["line"] = lines[idx]
+            used[tail] = idx + 1
+
+
 def parse_json(text):
     try:
         data = json.loads(text)
@@ -83,24 +106,56 @@ def parse_json(text):
         return [], [{"issue": "JSON 解析失败: %s" % exc, "line": exc.lineno}]
     out = []
     _flatten(data, "", out)
+    _assign_lines(out, _json_lines(text), fmt="json")
     return out, []
 
 
+YAML_KEY_RE = re.compile(r"^[A-Za-z_][\w.\-]{0,48}$")
+
+
 def parse_yaml(text):
-    """Indentation-based subset: nested mappings, `- ` lists, scalars. Line numbers are real."""
+    """Indentation-based subset: nested mappings, `- ` lists (plain and dict items), scalars."""
     params, errors = [], []
     stack = [(-1, "")]
+    list_counts = {}
     lines = text.splitlines()
     for i, line in enumerate(lines, 1):
         if not line.strip() or line.lstrip().startswith("#") or line.strip() in ("---", "..."):
             continue
         indent = len(line) - len(line.lstrip(" "))
         body = line.strip()
-        if body.startswith("- "):
-            body = body[2:].strip()
-            if ":" not in body:
-                continue
-            key, _, rest = body.partition(":")
+        if body.startswith("- ") or body == "-":
+            item_body = body[2:].strip() if body.startswith("- ") else ""
+            while len(stack) > 1 and (
+                indent < stack[-1][0]
+                or (indent == stack[-1][0] and stack[-1][1].endswith("]"))
+            ):
+                stack.pop()
+            parent = stack[-1][1]
+            is_mapping = False
+            key, rest = "", ""
+            if item_body and item_body[0] not in "\"'" and ":" in item_body:
+                k_cand, _, r_cand = item_body.partition(":")
+                k_clean = k_cand.strip().strip("\"'")
+                if YAML_KEY_RE.match(k_clean) and (r_cand == "" or r_cand.startswith(" ")):
+                    is_mapping = True
+                    key, rest = k_clean, r_cand.strip()
+            if is_mapping:
+                idx = list_counts.get(parent, 0)
+                list_counts[parent] = idx + 1
+                item_prefix = "%s[%d]" % (parent, idx) if parent else "[%d]" % idx
+                stack.append((indent, item_prefix))
+                full = "%s.%s" % (item_prefix, key)
+                if rest == "":
+                    stack.append((indent + 2, full))
+                    continue
+                value, _kind = scalar(rest.split(" #")[0].strip())
+                params.append(_param(full, value, rest, i, "yaml"))
+            elif item_body and parent:
+                raw_val = item_body.split(" #")[0].strip() if item_body[0] not in "\"'" else item_body
+                value, _kind = scalar(raw_val)
+                params.append(_param(parent, value, item_body, i, "yaml"))
+            continue
         elif ":" in body:
             key, _, rest = body.partition(":")
         else:
@@ -108,7 +163,7 @@ def parse_yaml(text):
             continue
         key = key.strip().strip("\"'")
         rest = rest.strip()
-        while stack and indent <= stack[-1][0]:
+        while len(stack) > 1 and indent <= stack[-1][0]:
             stack.pop()
         prefix = stack[-1][1]
         full = "%s.%s" % (prefix, key) if prefix else key
@@ -145,10 +200,47 @@ def _parse_sections(text, sep):
     return params, errors
 
 
+def _toml_lines(text):
+    exact, by_key = {}, {}
+    section = ""
+    for i, line in enumerate(text.splitlines(), 1):
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        if s.startswith("[") and s.endswith("]"):
+            section = s.strip("[]").strip().replace('"', "").replace("'", "")
+            continue
+        m = re.match(r'^([A-Za-z0-9_.\-]+|"[^"]+"|\'[^\']+\')\s*=', s)
+        if m:
+            k = m.group(1).strip("\"'")
+            full = "%s.%s" % (section, k) if section else k
+            exact.setdefault(full, []).append(i)
+            by_key.setdefault(k, []).append(i)
+    return exact, by_key
+
+
 def parse_toml(text):
     if tomllib is not None:
         try:
-            return parse_json(json.dumps(_toml_jsonable(tomllib.loads(text))))
+            data = _toml_jsonable(tomllib.loads(text))
+            out = []
+            _flatten(data, "", out)
+            exact, by_key = _toml_lines(text)
+            used_exact, used_key = {}, {}
+            for p in out:
+                p["format"] = "toml"
+                k_clean = re.sub(r"\[\d+\]", "", str(p["key"]))
+                if k_clean in exact and used_exact.get(k_clean, 0) < len(exact[k_clean]):
+                    idx = used_exact.get(k_clean, 0)
+                    p["line"] = exact[k_clean][idx]
+                    used_exact[k_clean] = idx + 1
+                    continue
+                tail = k_clean.rsplit(".", 1)[-1]
+                if tail in by_key and used_key.get(tail, 0) < len(by_key[tail]):
+                    idx = used_key.get(tail, 0)
+                    p["line"] = by_key[tail][idx]
+                    used_key[tail] = idx + 1
+            return out, []
         except Exception:
             pass
     return _parse_sections(text, "=")

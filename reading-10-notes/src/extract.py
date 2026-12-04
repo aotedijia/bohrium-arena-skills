@@ -7,6 +7,7 @@ pretending the layout was recovered.
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -85,10 +86,73 @@ def _line_from_dict(line: dict) -> Line | None:
     )
 
 
+def _tesseract_lang(tess_bin: str) -> str:
+    """Return 'eng+chi_sim' when chi_sim is installed, otherwise 'eng'."""
+    try:
+        res = subprocess.run(
+            [tess_bin, "--list-langs"],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=10,
+        )
+        langs = {ln.strip() for ln in (res.stdout + "\n" + res.stderr).splitlines() if ln.strip()}
+        if "chi_sim" in langs and "eng" in langs:
+            return "eng+chi_sim"
+        if "chi_sim" in langs:
+            return "chi_sim"
+    except Exception:
+        pass
+    return "eng"
+
+
+def _ocr_page(page, page_no: int, tess_bin: str, lang: str) -> list[Block]:
+    """Render a scanned page via PyMuPDF and recover paragraph blocks via tesseract."""
+    import re
+
+    with tempfile.TemporaryDirectory() as td:
+        img_path = Path(td) / f"page_{page_no}.png"
+        try:
+            pix = page.get_pixmap(dpi=200)
+            pix.save(str(img_path))
+            res = subprocess.run(
+                [tess_bin, str(img_path), "stdout", "-l", lang, "--psm", "3"],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=60,
+            )
+            if res.returncode != 0:
+                return []
+            raw_text = (res.stdout or "").strip()
+        except Exception:
+            return []
+    if not raw_text:
+        return []
+    paras = [re.sub(r"\s+", " ", p).strip() for p in re.split(r"\r?\n\s*\r?\n", raw_text) if p.strip()]
+    if not paras:
+        return []
+    pw = float(page.rect.width or 612.0)
+    ph = float(page.rect.height or 792.0)
+    margin_x = min(36.0, pw * 0.06)
+    usable_h = max(40.0, ph - 72.0)
+    step = usable_h / max(1, len(paras))
+    out: list[Block] = []
+    for idx, para in enumerate(paras):
+        y0 = 36.0 + idx * step
+        y1 = min(ph - 24.0, y0 + max(12.0, step * 0.85))
+        rect = Rect(margin_x, y0, max(margin_x + 20.0, pw - margin_x), y1)
+        ln = Line(rect=rect, text=para, size=10.0, bold=False, font="ocr")
+        out.append(Block(rect=rect, kind="text", lines=[ln], page=page_no, ocr=True))
+    return out
+
+
 def load_pages(pdf_path: str | os.PathLike) -> tuple[list[list[Block]], dict]:
     """Return per-page blocks plus a bookkeeping dict."""
     pymupdf = _require_pymupdf()
-    meta: dict = {"engine": "pymupdf", "pages": 0, "scanned_pages": [], "warnings": []}
+    meta: dict = {"engine": "pymupdf", "pages": 0, "scanned_pages": [], "ocr_pages": [], "warnings": []}
     if pymupdf is None:
         meta["engine"] = "pdftotext"
         meta["warnings"].append("pymupdf 不可用，退回 pdftotext -bbox-layout，几何精度下降")
@@ -110,6 +174,8 @@ def load_pages(pdf_path: str | os.PathLike) -> tuple[list[list[Block]], dict]:
     pages: list[list[Block]] = []
     page_sizes: list[tuple[float, float]] = []
     raw_chars: list[int] = []
+    tess_bin = shutil.which("tesseract")
+    tess_lang = _tesseract_lang(tess_bin) if tess_bin else "eng"
     for pno in range(doc.page_count):
         try:
             page = doc[pno]
@@ -129,7 +195,14 @@ def load_pages(pdf_path: str | os.PathLike) -> tuple[list[list[Block]], dict]:
             blocks = page_furniture(blocks, page_h)
             mark_figure_labels(page, blocks)
             if not any(b.kind == "text" for b in blocks) and page.get_images(full=True):
-                meta["scanned_pages"].append(pno + 1)
+                ocr_blocks = _ocr_page(page, pno + 1, tess_bin, tess_lang) if tess_bin else []
+                if ocr_blocks:
+                    blocks.extend(ocr_blocks)
+                    raw_chars[-1] = sum(len("".join(ob.text.split())) for ob in ocr_blocks)
+                    meta["ocr_pages"].append(pno + 1)
+                    meta["warnings"].append(f"第 {pno + 1} 页无文字层，已通过 tesseract({tess_lang}) 经 OCR 识别，需人工复核数值与公式")
+                else:
+                    meta["scanned_pages"].append(pno + 1)
             pages.append(blocks)
         except Exception as exc:  # one damaged page must not abort the document
             meta["warnings"].append(f"第 {pno + 1} 页解析失败：{type(exc).__name__}")
@@ -452,6 +525,8 @@ def block_record(b: Block, page_no: int) -> dict:
                 "math": has_math(b),
             }
         )
+        if getattr(b, "ocr", False):
+            rec["ocr"] = True
     return rec
 
 

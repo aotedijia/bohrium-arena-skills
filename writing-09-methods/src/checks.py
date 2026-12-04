@@ -61,7 +61,10 @@ def run(elements, gaps, align_rows, align_summary, section_text, language="zh"):
          "无未裁决冲突" if not unresolved else
          "正文引用的量存在冲突且未裁决：%s（在 elements.json 保留一个取值并标 author_confirmed）"
          % ", ".join(unresolved), [{"key": k} for k in unresolved])
-    undeclared = [c["key"] for c in conflicts if ("取值冲突：%s" % c["key"]) not in gap_text]
+    undeclared = [
+        c["key"] for c in conflicts
+        if ("取值冲突：%s" % c["key"]) not in gap_text and ("Value conflict: %s" % c["key"]) not in gap_text
+    ]
     _add(checks, blocking, warnings, "conflicts_declared", not undeclared,
          "冲突均进入待确认清单" if not undeclared else "冲突未进入待确认清单：%s" % ", ".join(undeclared),
          [{"key": k} for k in undeclared], severity="warning")
@@ -73,9 +76,26 @@ def run(elements, gaps, align_rows, align_summary, section_text, language="zh"):
     splits = dataset.get("splits") or {}
     split_ok, split_detail = True, "未给出划分"
     if splits:
-        total = sum(v["value"] or 0 for v in splits.values())
-        split_ok = abs(total - 1.0) <= 0.02
-        split_detail = "划分合计 %.3f" % total
+        vals = [v["value"] for v in splits.values() if v.get("value") is not None]
+        total = sum(vals)
+        all_pos_int = bool(vals) and all(v > 0 and float(v).is_integer() for v in vals)
+        ds_size = dataset.get("size")
+        if abs(total - 1.0) <= 0.02:
+            split_ok = True
+            split_detail = "划分合计 %.3f" % total
+        elif abs(total - 100.0) <= 0.5 and all(0 < v <= 100 for v in vals):
+            split_ok = True
+            split_detail = "划分合计 %.1f%%" % total
+        elif all_pos_int and total > 1.0:
+            if ds_size:
+                split_ok = int(round(total)) == int(ds_size)
+                split_detail = "划分样本数合计 %d（数据集规模 %s）" % (int(round(total)), ds_size)
+            else:
+                split_ok = True
+                split_detail = "划分样本数合计 %d" % int(round(total))
+        else:
+            split_ok = False
+            split_detail = "划分合计 %.3f" % total
     _add(checks, blocking, warnings, "split_math", (not splits) or split_ok, split_detail)
 
     steps = elements.get("steps") or []

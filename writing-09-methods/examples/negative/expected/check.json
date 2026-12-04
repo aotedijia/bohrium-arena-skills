@@ -6,6 +6,7 @@
    "items": [
     {
      "context": "3. Train nnUNet with AdamW, learning rate",
+     "expected": "0.001",
      "key": "lr",
      "line": 5,
      "note": "上下文指向 lr，材料为 0.001",
@@ -35,7 +36,7 @@
    "status": "pass"
   },
   {
-   "detail": "参数表 30 项均有来源",
+   "detail": "参数表 27 项均有来源",
    "id": "params_sourced",
    "items": [],
    "status": "pass"
@@ -58,6 +59,7 @@
    "items": [
     {
      "context": "3. Train nnUNet with AdamW, learning rate",
+     "expected": "0.001",
      "key": "lr",
      "line": 5,
      "note": "上下文指向 lr，材料为 0.001",
@@ -119,7 +121,7 @@
    "status": "pass"
   },
   {
-   "detail": "评价指标：dice, loss, metric",
+   "detail": "评价指标：dice, hd95, loss, metric, primary_metric",
    "id": "metric_named",
    "items": [],
    "status": "pass"
@@ -142,6 +144,7 @@
    "items": [
     {
      "context": "The model reaches a Dice of",
+     "expected": "",
      "key": "",
      "line": 9,
      "note": "材料中未找到该数值",
@@ -155,14 +158,17 @@
    "status": "fail"
   },
   {
-   "detail": "待确认 2 项",
+   "detail": "待确认 3 项",
    "id": "gap_count",
    "items": [
     {
-     "item": "限制条件"
+     "item": "Limitations"
     },
     {
-     "item": "数值不一致：0.0005"
+     "item": "Number mismatch: 0.0005"
+    },
+    {
+     "item": "Dataset: LIDC-IDRI"
     }
    ],
    "status": "fail"
@@ -174,7 +180,7 @@
    "status": "pass"
   },
   {
-   "detail": "正文语言与目标一致（中文占比 3%）",
+   "detail": "正文语言与目标一致（中文占比 0%）",
    "id": "language_consistent",
    "items": [],
    "status": "pass"
@@ -188,9 +194,9 @@
   },
   "baselines": 1,
   "conflicts": 0,
-  "gaps": 2,
+  "gaps": 3,
   "numbers": 14,
-  "params": 30,
+  "params": 27,
   "steps": 5
  },
  "status": "fail",
@@ -208,6 +214,7 @@
    "items": [
     {
      "context": "The model reaches a Dice of",
+     "expected": "",
      "key": "",
      "line": 9,
      "note": "材料中未找到该数值",
@@ -222,14 +229,17 @@
    "status": "fail"
   },
   {
-   "detail": "待确认 2 项",
+   "detail": "待确认 3 项",
    "id": "gap_count",
    "items": [
     {
-     "item": "限制条件"
+     "item": "Limitations"
     },
     {
-     "item": "数值不一致：0.0005"
+     "item": "Number mismatch: 0.0005"
+    },
+    {
+     "item": "Dataset: LIDC-IDRI"
     }
    ],
    "severity": "warning",

@@ -125,7 +125,7 @@ def align(draft, elements):
     for item in numbers_in(draft):
         token = round(item["value"], 10)
         hits = index.get(token)
-        status, note, source = "", "", ""
+        status, note, source, expected = "", "", "", ""
         key = context_key(item["context"], item.get("after", ""))
         if hits:
             source = "%s:%s" % (hits[0]["source"], hits[0]["line"])
@@ -135,7 +135,8 @@ def align(draft, elements):
                 other = _num(entry.get("value"))
                 if other is not None and round(other, 10) != token:
                     status = "drift"
-                    note = "上下文指向 %s，材料为 %s" % (key, entry.get("value"))
+                    expected = str(entry.get("value"))
+                    note = "上下文指向 %s，材料为 %s" % (key, expected)
                     source = "%s:%s" % (entry.get("source"), entry.get("line"))
                 else:
                     status = "match"
@@ -149,14 +150,15 @@ def align(draft, elements):
                 other = _num(entry.get("value"))
                 if other is not None and round(other, 10) != token:
                     status = "drift"
+                    expected = str(entry.get("value"))
                     source = "%s:%s" % (entry.get("source"), entry.get("line"))
-                    note = "上下文指向 %s，材料为 %s" % (key, entry.get("value"))
+                    note = "上下文指向 %s，材料为 %s" % (key, expected)
             if not status:
                 status = "unsourced"
                 note = "材料中未找到该数值"
         rows.append({"raw": item["raw"], "value": item["value"], "unit": item["unit"],
                      "line": item["line"], "context": item["context"].strip(), "status": status,
-                     "key": key, "source": source, "note": note})
+                     "key": key, "source": source, "note": note, "expected": expected})
     summary = {}
     for row in rows:
         summary[row["status"]] = summary.get(row["status"], 0) + 1

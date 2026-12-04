@@ -13,6 +13,11 @@ from layout import Block
 NUMBERED = re.compile(r"^(\d+)((?:\.\d+)*)\.?\s+\S")
 ROMAN = re.compile(r"^([IVXLC]{2,})\.?\s+\S")
 LETTER = re.compile(r"^([A-Z])\.\s+\S")
+ZH_CHAPTER = re.compile(r"^第[一二三四五六七八九十百零\d]+[章节部分](?:\s*\S.*)?$")
+ZH_NUM_L1 = re.compile(r"^[一二三四五六七八九十]+[、.．]\s*\S")
+ZH_NUM_L2 = re.compile(r"^(?:（[一二三四五六七八九十]+）|\([一二三四五六七八九十]+\))\s*\S")
+ZH_NUM_ARABIC = re.compile(r"^(\d+)[、]\s*\S")
+INLINE_ABSTRACT = re.compile(r"^(?:abstract|summary|摘要)\s*[:：—–\-]", re.I)
 # arXiv / journal stamps printed sideways in the margin, not section headings.
 STAMP = re.compile(r"^(arXiv:\d{4}\.\d{4,5}|bioRxiv|medRxiv|doi:|https?://)", re.I)
 CAPTION_EN = re.compile(r"^(Fig(?:ure)?\.?|FIGURE|TABLE|Table|Extended Data Fig(?:ure)?\.?)\s*([0-9]+[a-zA-Z]?|[IVXLC]+)\b")
@@ -65,6 +70,15 @@ def heading_level(b: Block, body_size: float) -> int:
         if bigger or b.bold:
             return min(depth, 4)
         return 0
+    if not txt.endswith((".", "。", "；", ";")):
+        if ZH_CHAPTER.match(txt) and (bigger or b.bold or len(txt) <= 32):
+            return 1
+        if ZH_NUM_L1.match(txt) and (bigger or b.bold or len(txt) <= 32):
+            return 1
+        if ZH_NUM_L2.match(txt) and (bigger or b.bold or len(txt) <= 32):
+            return 2
+        if ZH_NUM_ARABIC.match(txt) and (bigger or b.bold or len(txt) <= 32):
+            return 1 if bigger else 2
     if ROMAN.match(txt) and (bigger or b.bold):
         return 1
     low = txt.lower().rstrip(":")
@@ -104,6 +118,20 @@ def build_sections(
             current = sec
         elif current is not None:
             current.block_ids.append(gid)
+        else:
+            txt = _clean(b.text)
+            if txt:
+                title = "Abstract" if INLINE_ABSTRACT.match(txt) else "Front Matter / Abstract"
+                sec = Section(
+                    id=f"s{len(sections) + 1}",
+                    level=1,
+                    title=title,
+                    page=b.page if hasattr(b, "page") else 0,
+                    bbox=b.rect.as_list(),
+                    block_ids=[gid],
+                )
+                sections.append(sec)
+                current = sec
     return sections
 
 

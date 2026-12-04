@@ -24,40 +24,50 @@ def check(out_dir: Path) -> dict:
     notes_path = out_dir / "notes.json"
     parsed_path = out_dir / "parsed.json"
     if not notes_path.exists():
-        return {"ok": False, "problems": ["notes.json 缺失"]}
+        return {"ok": False, "notes": 0, "checked": 0, "problems": ["notes.json 缺失"], "problem_count": 1}
     notes = json.loads(notes_path.read_text(encoding="utf-8-sig"))
     if not parsed_path.exists():
-        return {"ok": False, "problems": ["parsed.json 缺失"]}
+        return {
+            "ok": False,
+            "notes": len(notes.get("notes") or []),
+            "checked": 0,
+            "problems": ["parsed.json 缺失"],
+            "problem_count": 1,
+        }
     parsed = json.loads(parsed_path.read_text(encoding="utf-8-sig"))
 
     blocks = {b["id"]: b for pg in parsed["pages"] for b in pg["blocks"] if b.get("id")}
     problems: list[str] = []
     checked = 0
-    for n in notes["notes"]:
+    note_list = notes.get("notes") or []
+    for n in note_list:
         bid = n.get("block_id")
         if bid not in blocks:
-            problems.append(f"note 的 block_id 不存在：{bid} ({n['text'][:40]})")
+            problems.append(f"note 的 block_id 不存在：{bid} ({(n.get('text') or '')[:40]})")
             continue
         checked += 1
+        expected_page = blocks[bid].get("page")
+        if expected_page is not None and n.get("page") != expected_page:
+            problems.append(f"页码与块 {bid} 不一致：note p.{n.get('page')} != block p.{expected_page}")
         quote = norm(n.get("quote") or n.get("text"))
         body = norm(blocks[bid]["text"])
-        if quote[:80] not in body and quote not in body:
-            problems.append(f"引文与块 {bid} 不一致：{n['text'][:60]}")
+        if not quote or quote not in body:
+            problems.append(f"引文与块 {bid} 不一致：{(n.get('text') or '')[:60]}")
 
-    # numbers in a note must appear in its block
-    for n in notes["notes"]:
+    # numbers in a note must appear in its block (word/digit-boundary aware)
+    for n in note_list:
         bid = n.get("block_id")
         if bid not in blocks:
             continue
         body = blocks[bid]["text"]
-        for num in re.findall(r"\d+(?:\.\d+)?", n.get("text") or ""):
-            if num not in body:
-                problems.append(f"数值 {num} 不在块 {bid} 中：{n['text'][:50]}")
+        for num in re.findall(r"(?<!\d)\d+(?:\.\d+)?(?!\d)", n.get("text") or ""):
+            if not re.search(rf"(?<!\d)(?<!\d\.){re.escape(num)}(?!\d)(?!\.\d)", body):
+                problems.append(f"数值 {num} 不在块 {bid} 中：{(n.get('text') or '')[:50]}")
                 break
 
     return {
         "ok": not problems,
-        "notes": len(notes["notes"]),
+        "notes": len(note_list),
         "checked": checked,
         "problems": problems[:40],
         "problem_count": len(problems),

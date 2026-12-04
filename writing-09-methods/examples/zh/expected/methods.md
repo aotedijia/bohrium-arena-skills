@@ -25,7 +25,7 @@
 - 代码版本 7f3c2a1
 - 运行命令 torchrun --nproc_per_node=4 train.py --config config.yaml
 - 数据获取方式 LIDC-IDRI
-- 关键参数见参数表（30 项）
+- 关键参数见参数表（27 项）
 
 ## 6 限制条件
 

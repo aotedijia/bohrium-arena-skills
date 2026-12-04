@@ -22,10 +22,10 @@ Random seed 42; 5 repeats; hardware NVIDIA A100 80GB x4; software python 3.10.13
 
 ## 5 Reproducibility checklist
 
-- 代码版本 7f3c2a1
-- 运行命令 torchrun --nproc_per_node=4 train.py --config config.yaml
-- 数据获取方式 LIDC-IDRI
-- Key parameters: see the parameter table (30 rows)
+- Code version: 7f3c2a1
+- Command: torchrun --nproc_per_node=4 train.py --config config.yaml
+- Data access: LIDC-IDRI
+- Key parameters: see the parameter table (27 rows)
 
 ## 6 Limitations
 

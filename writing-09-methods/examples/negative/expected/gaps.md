@@ -1,6 +1,5 @@
 # Open questions
 
-1. **限制条件** — 未见限制条件：请给出具体失效场景与适用范围。（材料位置：讨论节或作者说明）
-2. **数值不一致：0.0005** — 底稿写 0.0005，材料为 上下文指向 lr，材料为 0.001。请确认以哪个为准。（材料位置：config.yaml:20）
-3. **数据集：LIDC-IDRI** — 材料中未给出该字段，表中暂标待确认，需作者补充（材料位置：config.yaml, config.yaml）
-4. **对照实验：U-Net** — 材料中未给出该字段，表中暂标待确认，需作者补充（材料位置：config.yaml:31）
+1. **Limitations** — Limitations not found: specify concrete failure modes and scope of applicability. (location: discussion section or author notes)
+2. **Number mismatch: 0.0005** — Draft states 0.0005, while materials state lr = 0.001. Confirm which value is authoritative. (location: config.yaml:20)
+3. **Dataset: LIDC-IDRI** — Field not found in materials; marked to confirm in table and requires author confirmation. (location: config.yaml:2, config.yaml:3)
