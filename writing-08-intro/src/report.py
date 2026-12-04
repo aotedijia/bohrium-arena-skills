@@ -93,8 +93,19 @@ def write_all(out_dir, case, doc, analysis, check_result, units, bibliography_li
             "参考文献" if language == "zh" else "Reference list", "\n\n".join(bibliography_lines)))
 
     if mode == "structured":
-        write_text(out_dir / "related_work_matrix.md",
-                   "\n".join(render.matrix(doc, analysis["library"], language)).rstrip() + "\n")
+        matrix_lines = render.matrix(doc, analysis["library"], language)
+        gap = doc.get("gap") or {}
+        if gap.get("text"):
+            # 空白不是凭空下的结论：把它压在哪些既有工作的局限上，逐条列出来
+            rests = [(w.get("ref"), (w.get("limitation") or "").strip())
+                     for g in doc.get("groups") or [] for w in (g.get("works") or [])
+                     if (w.get("limitation") or "").strip()]
+            if rests:
+                matrix_lines += ["", "## %s" % ("空白推导" if language == "zh" else "How the gap follows"),
+                                 "", "%s" % gap["text"], ""]
+                for ref, limitation in rests:
+                    matrix_lines.append("- %s：%s" % (ref or "?", limitation))
+        write_text(out_dir / "related_work_matrix.md", "\n".join(matrix_lines).rstrip() + "\n")
         write_text(out_dir / "contributions.md",
                    "\n".join(render.contribution_map(doc, analysis["paper"], language)).rstrip() + "\n")
         _evidence_map(out_dir, doc, analysis, units, bibliography_lines, language)
