@@ -78,8 +78,11 @@ def _names(rec, style):
     # 用题名兜底会把后者误判成中文条目
     zh = any(has_cjk(model.family_of(a) or "") for a in authors)
     etal = "等" if zh else "et al."
-    limit = {"gbt7714": 3, "vancouver": 6, "apa": 20, "ieee": 6, "nature": 1}[style]
-    shown = authors if len(authors) <= limit else authors[:limit]
+    limit = {"gbt7714": 3, "vancouver": 6, "apa": 20, "ieee": 6, "nature": 5}[style]
+    if style == "nature" and len(authors) > limit:
+        shown = authors[:1]
+    else:
+        shown = authors if len(authors) <= limit else authors[:limit]
     parts = []
     for a in shown:
         fam = model.family_of(a)
@@ -90,16 +93,22 @@ def _names(rec, style):
             parts.append(("%s %s" % (fam.upper() if not has_cjk(fam) else fam, _initials(given, style))).strip())
         elif style == "vancouver":
             parts.append(("%s %s" % (fam, _initials(given, style))).strip())
-        elif style == "apa":
+        elif style in ("apa", "nature"):
             parts.append("%s, %s" % (fam, _initials(given, style)))
         else:
             parts.append("%s %s" % (_initials(given, style), fam))
     if len(authors) > limit:
+        if style == "nature":
+            return "%s %s" % (parts[0], etal)
         parts.append(etal)
     if style == "apa":
         if len(parts) == 1:
             return parts[0]
         return ", ".join(parts[:-1]) + ", & " + parts[-1]
+    if style == "nature":
+        if len(parts) == 1:
+            return parts[0]
+        return ", ".join(parts[:-1]) + " & " + parts[-1]
     if style == "ieee":
         if len(parts) == 1:
             return parts[0]
@@ -143,7 +152,8 @@ def entry(rec, style, number=None):
     if style == "apa":
         parts = []
         names = _names(rec, "apa")
-        head = "%s (%s)." % (names, year) if names else "(%s)." % year
+        apa_year = year or "n.d."
+        head = "%s (%s)." % (names, apa_year) if names else "(%s)." % apa_year
         parts.append(head)
         parts.append("%s." % title.rstrip("."))
         if rec.get("type") == "article" and container:
@@ -296,7 +306,7 @@ def bibliography(records, style, numbers=None, cited=None):
     return lines, warnings
 
 
-def citation_token(numbers, style, dash="-"):
+def citation_token(numbers, style, dash="-", style_hint=None):
     """Render a numeric citation token, compressing runs of three or more."""
     nums = sorted(set(numbers))
     if not nums:
@@ -318,8 +328,36 @@ def citation_token(numbers, style, dash="-"):
         else:
             parts.append(str(a))
     body = ",".join(parts)
+    if style_hint == "sup_html":
+        return "<sup>%s</sup>" % body
+    if style_hint == "sup_html_bracket":
+        return "<sup>[%s]</sup>" % body
+    if style_hint == "sup_md":
+        return "^%s^" % body
+    if style_hint == "footnote" and len(nums) == 1:
+        return "[^%d]" % nums[0]
     if style == "ieee":
         return "[%s]" % body
     if style == "gbt7714":
         return "[%s]" % body
     return "[%s]" % body
+
+
+def author_year_token(records, style="apa", year_suffixes=None):
+    """Render a parenthetical author-year token from resolved library records."""
+    suffixes = year_suffixes or {}
+    chunks = []
+    for rec in records:
+        authors = [model.family_of(a) for a in (rec.get("authors") or []) if model.family_of(a)]
+        year = (rec.get("year") or "n.d.") + suffixes.get(rec["id"], "")
+        if not authors:
+            short = (rec.get("title") or "Anon")[:24].strip()
+        elif len(authors) == 1:
+            short = authors[0]
+        elif len(authors) == 2:
+            short = "%s & %s" % (authors[0], authors[1])
+        else:
+            zh = any(has_cjk(a) for a in authors)
+            short = "%s%s" % (authors[0], "等" if zh else " et al.")
+        chunks.append("%s, %s" % (short, year))
+    return "(%s)" % "; ".join(chunks) if chunks else ""

@@ -127,9 +127,11 @@ def normalize(intro, library, default_language="zh"):
             fields = {}
             for field in WORK_FIELDS:
                 fields[field] = clean(work.get(field) or "")
-            for field in WORK_FIELDS[:4]:
+            for field in ("problem", "method", "finding"):
                 if not fields[field]:
                     errors.append({"path": "%s.%s" % (wpath, field), "issue": "缺 %s" % field})
+            if not fields["data"]:
+                warnings.append({"path": wpath + ".data", "issue": "未写 data/评价基准（综述或理论研究可留空）"})
             if not fields["limitation"]:
                 warnings.append({"path": wpath + ".limitation", "issue": "未写局限，空白推导会缺依据"})
             entry["works"].append({"id": "g%dw%d" % (gi, wi), "path": wpath,

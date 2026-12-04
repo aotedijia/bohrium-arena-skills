@@ -143,6 +143,7 @@ def revised_units(doc, texts):
 
 def diff_units(doc, revised_text):
     """Fallback path: derive unit-level ops from a fully rewritten document."""
+    import hedge
     import units as unit_mod
     rebuilt = unit_mod.build(revised_text)
     ops, rejected = [], []
@@ -156,10 +157,17 @@ def diff_units(doc, revised_text):
         if norm(a["text"]) == norm(b["text"]):
             continue
         kind, reason = classify(a["text"], b["text"])
+        before_tier = (a.get("hedge") or {}).get("tier")
+        if before_tier is None:
+            before_tier = hedge.tier(a["text"], unit_mod.detect_language(a["text"]))[0]
+        after_tier = (b.get("hedge") or {}).get("tier")
+        if after_tier is None:
+            after_tier = hedge.tier(b["text"], unit_mod.detect_language(b["text"]))[0]
+        hc = hedge.direction(before_tier, after_tier) if before_tier != after_tier else ""
         ops.append({
             "unit_id": a["unit_id"], "kind": kind, "before": a["text"], "after": b["text"],
             "reason": reason, "unit_text": b["text"],
-            "auto_diff": True, "hedge_change": "",
+            "auto_diff": True, "hedge_change": hc,
         })
     return ops, rejected
 
@@ -179,22 +187,22 @@ def classify(before, after):
     dropped = [h for h in HEDGES if h in low_b and h not in low_a]
     added = [h for h in HEDGES if h in low_a and h not in low_b]
     if dropped:
-        return "hedge", "限定强度被削弱（删除 %s）：确认结论是否仍成立" % "、".join(dropped[:3])
+        return "hedge", "断言强度被加强（删除限定词 %s）：确认是否有充分证据支持" % "、".join(dropped[:3])
     if added:
-        return "hedge", "限定强度被加强（新增 %s）：确认是否有依据" % "、".join(added[:3])
+        return "hedge", "断言强度被削弱（新增限定词 %s）：确认是否符合原意" % "、".join(added[:3])
     if re.findall(r"\d+(?:\.\d+)?", b) != re.findall(r"\d+(?:\.\d+)?", a):
         return "number", "数字或单位发生变化：逐项核对来源与量纲"
     if bool(PASSIVE.search(b)) != bool(PASSIVE.search(a)):
         if PASSIVE.search(b) and not PASSIVE.search(a):
-            return "voice", "改为主动语态，施事更明确；信息不变"
-        return "voice", "改为被动语态：确认施事是否需要出现"
+            return "clarity", "改为主动语态，施事更明确；信息不变"
+        return "clarity", "改为被动语态：确认施事是否需要出现"
     if re.search(r"\b(a|an|the)\b", low_b) or re.search(r"\b(a|an|the)\b", low_a):
         if re.findall(r"\b(a|an|the)\b", low_b) != re.findall(r"\b(a|an|the)\b", low_a):
-            return "article", "冠词用法修正（可数性与特指关系）"
+            return "grammar", "冠词用法修正（可数性与特指关系）"
     if re.search(r"\b(was|were|is|are|has|have)\b", low_b) and re.search(r"\b(was|were|is|are|has|have)\b", low_a):
         if re.search(r"\b(was|were|is|are|has|have)\b", low_b).group(0) != re.search(
                 r"\b(was|were|is|are|has|have)\b", low_a).group(0):
-            return "tense", "时态统一（方法/结果与叙述时态一致）"
+            return "grammar", "时态统一（方法/结果与叙述时态一致）"
     if len(a) < len(b) * 0.8:
         return "concision", "精简冗余表达，保留原信息"
     return "clarity", "调整语序或措辞使表达清楚，未改变信息"

@@ -91,14 +91,25 @@ def run(doc, library, paper, schema_errors, schema_warnings, language, style="gb
 
     # 5. the gap is derived from cited limitations, not asserted
     from_ids = gap.get("from") or []
-    in_groups = {w["ref"] for g in groups for w in g["works"] if w["ref"]}
+    in_groups = {
+        rid
+        for g in groups
+        for w in g["works"]
+        for rid in ((w.get("refs") or []) + ([w["ref"]] if w.get("ref") else []))
+        if rid
+    }
     not_cited = [rid for rid in from_ids if rid not in in_groups]
     _add(checks, blocking, warnings, "gap_from_cited_work", bool(from_ids) and not not_cited,
          "空白的依据都在相关工作里出现过" if from_ids and not not_cited else
          ("空白未指明依据" if not from_ids else "%d 条依据未在相关工作中出现" % len(not_cited)),
          [{"detail": "未出现: %s" % ", ".join(not_cited)}] if not_cited else None)
 
-    limitation_text = " ".join(w["limitation"] for g in groups for w in g["works"] if w["ref"] in from_ids)
+    limitation_text = " ".join(
+        w["limitation"]
+        for g in groups
+        for w in g["works"]
+        if (set(w.get("refs") or []) | ({w["ref"]} if w.get("ref") else set())) & set(from_ids)
+    )
     score, shared = lint.overlap(gap["text"], limitation_text)
     _add(checks, blocking, warnings, "gap_linked_to_limitations", bool(shared),
          "空白复述了所引工作的局限（重合词 %d 个）" % len(shared) if shared else

@@ -14,11 +14,11 @@ import sys
 def probe() -> dict:
     out: dict = {"python": sys.version.split()[0], "checks": {}, "ready": True}
 
-    def add(name: str, ok: bool, detail: str, fix: str = "") -> None:
-        out["checks"][name] = {"ok": ok, "detail": detail}
+    def add(name: str, ok: bool, detail: str, fix: str = "", *, optional: bool = False) -> None:
+        out["checks"][name] = {"ok": ok, "detail": detail, "optional": optional}
         if fix:
             out["checks"][name]["fix"] = fix
-        if not ok:
+        if not ok and not optional:
             out["ready"] = False
 
     try:
@@ -30,17 +30,24 @@ def probe() -> dict:
         add("pymupdf", False, f"未安装 ({exc})", "python -m pip install pymupdf")
 
     try:
+        import rdflib
+
+        add("rdflib", True, f"rdflib {getattr(rdflib, '__version__', '')}".strip(), optional=True)
+    except ImportError:
+        add("rdflib", False, "未安装（可选，用于 TriG 语法解析校验）", "python -m pip install rdflib", optional=True)
+
+    try:
         from PIL import Image  # noqa: F401
 
-        add("pillow", True, "可用（用于图块重编码）")
+        add("pillow", True, "可用（用于图块重编码）", optional=True)
     except ImportError:
-        add("pillow", False, "未安装（可选）", "python -m pip install pillow")
+        add("pillow", False, "未安装（可选）", "python -m pip install pillow", optional=True)
 
     pdftotext = shutil.which("pdftotext")
-    add("pdftotext", bool(pdftotext), pdftotext or "未找到（可选的回退路径）", "安装 poppler-utils")
+    add("pdftotext", bool(pdftotext), pdftotext or "未找到（可选的回退路径）", "安装 poppler-utils", optional=True)
 
     tess = shutil.which("tesseract")
-    add("tesseract", bool(tess), tess or "未找到：扫描页只能标记，不能 OCR", "安装 tesseract-ocr")
+    add("tesseract", bool(tess), tess or "未找到（可选）：扫描页将无法 OCR", "安装 tesseract-ocr", optional=True)
 
     return out
 

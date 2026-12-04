@@ -8,7 +8,8 @@
 |---|---|---|
 | `title` | 论文标题 | 解析器识别（首页最大字号块） |
 | `authors` | 作者行 | 首页标题之后、摘要之前的人名行 |
-| `year` | 年份 | 首页出现的四位年份（arXiv 戳、版权行） |
+| `year` | 年份 | 优先 arXiv 编号/版权行/PDF 元数据，再回退首页四位年份 |
+| `version` | 版本号 | 如 `v1`、`v2`（提取自 `arXiv:XXXX.XXXXXvN` 或文件名） |
 | `doi` | DOI | 正则 `10.\d{4,9}/…` |
 | `arxiv_id` | arXiv 编号 | 正则 `arXiv:XXXX.XXXXX` |
 | `file` | 文件名 | 输入 |
@@ -22,6 +23,7 @@
 | 键 | 类型 | 必填 | 说明 |
 |---|---|---|---|
 | `id` | str | 是 | `c001` 起编号，序列化时成为 URI 的一部分 |
+| `assertion_id` | str | 自动生成 | 跨运行稳定的断言指纹（`a-` + 16 位 SHA-1），写入 `claims.json`、`claims.csv` 与 TriG `bohr:assertionId` |
 | `text` | str | 是 | 断言的自然语言表述，取原文句子或分句 |
 | `subject.label` | str | 是 | 主体名称 |
 | `subject.type` | enum | 是 | 13 个实体类型之一 |
@@ -67,10 +69,11 @@
 | JSON | TriG |
 |---|---|
 | `id` | 图 URI 与 claim 节点 |
+| `assertion_id` | `claim bohr:assertionId` |
 | `text` | `claim rdfs:label` |
 | `subject` / `object` | 实体节点 + `rdfs:label` + `a bohr:<Type>` |
 | `relation` | `claim bohr:relation bohr:<rel>`，以及直接三元组 `<subj> bohr:<rel> <obj>` |
 | `qualifiers` | `claim bohr:condition` / `bohr:scope` |
-| `evidence` | provenance 图中的 `bohr:SourceBlock`（page / blockId / quote / evidenceType） |
+| `evidence` | provenance 图中的 `bohr:SourceBlock`（page / blockId / tableId / figureId / quote / evidenceType） |
 | `confidence.basis` | pubinfo 图的 `bohr:confidenceBasis` |
-| `source` | provenance 图中的 `bohr:Paper`（title / creator / issued / doi / arxivId / sourceHash） |
+| `source` | provenance 图中的 `bohr:Paper`（title / creator / issued / version / doi / arxivId / sourceHash） |

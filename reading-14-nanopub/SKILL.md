@@ -18,33 +18,61 @@ description: 把论文段落拆成可独立判断真假的科研断言，绑定�
 
 不适合：跨文献事实融合、需要推断原文未陈述的内容、纯图表结论（图内信息无法作为文本证据）。
 
-## 工作流（三步）
+## 工作流（五步）
 
 ```bash
 SKILL=/skills/weekly-skill          # Skill 安装目录；本地运行时换成实际路径
 
-# 1. 起草：PDF -> claims.json（草稿，含证据锚点）+ parsed.json
+# 0. 先读题面与合同：明确目标断言范围与 output_contract
+cat /input/task.md
+cat /input/case.json
+
+# 1. 起草：PDF（或 .txt/.md/内联文本回退）-> claims.json（草稿，含证据锚点）+ parsed.json
 python "$SKILL/src/cli.py" prepare --case /input/case.json --out /app/output
 
-# 2. 复核：逐条确认 subject / relation / object / qualifiers
-python "$SKILL/src/claim_io.py" show --out /app/output --count 10 --drafts
-python "$SKILL/src/claim_io.py" apply --out /app/output --patch patch.json
+# 2. 筛选、拆分、删噪与精修：保留约 10-25 条高价值原子断言，确保保留项均为 draft=false
+python "$SKILL/src/claim_io.py" show --out /app/output --count 15 --drafts
+python "$SKILL/src/claim_io.py" apply --out /app/output --patch /app/work/patch.json
+python "$SKILL/src/claim_io.py" validate --out /app/output
 
-# 3. 校验 + 序列化：validation.json / nanopubs.trig / claims.csv / result.json
+# 3. 校验 + 序列化：validation.json / nanopubs.trig / claims.csv / uncertainties.json / result.json
 python "$SKILL/src/cli.py" finish --case /input/case.json --out /app/output
+
+# 4. 若 validation.json 仍有 blocking 项，修正 patch 后再次运行 apply 与 finish
 ```
 
-`patch.json` 的格式：
+`patch.json` 支持四种操作（键为 claim id）：
 
 ```json
-{"c007": {"relation": "achieves",
-          "subject": {"label": "SAM", "type": "method"},
-          "object":  {"label": "high-quality masks from one point", "type": "result"},
-          "qualifiers": {"condition": "single point prompt", "scope": "zero-shot"},
-          "confidence": {"basis": "§7.1 与表 2 报告", "level": "high"}}}
+{
+  "c007": {
+    "relation": "achieves",
+    "subject": {"label": "SAM", "type": "method"},
+    "object":  {"label": "high-quality masks from one point", "type": "result"},
+    "qualifiers": {"condition": "single point prompt", "scope": "zero-shot"},
+    "confidence": {"basis": "§7.1 与表 2 报告", "level": "high"}
+  },
+  "c003": {"_drop": true},
+  "c005": {
+    "_split": [
+      {"id": "c005a", "text": "Method A improves F1 by 3%.", "relation": "improves",
+       "object": {"label": "F1 (+3%)", "type": "metric"}},
+      {"id": "c005b", "text": "Method A reduces latency by 20%.", "relation": "reduces",
+       "object": {"label": "latency (-20%)", "type": "metric"}}
+    ]
+  },
+  "c101": {
+    "text": "Table 2 reports 91.4% top-1 accuracy on ImageNet.",
+    "subject": {"label": "top-1 accuracy", "type": "metric"},
+    "relation": "has_value",
+    "object": {"label": "91.4%", "type": "value"},
+    "evidence": {"quote": "91.4% top-1 accuracy on ImageNet", "page": 6, "table_id": "t2", "type": "direct"},
+    "confidence": {"basis": "Table 2", "level": "high"}
+  }
+}
 ```
 
-字段级合并：只提交需要改的部分，证据锚点默认保留草稿里的原值。
+字段级合并：编辑已有 id 时只需提交改动的字段（自动置 `draft: false`）；`_drop: true` 删除低价值/噪声草稿；`_split` 将复合句拆为多条原子断言（默认继承原证据锚点）；新 id（如 `c101`）可补充图表题注或遗漏的关键结论。
 
 ## 输入与输出
 
@@ -56,12 +84,13 @@ python "$SKILL/src/cli.py" finish --case /input/case.json --out /app/output
 
 | 输出 | 内容 |
 |---|---|
-| `claims.json` | 断言集：`id`、`text`、`subject`、`relation`、`object`、`qualifiers`、`evidence`、`confidence`、`draft` |
+| `claims.json` | 断言集：`id`、`assertion_id`、`text`、`subject`、`relation`、`object`、`qualifiers`、`evidence`、`confidence`、`draft` |
 | `validation.json` | 逐条核验结果：`blocking`（不可用）与 `warnings`（需人工看） |
 | `nanopubs.trig` | 通过核验的断言，按 nanopublication 四图结构序列化 |
-| `claims.csv` | 供人工通读的表格视图（主体/关系/客体/证据/状态） |
+| `claims.csv` | 供人工通读的表格视图（含完整引文、`section`、`evidence_type` 与核验状态） |
+| `uncertainties.json` | 局限性、未通过/草稿断言与 OCR 提示（自动映射到 `uncertain/limit/caveat` 合同字段） |
 | `parsed.json` | 解析中间结果，证据锚点的对照表 |
-| `result.json` | 按 `output_contract` 装配；含 `status`、`stats`、`checks`、`limits` |
+| `result.json` | 按 `output_contract` 装配并提升至顶层；含 `status`、`stats`、`checks`、`limits` |
 
 ## 断言结构
 

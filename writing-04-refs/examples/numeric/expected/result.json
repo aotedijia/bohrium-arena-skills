@@ -3,6 +3,7 @@
  "bibtex": "bibliography.bib",
  "case_id": "example-numeric-01",
  "change_log": "changes.csv",
+ "consistency_check": "check.json",
  "contract": {
   "bibtex": "去重后的 BibTeX",
   "change_log": "正文编号改动逐条记录",
@@ -21,14 +22,17 @@
  },
  "contract_fields_unmapped": [],
  "dedupe": "dedupe.json",
+ "dedupe_report": "dedupe.json",
  "limits": [
   "不联网核验文献真实性；条目元数据全部来自案例提供的文献库。",
   "DOI 只做格式归一与同库比对，未解析到注册机构。",
-  "论断—文献匹配按词面重合给出线索，不判断语义支持。",
-  "编号重排只作用于数字制引用；著者—年制只做一致性与格式检查。",
-  "文献库字段缺失时按 -- 占位输出，不补造卷期页。"
+  "论断—文献匹配按词面重合给出线索，语义支持需结合正文与文献内容人工或模型复核。",
+  "支持数字制重排及数字制与著者—年制互转；同制式著者—年制保持原文写法并做一致性核验。",
+  "文献库字段缺失时按 -- 或 (n.d.) 占位输出，不补造卷期页。"
  ],
  "manuscript": "manuscript.md",
+ "reference_list": "bibliography.md",
+ "revised_manuscript": "manuscript.md",
  "skill": {
   "name": "citation-manager",
   "version": "1.0.0"

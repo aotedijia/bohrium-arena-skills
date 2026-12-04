@@ -1,6 +1,6 @@
 ---
 name: academic-language-polish
-description: 学术语言润色，逐句改稿并守住事实与限定强度。当用户要求润色、改写、校对学术文本（论文摘要、引言、方法、结果、讨论、基金申请书、审稿回复、学位论文章节），或要求统一术语与缩写、消除中式英语与宣传化措辞、在不改动数据与结论强度的前提下改稿时使用。产出完整改后文本＋逐条修改记录（原文/改文/类型/理由）＋术语表＋可复核的核验报告。纯内容问答、整篇文献翻译、从零生成新内容时不要触发。
+description: 学术语言润色，逐句改稿并守住事实与限定强度。当用户要求润色、改写、校对学术文本（论文摘要、引言、方法、结果、讨论、基金申请书、审稿回复、学位论文章节），包括中译英学术摘要/正文润色与双语对照，或要求统一术语与缩写、消除中式英语与宣传化措辞、在不改动数据与结论强度的前提下改稿时使用。产出完整改后文本＋逐条修改记录（原文/改文/类型/理由）＋术语表＋可复核的核验报告（跨语种润色时自动产出 `bilingual.md`）。纯内容问答、非学术通用翻译、从零生成新内容时不要触发。
 ---
 
 # 学术语言润色
@@ -21,34 +21,35 @@ description: 学术语言润色，逐句改稿并守住事实与限定强度。�
 | 用 | 不用 |
 |---|---|
 | 已有草稿需要改语法、语域、术语、句式 | 没有原文，要求从零写一段 |
-| 需要术语表驱动的全篇一致性回扫 | 整篇文献翻译（用翻译类技能） |
+| 需要术语表驱动的全篇一致性回扫 | 非学术通用翻译或整本译书（用翻译类技能） |
 | 需要"改后文本＋逐条说明"的交付 | 只问"这句话怎么改更好"（直接回答即可） |
 | 期刊/学位论文/基金/审稿回复的语域调整 | 事实核查、文献检索、统计分析 |
+| 中译英学术摘要/论文润色改写（`kind: "translation"`，自动产出 `bilingual.md`） | 脱离原文的自由发挥或内容扩写 |
 
 判断依据是**有没有一份需要保留其事实与主张的原文**。有，就走本流程；没有，不要触发。
 
 ## 三步流程
 
-工作目录约定：输入 `/input/case.json`（或 `--case` 指定），产物写到 `/app/output`（或 `--out`）。
+工作目录约定：先读 `/input/task.md`（若存在）与 `/input/case.json`（或 `--case` 指定），产物写到 `/app/output`（或 `--out`）。
 
 ```bash
 # 1. 解析案例、切句、诊断、建术语表，产出工作表
-python <skill>/src/cli.py prepare --case /input/case.json --out /app/output
+python /skills/weekly-skill/src/cli.py prepare --case /input/case.json --out /app/output
 
 # 2. 读工作表，写 edits.jsonl（每行一条最小修改）
 #    工作表：/app/output/worksheet.md    诊断：/app/output/diagnose.json
 #    术语：/app/output/glossary.json     受保护片段：/app/output/protected.json
 
 # 3. 应用修改、核验、写交付物
-python <skill>/src/cli.py report --case /input/case.json \
+python /skills/weekly-skill/src/cli.py report --case /input/case.json \
        --edits /app/work/edits.jsonl --out /app/output
 ```
 
-`<skill>` 是安装目录（评测环境为 `/skills/weekly-skill`）。`report` 会依次完成 apply → verify → 写文件，退出码 0 通过、1 未完成、2 核验失败、3 输入不可用。
+本地调试时将 `/skills/weekly-skill/src/cli.py` 替换为当前 skill 目录下的 `src/cli.py`。`report` 会依次完成 apply → verify → 写文件，退出码 0 通过、1 未完成、2 核验失败、3 输入不可用。
 
 打包入口 `src/reproduce.py` 等价于上面两步的自动版：检测到 edits 文件就走 `report`，否则只跑 `prepare`，因此中途中断也留下可检查的产物。
 
-若手上只有一份整稿改后文本、没有逐条记录，用 `--revised <file>` 走差异回退路径：按句对齐后自动生成条目，仍然执行全部核验，但会在 `changes.csv` 标出"无逐条理由"。
+若手上只有一份整稿改后文本、没有逐条记录，可用 `--revised <file>` 走差异回退路径：按句对齐后自动生成 `rewrite` 条目，并由规则自动归类修改类型、生成简要说明与限定强度变化标记，仍然执行全部核验；但粒度粗于手工 `edits.jsonl`，应优先写逐条 `edits.jsonl`。
 
 ## 输入
 
@@ -140,15 +141,16 @@ python <skill>/src/cli.py report --case /input/case.json \
 | 文件 | 内容 |
 |---|---|
 | `polished.md` / `polished.tex` | 改后全文，保留原有格式、标题、公式环境 |
+| `bilingual.md` | 跨语种学术润色（如 `zh -> en`）时自动生成的逐句双语对照表 |
 | `changes.csv` / `changes.md` | 逐条修改：位置、类型、原文、改文、理由、是否需复核 |
 | `glossary.json` / `glossary.md` | 术语表、初始与剩余违规、候选词 |
 | `verify.json` / `qa.md` | 13 项核验结果、阻断与提醒、强度变化、人工确认清单 |
 | `uncertainty.json` | 需作者确认的条目（强度变化、数字/引用相关改动、术语判断） |
 | `sources.json` | 正文来源字段、术语来源、未引入外部材料声明 |
-| `result.json` | `case_id`、`status`、摘要统计、各交付物路径、contract 字段映射 |
+| `result.json` | `case_id`、`status`、摘要统计、各交付物路径、顶层与 `contract_fields` 映射（生成双语时含 `"bilingual": "bilingual.md"`） |
 | `units.json` / `diagnose.json` / `protected.json` / `worksheet*.md` | 过程件，供复核与断点续做 |
 
-`result.json` 中 `contract_fields` 按案例声明的字段名映射到实际文件；映射不到的字段列在 `contract_fields_unmapped`，不用占位内容填充。
+`result.json` 中 `contract_fields` 按案例声明的字段名映射到实际文件，并同步镜像到 `result.json` 顶层字段；映射不到的字段列在 `contract_fields_unmapped`，不用占位内容填充。
 
 ## 边界
 
@@ -156,7 +158,7 @@ python <skill>/src/cli.py report --case /input/case.json \
 - 公式、图表只校验"未被改动"，不校验其正确性。
 - 术语自建表覆盖正文显式定义与高频短语，低频同义写法可能漏检。
 - 限定强度按词表分级，反讽、双重否定、跨句指代可能误判，此类句子在 `qa.md` 中标出。
-- 中英混排按目标语言校验；双语对照需要案例同时给出两种语言，本 Skill 不自行翻译。
+- 支持跨语种学术润色（如中文草稿改写为英文摘要/论文正文）：通过 `kind: "translation"` 写逐句改写条目，核验仍强制检查数值、引用、术语与限定强度，并自动生成 `bilingual.md`；但非学术通用翻译或脱离原文的自由改写不在范围内。
 
 ## 最小示例
 
@@ -170,13 +172,10 @@ python src/cli.py report  --case examples/abstract/case.json \
 
 ## 预算与时限
 
-平台每次评测给 64 次模型请求、900 秒、单次回答 16384 token。本 skill 把模型调用集中在"翻译"
-一步，其余全部是本地确定性处理：
+平台每次评测给 64 次模型请求、900 秒、单次回答 16384 token。本 skill 把模型调用集中在阅读工作表并编写 `edits.jsonl` 这一步，其余全部是本地确定性处理：
 
-1. `prepare` 一次读完稿件与术语库，切句、保护数值/引用/公式，不逐句调用模型。
-2. 翻译按段批量进行，优先整节提交；单段过长时才拆，避免请求数随句数线性增长。
-3. `report` 单进程完成对齐、术语核验与不变性检查，千句级文本通常 1 秒内结束。
+1. `prepare` 一次读完稿件、任务说明与术语表，完成切句、诊断、受保护片段提取与术语建表，生成 `worksheet*.md`，不逐句调用模型。
+2. 编写 `edits.jsonl` 按小节（或工作表批次）批量提交，避免请求数随句数线性增长；长稿件每完成一至两个关键小节即可先跑一次 `report` 落盘阶段性交付物，防止超时丢失进度。
+3. `report` 单进程完成应用、术语回扫、13 项核验与全部文件输出，千句级文本通常 1 秒内结束。
 
-预算不足时按此顺序降级：先保留未译段的原文并标 `（未翻译：本段超出预算或待人工处理）`，
-再放弃逐句理由的精修（保留 `kind` 与最短理由），最后只输出 `polished` 与 `changes`
-两项核心产物。任何降级都写进 `result.json.limits`，不静默截断。
+预算或时限紧张时按此顺序降级：优先修复硬错误（`hard` 诊断、术语漂移、过强断言）与核心小节（摘要/结果/讨论），其余未及润色的小节保持原文不动（不改动任何事实与数值），并尽早执行 `report` 保存 `polished.*`、`changes.csv`、`verify.json` 与 `result.json`。任何未覆盖小节都如实写入 `result.json.limits` 与 `qa.md`，不静默截断。

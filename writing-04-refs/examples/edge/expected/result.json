@@ -1,15 +1,26 @@
 {
  "bibliography": null,
- "case_id": null,
+ "case_id": "example-edge-empty",
  "change_log": null,
  "contract_fields": {},
- "contract_fields_unmapped": [],
+ "contract_fields_unmapped": [
+  "revised_manuscript",
+  "reference_list",
+  "consistency_check"
+ ],
  "error": {
-  "code": "case_missing",
+  "code": "no_library",
   "detail": {
-   "path": "C:\\Users\\象龟\\Desktop\\boer\\bohrium\\repo\\writing-04-refs\\examples\\edge\\case.json"
+   "keys": [
+    "case_id",
+    "manuscript",
+    "output_contract",
+    "references",
+    "style",
+    "task"
+   ]
   },
-  "message": "输入文件不存在: C:\\Users\\象龟\\Desktop\\boer\\bohrium\\repo\\writing-04-refs\\examples\\edge\\case.json"
+  "message": "case.json 中没有找到文献库"
  },
  "limits": [
   "输入不可用，未产出稿件与文献表。"

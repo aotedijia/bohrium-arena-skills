@@ -213,7 +213,7 @@ def write_all(out_dir, case, doc, revised, applied, rejected, glossary, violatio
     payload = write_glossary(out_dir, glossary, verification.get("term_violations") or [], violations)
     write_verify(out_dir, verification)
     write_text(out_dir / polished_name(case.get("format")), polished_text)
-    _bilingual(out_dir, case, doc, revised)
+    bilingual_path = _bilingual(out_dir, case, doc, revised)
 
     uncertain = uncertainty(case, verification, glossary, applied)
     write_json(out_dir / "uncertainty.json", uncertain)
@@ -268,6 +268,10 @@ def write_all(out_dir, case, doc, revised, applied, rejected, glossary, violatio
         "contract_fields_unmapped": unmapped,
         "rejected_edits": rejected,
     }
+    if bilingual_path:
+        result["bilingual"] = bilingual_path.name
+    for key, path in mapped.items():
+        result.setdefault(key, path)
     write_json(out_dir / "result.json", result)
     return result
 
@@ -332,10 +336,28 @@ def write_worksheet(out_dir, case, doc, issues, units, index=1, total=1, term_hi
     lines = ["# %s" % title, "",
              "案例 `%s`｜体裁 %s｜语言 %s -> %s｜全篇 %d 句 / %d 词" % (
                  case.get("case_id"), case.get("genre"), case.get("language"),
-                 case.get("target_language"), doc["stats"]["units"], doc["stats"]["words"]),
-             "",
-             "读法：`[id] (H1)` = 句 id 与限定强度层级（0 无标记 / 1 试探 / 2 中等 / 3 强断言）；"
-             "其后是诊断代码。逐句判断，只在必要时改动，改动写入 edits.jsonl。", ""]
+                 case.get("target_language"), doc["stats"]["units"], doc["stats"]["words"])]
+    meta_parts = []
+    if case.get("journal"):
+        meta_parts.append("期刊/风格：%s" % case["journal"])
+    if case.get("audience"):
+        meta_parts.append("读者：%s" % case["audience"])
+    if meta_parts:
+        lines.append("｜".join(meta_parts))
+    if case.get("task_text"):
+        task_summary = " ".join(case["task_text"].split())
+        lines.append("任务说明：%s" % truncate(task_summary, 300))
+    if case.get("term_conflicts"):
+        conflict_items = [
+            "%s(%s: %s)" % (c.get("type", ""), c.get("value", ""), " / ".join(map(str, c.get("items") or [])))
+            for c in case["term_conflicts"][:8]
+        ]
+        lines.append("术语冲突（需作者确认）：%s" % "；".join(conflict_items))
+    lines += [
+        "",
+        "读法：`[id] (H1)` = 句 id 与限定强度层级（0 无标记 / 1 试探 / 2 中等 / 3 强断言）；"
+        "其后是诊断代码。逐句判断，只在必要时改动，改动写入 edits.jsonl。", "",
+    ]
     current = None
     for u in units:
         if u.get("section") != current:

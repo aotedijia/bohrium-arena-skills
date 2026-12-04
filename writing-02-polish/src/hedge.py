@@ -18,7 +18,7 @@ import re
 # (tier, pattern). Phrases are listed before their head words so the phrase wins on overlap.
 EN_LEXICON = [
     (1, r"\bmay\b"), (1, r"\bmight\b"), (1, r"\bcould\b"), (1, r"\bwould\b"),
-    (1, r"\bpossibl[ey]\b"), (1, r"\bpossibly\b"), (1, r"\bperhaps\b"), (1, r"\bprobably\b"),
+    (1, r"\bpossibl[ey]\b"), (1, r"\bperhaps\b"), (1, r"\bprobably\b"),
     (1, r"\bpresumably\b"), (1, r"\barguably\b"), (1, r"\bpotentially\b"),
     (1, r"\blikely\b"), (1, r"\bunlikely\b"), (1, r"\bseem(?:s|ed)?\b"), (1, r"\bappear(?:s|ed)?\b"),
     (1, r"\bsuggest(?:s|ed|ing|ive)?\b"), (1, r"\bindicat(?:e|es|ed|ing|ive)\b"),
@@ -35,10 +35,10 @@ EN_LEXICON = [
     (2, r"\bestimat(?:e|es|ed)\b"), (2, r"\bwe propose\b"), (2, r"\bsupport(?:s|ed)?\b"),
     (2, r"\bdemonstrat(?:e|es|ed|ing)\b"),
     (3, r"\bprove(?:s|d|n)?\b"), (3, r"\bestablish(?:es|ed)?\b"), (3, r"\bconfirm(?:s|ed)?\b"),
-    (3, r"\bdetermine(?:s|d)?\b"), (3, r"\breveal(?:s|ed)?\b"), (3, r"\bconclusiv(?:e|ely)\b"),
+    (3, r"\breveal(?:s|ed)?\b"), (3, r"\bconclusiv(?:e|ely)\b"),
     (3, r"\bdefinit(?:e|ely|ive|ively)\b"), (3, r"\bundoubtedly\b"), (3, r"\bcertainly\b"), (3, r"\bclearly\b"),
     (3, r"\balways\b"), (3, r"\bnever\b"), (3, r"\ball\b"), (3, r"\bevery\b"), (3, r"\bnone\b"),
-    (3, r"\bmust\b"), (3, r"\bwill\b"), (3, r"\bunequivocal(?:ly)?\b"), (3, r"\brobust(?:ly)?\b"),
+    (3, r"\bmust\b"), (3, r"\bunequivocal(?:ly)?\b"), (3, r"\brobust(?:ly)?\b"),
 ]
 
 ZH_LEXICON = [

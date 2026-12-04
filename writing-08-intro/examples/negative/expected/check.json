@@ -36,12 +36,6 @@
   },
   {
    "check": "schema",
-   "detail": "groups[0].works[0].data: 缺 data",
-   "issue": "缺 data",
-   "path": "groups[0].works[0].data"
-  },
-  {
-   "check": "schema",
    "detail": "groups[0].works[0].finding: 缺 finding",
    "issue": "缺 finding",
    "path": "groups[0].works[0].finding"
@@ -244,6 +238,12 @@
    "check": "no_unsupported_absolutes",
    "detail": "superlative needs evidence：state-of-the-art",
    "unit": "c1"
+  },
+  {
+   "check": "schema",
+   "detail": "groups[0].works[0].data: 未写 data/评价基准（综述或理论研究可留空）",
+   "issue": "未写 data/评价基准（综述或理论研究可留空）",
+   "path": "groups[0].works[0].data"
   },
   {
    "check": "schema",

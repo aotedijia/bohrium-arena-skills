@@ -32,7 +32,7 @@ PROBLEM_WORDS = (r"不足|受限|难以|尚未|缺乏|无法|瓶颈|矛盾|不�
                  r"|异质|偏差|下降|however|limited|remain|lack|struggle|gap|bottleneck|constrain"
                  r"|insufficient|inconsistent|unstable|fail")
 CONTRAST = r"然而|但|因此|这意味着|尚未|综上|however|therefore|yet|thus|remains?"
-NUMBER_RE = re.compile(r"(?<![\w.])(\d+(?:\.\d+)?)\s*(%|倍|万|亿|x|×)?")
+NUMBER_RE = re.compile(r"(?<![\w.])(\d{1,3}(?:[, \u00a0\u202f]\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(%|倍|万|亿|x|×)?")
 
 
 def _search(patterns, text):
@@ -72,16 +72,22 @@ def numbers(text):
     return out
 
 
+def _strip_thousands(text):
+    return re.sub(r"(?<=\d)[, \u00a0\u202f](?=\d{3}(?!\d))", "", text or "")
+
+
 def number_in_paper(raw, paper):
     """A number counts as present when the same value appears in the materials, with or without unit."""
-    value = re.match(r"[\d.]+", raw)
+    cleaned = _strip_thousands(raw)
+    value = re.match(r"[\d.]+", cleaned)
     if not value:
         return False
     v = value.group(0)
-    if re.search(r"(?<![\d.])%s(?![\d])" % re.escape(v), paper or ""):
+    norm_paper = _strip_thousands(paper or "")
+    if re.search(r"(?<![\d.])%s(?![\d])" % re.escape(v), norm_paper):
         return True
     trimmed = v.rstrip("0").rstrip(".")
-    return bool(trimmed) and re.search(r"(?<![\d.])%s(?![\d])" % re.escape(trimmed), paper or "") is not None
+    return bool(trimmed) and re.search(r"(?<![\d.])%s(?![\d])" % re.escape(trimmed), norm_paper) is not None
 
 
 def content_terms(text):

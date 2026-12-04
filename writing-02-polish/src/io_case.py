@@ -97,21 +97,34 @@ def _walk(node, path=""):
         yield path, node
 
 
-def _extract_text(case):
+def _extract_top_text(case):
     candidates = []
     for key in TEXT_KEYS:
         if key in case:
-            text = _textify(case[key]).strip()
+            raw = case[key]
+            # If the value looks like a path to a side file, let _find_explicit_side handle it.
+            if isinstance(raw, str) and len(raw.strip()) <= 300 and raw.strip().lower().endswith(materials.SUFFIXES):
+                continue
+            text = _textify(raw).strip()
             if len(text) >= 40:
                 candidates.append(("/" + key, text))
     if not candidates:
-        for path, value in _walk(case):
-            if isinstance(value, str) and len(value) >= 120:
-                if re.match(r"^(?:https?://|/|[A-Za-z]:\\)", value.strip()):
-                    continue
-                if not re.search(r"[A-Za-z\u4e00-\u9fff]", value):
-                    continue
-                candidates.append((path, value))
+        return None
+    candidates.sort(key=lambda c: _score(*c), reverse=True)
+    path, text = candidates[0]
+    others = [p for p, _ in candidates[1:]]
+    return path, text, others
+
+
+def _extract_walk_text(case):
+    candidates = []
+    for path, value in _walk(case):
+        if isinstance(value, str) and len(value) >= 120:
+            if re.match(r"^(?:https?://|/|[A-Za-z]:\\)", value.strip()):
+                continue
+            if not re.search(r"[A-Za-z\u4e00-\u9fff]", value):
+                continue
+            candidates.append((path, value))
     if not candidates:
         keys = sorted(case.keys()) if isinstance(case, dict) else []
         raise CaseError("no_text", "case.json 中没有找到待处理的正文文本", {"top_level_keys": keys})
@@ -119,6 +132,13 @@ def _extract_text(case):
     path, text = candidates[0]
     others = [p for p, _ in candidates[1:]]
     return path, text, others
+
+
+def _extract_text(case):
+    top = _extract_top_text(case)
+    if top:
+        return top
+    return _extract_walk_text(case)
 
 
 def _first(case, keys, default=None):
@@ -238,19 +258,30 @@ def _genre(task_text, case):
     return "unknown"
 
 
-def _find_side(case, case_path):
-    """Read a draft that the case points at instead of inlining it."""
+def _find_explicit_side(case, case_path):
+    """Read a draft explicitly referenced by a file path inside case.json."""
     directory = Path(case_path).parent
     for _, value in _walk(case):
-        if not isinstance(value, str) or len(value) > 300:
+        if not isinstance(value, str):
             continue
-        if not value.lower().endswith(materials.SUFFIXES):
+        val = value.strip()
+        if not val or len(val) > 300:
             continue
-        candidate = (directory / value) if not Path(value).is_absolute() else Path(value)
-        if candidate.exists():
+        if not val.lower().endswith(materials.SUFFIXES):
+            continue
+        candidate = (directory / val) if not Path(val).is_absolute() else Path(val)
+        if candidate.exists() and candidate.is_file():
             text, _ = materials.read_any(candidate)
             if len(text.strip()) >= 40:
                 return str(candidate), text, []
+    return None
+
+
+def _find_side(case, case_path):
+    """Read a draft that the case points at, or a plausible side file next to case.json."""
+    explicit = _find_explicit_side(case, case_path)
+    if explicit:
+        return explicit
     found = materials.find_side_file(case_path)
     if found:
         text, _ = materials.read_any(found)
@@ -275,14 +306,16 @@ def load(case_path, task_path=None):
         if candidate and Path(candidate).exists():
             task_text = read_text(candidate)
             break
+    if not task_text and isinstance(case.get("task"), str) and case["task"].strip():
+        task_text = case["task"].strip()
 
-    try:
-        text_path, text, others = _extract_text(case)
-    except CaseError:
-        side = _find_side(case, path)
-        if not side:
-            raise
-        text_path, text, others = side
+    # Priority: 1) top-level TEXT_KEYS -> 2) explicit file paths / side files -> 3) generic _walk() fallback
+    found = _extract_top_text(case)
+    if not found:
+        found = _find_side(case, path)
+    if not found:
+        found = _extract_walk_text(case)
+    text_path, text, others = found
     text = text.replace("\r\n", "\n").replace("\r", "\n")
     terms, term_conflicts = _terms(case)
     genre = _genre(task_text, case)

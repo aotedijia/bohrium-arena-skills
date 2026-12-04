@@ -19,8 +19,9 @@ from decimal import Decimal, InvalidOperation
 MASK_CHAR = "\u0001"
 
 # --- numeric values -------------------------------------------------------------------------
-_UNIT_ALT = (
-    r"\\%|%|‰|°C|°|mg|kg|µg|μg|ug|ng|pg|mL|ml|µL|μL|uL|dL|nm|µm|μm|um|mm|cm|km|ms|µs|ns|min|hr|h|"
+_SYM_UNIT_ALT = r"\\%|%|‰|°C(?![A-Za-z])|°"
+_WORD_UNIT_ALT = (
+    r"mg|kg|µg|μg|ug|ng|pg|mL|ml|µL|μL|uL|dL|nm|µm|μm|um|mm|cm|km|ms|µs|ns|min|hr|h|"
     r"wk|s|d|Da|kDa|bp|kb|Mb|Gb|mol|mmol|µmol|μmol|mM|µM|μM|nM|pM|mEq|mU|IU|mW|kW|mV|µV|mA|"
     r"kHz|MHz|GHz|rpm|kPa|MPa|GPa|keV|MeV|mSv|Gy|copies|CFU|PFU|log2FC|log2|fold|folds|times|"
     r"years?|months?|weeks?|days?"
@@ -28,7 +29,7 @@ _UNIT_ALT = (
 NUM_RE = re.compile(
     r"(?<![\w.])[-+±]?(?:\d{1,3}(?:[,\u00a0 ]\d{3})+|\d+)(?:[.,]\d+)?"
     r"(?:\s*[×x]\s*10\s*(?:\^|\*\*)?\s*[-\u2212]?\d+|[eE][-+]?\d+)?"
-    r"(?:\s*(?:" + _UNIT_ALT + r")\b)?"
+    r"(?:\s*(?:(?:" + _SYM_UNIT_ALT + r")|(?:" + _WORD_UNIT_ALT + r")\b))?"
 )
 FIG_RE = re.compile(
     r"(?:(?:Supplementary|Suppl\.?|Supplemental)\s+)?(?:Extended\s+Data\s+)?"
@@ -59,7 +60,12 @@ TERM_RE = re.compile(
     r"\b(?:[A-Z]{2,}[A-Z0-9-]*\d[A-Z0-9-]*|[A-Z]{1,2}-\d+[a-z]?)\b|"
     r"\b(?:p53|Rb|MYC|KRAS|NRAS|BRAF|EGFR|ALK|MET|PTEN|APC|VHL|BRCA[12]|TP53)\b"
 )
-STAT_RE = re.compile(r"\b(?:p|P|q|F|t|r|R|HR|OR|RR|AUC)\s*(?:<|>|=|≤|≥|<=|>=)\s*[-−]?0?\.\d+", re.I)
+STAT_RE = re.compile(
+    r"\b(?:p|P|q|F|t|r|R|HR|OR|RR|AUC)(?:\s*\(\s*\d+(?:\s*,\s*\d+)*\s*\))?"
+    r"\s*(?:<|>|=|≤|≥|<=|>=)\s*[-−]?(?:\d+(?:\.\d+)?|\.\d+)"
+    r"(?:\s*[×x]\s*10\s*(?:\^|\*\*)?\s*[-−+]?\d+|[eE][-+]?\d+)?",
+    re.I,
+)
 CI_RE = re.compile(r"\b9[059]%\s*(?:CI|confidence interval)\b", re.I)
 ZH_REF_RE = re.compile(r"(?:补充)?[图表]\s*S?\d+[A-Za-z]?|第\s*\d+\s*[章节]")
 

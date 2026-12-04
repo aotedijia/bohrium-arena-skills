@@ -10,10 +10,11 @@ import os
 import re
 from pathlib import Path
 
+import cite
 import materials
 import parsers
+import report
 import styles
-import cite
 from util import cjk_ratio, read_text
 
 TEXT_KEYS = ["manuscript", "draft", "text", "paper", "content", "body", "article", "document",
@@ -64,7 +65,9 @@ def _walk(node, path=""):
         yield path, node
 
 
-LIBRARY_SIG = re.compile(r"@\w+\s*[{(]|^TY  - |^%[0-9A-Z@]\s|^(?:RT|A1|T1)\s{1,3}\S", re.M)
+LIBRARY_SIG = re.compile(r"@\w+\s*[{(]|^TY\s+-\s*|^%[0-9A-Z@]\s|^(?:RT|A1|T1)\s{1,3}\S", re.M)
+TEXT_SUFFIXES = (".md", ".txt", ".tex", ".markdown", ".docx", ".pdf")
+LIB_SUFFIXES = (".bib", ".ris", ".enw", ".nbib", ".json", ".txt")
 
 
 def _looks_like_library(text):
@@ -84,43 +87,112 @@ def _read_side_file(value, base_dir):
     return ""
 
 
-def _extract_text(case, base_dir=None):
+def _resolve_file_path(value, base_dir):
+    if not isinstance(value, str) or len(value) > 400 or "\n" in value:
+        return None
+    if os.path.splitext(value)[1].lower() not in materials.SUFFIXES:
+        return None
+    for candidate in ([Path(base_dir) / value] if base_dir else []) + [Path(value)]:
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+def _extract_text(case, base_dir=None, case_path=None):
     for key in TEXT_KEYS:
         if key in case:
             raw = case[key]
-            text = _read_side_file(raw, base_dir) or _textify(raw)
-            text = text.strip()
+            if isinstance(raw, list) and raw and all(isinstance(x, str) for x in raw):
+                parts = [_read_side_file(x, base_dir) or x for x in raw]
+                text = "\n\n".join(p.strip() for p in parts if p.strip())
+            else:
+                text = (_read_side_file(raw, base_dir) or _textify(raw)).strip()
             if len(text) >= 10 and not _looks_like_library(text):
                 return "/" + key, text
     best = None
     for path, value in _walk(case):
-        if isinstance(value, str) and len(value) >= 60:
-            if re.match(r"^(?:https?://|[A-Za-z]:\\|/)", value.strip()):
+        if isinstance(value, str):
+            side = _read_side_file(value, base_dir)
+            if side and len(side) >= 10 and not _looks_like_library(side):
+                if best is None or len(side) > len(best[1]):
+                    best = (path, side)
                 continue
-            if not re.search(r"[A-Za-z\u4e00-\u9fff]", value):
-                continue
-            if _looks_like_library(value):
-                continue
-            if best is None or len(value) > len(best[1]):
-                best = (path, value)
+            if len(value) >= 60:
+                if re.match(r"^(?:https?://|[A-Za-z]:\\|/)", value.strip()):
+                    continue
+                if not re.search(r"[A-Za-z\u4e00-\u9fff]", value):
+                    continue
+                if _looks_like_library(value):
+                    continue
+                if best is None or len(value) > len(best[1]):
+                    best = (path, value)
     if best:
         return best
+    if case_path:
+        side_file = materials.find_side_file(
+            case_path,
+            ("manuscript", "draft", "paper", "article", "text", "body", "稿件", "正文", "论文"),
+            suffixes=TEXT_SUFFIXES,
+        )
+        if side_file:
+            text, _kind = materials.read_any(side_file)
+            text = (text or "").strip()
+            if len(text) >= 10 and not _looks_like_library(text):
+                return "/side:" + side_file.name, text
     raise CaseError("no_manuscript", "case.json 中没有找到稿件正文", {"keys": sorted(case.keys())})
 
 
-def _extract_library(case, base_dir):
+def _walk_lists(node, path=""):
+    if isinstance(node, dict):
+        for k, v in node.items():
+            yield from _walk_lists(v, path + "/" + str(k))
+    elif isinstance(node, list):
+        yield path, node
+        for i, v in enumerate(node):
+            yield from _walk_lists(v, path + "/" + str(i))
+
+
+def _extract_library(case, base_dir, case_path=None, text="", text_source=""):
     for key in LIB_KEYS:
         if key in case:
             value = case[key]
             if value in (None, "", [], {}):
                 continue
             return "/" + key, value
-    for path, value in _walk(case):
-        if isinstance(value, str) and re.search(r"@\w+\s*[{(]|^TY  - ", value, re.M):
-            return path, value
-        if isinstance(value, list) and value and isinstance(value[0], dict):
+    for path, value in _walk_lists(case):
+        if value and all(isinstance(x, str) for x in value):
+            if any(_resolve_file_path(x, base_dir) for x in value):
+                files = [x for x in value if _resolve_file_path(x, base_dir)]
+                if any(Path(x).suffix.lower() in LIB_SUFFIXES for x in files):
+                    return path, files
+        if value and isinstance(value[0], dict):
             if {"title", "author"} & set(value[0].keys()):
                 return path, value
+    for path, value in _walk(case):
+        if isinstance(value, str) and re.search(r"@\w+\s*[{(]|^TY\s+-\s*", value, re.M):
+            return path, value
+    if case_path:
+        exclude = []
+        if text_source.startswith("/side:"):
+            exclude.append(text_source.split(":", 1)[1])
+        else:
+            for key in TEXT_KEYS:
+                if isinstance(case.get(key), str):
+                    exclude.append(Path(case[key]).name)
+        side_file = materials.find_side_file(
+            case_path,
+            ("library", "references", "refs", "bib", "wos", "cnki", "endnote", "文献", "参考"),
+            suffixes=LIB_SUFFIXES,
+            exclude=exclude,
+        )
+        if side_file:
+            return "/side:" + side_file.name, str(side_file)
+    if text:
+        _, trailing_refs = report.split_references(text)
+        if trailing_refs and len(trailing_refs.strip()) >= 15:
+            recs, _errs, _fmt = parsers.parse_library(trailing_refs, base_dir)
+            if recs:
+                return "/embedded_references", trailing_refs
     raise CaseError("no_library", "case.json 中没有找到文献库", {"keys": sorted(case.keys())})
 
 
@@ -158,9 +230,9 @@ def load(case_path, task_path=None):
             task_text = read_text(candidate)
             break
 
-    text_path, text = _extract_text(case, path.parent)
+    text_path, text = _extract_text(case, path.parent, path)
     text = text.replace("\r\n", "\n").replace("\r", "\n")
-    lib_path, lib_value = _extract_library(case, path.parent)
+    lib_path, lib_value = _extract_library(case, path.parent, path, text, text_path)
     records, parse_errors, lib_format = parsers.parse_library(lib_value, path.parent)
     if not records:
         raise CaseError("library_unreadable", "文献库无法解析出任何条目",
@@ -168,8 +240,9 @@ def load(case_path, task_path=None):
 
     style_raw = _first(case, STYLE_KEYS)
     style = styles.resolve_style(style_raw or _style_from_task(task_text))
-    language = "zh" if cjk_ratio(text) > 0.3 else "en"
-    units, occurrences = cite.scan(text)
+    body_text, _ = report.split_references(text)
+    language = "zh" if cjk_ratio(body_text or text) > 0.3 else "en"
+    units, occurrences = cite.scan(body_text)
 
     return {
         "path": str(path),

@@ -78,7 +78,7 @@ def citation_text(ids, library, style, numbers, language="en"):
         rec = by_id.get(rid)
         if rec:
             parts.append(_author_year(rec, language))
-    body = "; ".join(parts)
+    body = ("；" if language == "zh" else "; ").join(parts)
     return "（%s）" % body if language == "zh" else "(%s)" % body
 
 
@@ -109,17 +109,17 @@ def _author_year(rec, language):
     year = model.year_of(rec) or "n.d."
     if language == "zh":
         if not families:
-            return "%s（%s）" % (rec.get("title", "")[:8], year)
+            return "%s，%s" % (rec.get("title", "")[:8], year)
         if len(families) <= 3:
-            return "%s（%s）" % ("、".join(families), year)
-        return "%s等（%s）" % (families[0], year)
+            return "%s，%s" % ("、".join(families), year)
+        return "%s等，%s" % (families[0], year)
     if not families:
-        return "Anon. (%s)" % year
+        return "Anon., %s" % year
     if len(families) == 1:
-        return "%s (%s)" % (families[0], year)
+        return "%s, %s" % (families[0], year)
     if len(families) == 2:
-        return "%s & %s (%s)" % (families[0], families[1], year)
-    return "%s et al. (%s)" % (families[0], year)
+        return "%s & %s, %s" % (families[0], families[1], year)
+    return "%s et al., %s" % (families[0], year)
 
 
 def render(text, index, library, style, numbers, language="en"):

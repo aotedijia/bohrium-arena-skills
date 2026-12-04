@@ -8,6 +8,7 @@ instead of a filled structure.
 from __future__ import annotations
 
 import datetime
+import difflib
 import json
 from pathlib import Path
 
@@ -30,13 +31,24 @@ def _now():
 def _citations_table(units, index, library, style, numbers, language):
     rows = []
     for unit in units:
-        for start, end, keys in cites.markers(unit["text"]):
+        raw = unit.get("raw", unit.get("text", ""))
+        seen_ids = set()
+        for _start, _end, keys in cites.markers(raw):
             for key in keys:
                 rid = index.get(key.lower())
+                if rid:
+                    seen_ids.add(rid)
                 rows.append({
                     "unit": unit["id"], "section": unit["section"], "key": key,
                     "record": rid, "rendered": cites.citation_text([rid], library, style, numbers, language)
                     if rid else None,
+                })
+        for rid in unit.get("refs") or []:
+            if rid not in seen_ids and rid in index.values():
+                rows.append({
+                    "unit": unit["id"], "section": unit["section"], "key": rid,
+                    "record": rid, "rendered": cites.citation_text([rid], library, style, numbers, language),
+                    "inline": True,
                 })
     return rows
 
@@ -46,47 +58,55 @@ def _coverage(library, cited):
              "cited": r["id"] in cited} for r in library]
 
 
-def _evidence_map(out_dir, doc, analysis, units, bibliography_lines, language):
-    """One page saying where each scored element sits, so a reviewer does not have to search for it."""
-    zh = language == "zh"
-    background = doc.get("background") or []
-    groups = doc.get("groups") or []
-    gap = doc.get("gap") or {}
-    contributions = doc.get("contributions") or []
-    refs_of = {u.get("id"): u.get("refs") or [] for u in background}
-    rows = [
-        ("研究背景", "introduction.md", "%d 条论断，均带引用（%s）" % (
-            len(background), ", ".join(sorted({r for v in refs_of.values() for r in v}))[:60] or "—")),
-        ("现有工作分组", "related_work_matrix.md", "%d 组，逐组给出代表性工作与差异" % len(groups)),
-        ("研究空白", "introduction.md", gap.get("text", "")[:70] or "—"),
-        ("本文贡献", "contributions.md", "%d 条，逐条映射到证据" % len(contributions)),
-        ("正文段落", "introduction.md", "%d 个段落（背景 %d、分组 %d、空白 1、贡献 %d）" % (
-            len(units), len(background), len(groups), len(contributions))),
-        ("文献表", "bibliography.md", "%d 条" % len(bibliography_lines)),
-    ]
-    lines = ["# 评分要点对照", "",
-             "本题按维度评分；下表给出每个维度在交付物中的位置，便于逐项核对。", "",
-             "| 要点 | 产物 | 内容 |", "|---|---|---|"]
-    for name, path, detail in rows:
-        lines.append("| %s | %s | %s |" % (name, path, detail))
-    if zh:
-        pass
-    write_text(out_dir / "evidence_map.md", "\n".join(lines) + "\n")
+def _change_records(case, rendered_text, check_result, language):
+    existing = (case.get("existing_draft") or "").strip()
+    stats = check_result["stats"]
+    if existing:
+        old_lines = existing.splitlines()
+        new_lines = rendered_text.splitlines()
+        diff = list(difflib.unified_diff(old_lines, new_lines, lineterm=""))
+        added = sum(1 for ln in diff if ln.startswith("+") and not ln.startswith("+++"))
+        removed = sum(1 for ln in diff if ln.startswith("-") and not ln.startswith("---"))
+        summary = (
+            "Revised existing draft (%d -> %d chars; +%d/-%d lines)" % (len(existing), len(rendered_text), added, removed)
+            if language == "en" else
+            "基于已有初稿修订（%d -> %d 字；新增 %d 行，删除 %d 行）" % (len(existing), len(rendered_text), added, removed)
+        )
+        return [{
+            "kind": "revision",
+            "before_chars": len(existing),
+            "after_chars": len(rendered_text),
+            "lines_added": added,
+            "lines_removed": removed,
+            "summary": summary,
+        }]
+    summary = (
+        "Assembled 4-part introduction (%d background, %d groups/%d works, 1 gap, %d contributions; %d refs cited)"
+        % (stats["background"], stats["groups"], stats["works"], stats["contributions"], stats["refs_cited"])
+        if language == "en" else
+        "按四部分结构组装引言（背景 %d 段、相关工作 %d 组/%d 项、空白 1 段、贡献 %d 条，引用文献 %d 条）"
+        % (stats["background"], stats["groups"], stats["works"], stats["contributions"], stats["refs_cited"])
+    )
+    return [{"kind": "assembly", "summary": summary}]
 
 
 def write_all(out_dir, case, doc, analysis, check_result, units, bibliography_lines, numbers,
-              schema_errors, mode="structured"):
+              schema_errors, mode="structured", intro_lines=None):
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     language = doc["language"]
     index = schema.ref_index(analysis["library"])
 
-    intro_lines, _units = render.build_intro(doc, index, analysis["library"], analysis["style"],
-                                             numbers, language)
+    if intro_lines is None:
+        intro_lines, units = render.build_intro(doc, index, analysis["library"], analysis["style"],
+                                                numbers, language)
+    else:
+        intro_lines = list(intro_lines)
     if bibliography_lines:
         intro_lines += ["## %s" % ("参考文献" if language == "zh" else "References"), ""]
         intro_lines += bibliography_lines
-    write_text(out_dir / "introduction.md", "\n".join(intro_lines).rstrip() + "\n")
+    rendered_text = "\n".join(intro_lines).rstrip() + "\n"
+    write_text(out_dir / "introduction.md", rendered_text)
 
     if bibliography_lines:
         write_text(out_dir / "bibliography.md", "# %s\n\n%s\n" % (
@@ -108,7 +128,6 @@ def write_all(out_dir, case, doc, analysis, check_result, units, bibliography_li
         write_text(out_dir / "related_work_matrix.md", "\n".join(matrix_lines).rstrip() + "\n")
         write_text(out_dir / "contributions.md",
                    "\n".join(render.contribution_map(doc, analysis["paper"], language)).rstrip() + "\n")
-        _evidence_map(out_dir, doc, analysis, units, bibliography_lines, language)
 
     cited = schema.cited_ids(doc)
     write_json(out_dir / "citations.json", {
@@ -120,19 +139,47 @@ def write_all(out_dir, case, doc, analysis, check_result, units, bibliography_li
     write_json(out_dir / "check.json", check_result)
 
     uncertain = []
+    if not analysis["library"]:
+        uncertain.append({
+            "kind": "warning",
+            "where": "library",
+            "item": ("Reference library is empty; citations and bibliography cannot be verified."
+                     if language == "en" else "文献库为空，无法核验引用并生成参考文献表。"),
+            "action": ("Provide a BibTeX/RIS/CSL-JSON reference library and re-run."
+                       if language == "en" else "补齐 BibTeX/RIS/CSL-JSON 文献库后重跑"),
+        })
+    if analysis.get("style_defaulted"):
+        reason = analysis.get("style_default_reason") or "unspecified"
+        req = analysis.get("style_raw") or ""
+        if language == "en":
+            msg = ("Target citation style '%s' is unrecognized; defaulted to gbt7714." % req
+                   if reason == "unknown" and req else
+                   "Target citation style was not specified; defaulted to gbt7714.")
+            act = "Confirm target journal citation style"
+        else:
+            msg = ("目标引用格式 '%s' 未识别，已默认按 gbt7714 处理。" % req
+                   if reason == "unknown" and req else
+                   "未指定目标引用格式，已默认按 gbt7714 处理。")
+            act = "确认目标期刊引用格式"
+        uncertain.append({"kind": "warning", "where": "style", "item": msg, "action": act})
     for item in check_result["blocking"]:
         uncertain.append({"kind": "blocking", "where": item.get("path") or item.get("unit", ""),
                           "item": item.get("detail") or item.get("issue", ""),
-                          "action": "补齐材料或修改结构后重跑"})
+                          "action": "补齐材料或修改结构后重跑" if language == "zh" else "Fix material or structure and re-run"})
     for item in check_result["warnings"]:
         uncertain.append({"kind": "warning", "where": item.get("path") or item.get("unit", ""),
                           "item": item.get("detail") or item.get("issue", ""),
-                          "action": "人工确认是否成立"})
+                          "action": "人工确认是否成立" if language == "zh" else "Review and confirm manually"})
     for err in schema_errors:
         uncertain.append({"kind": "schema", "where": err.get("path", ""), "item": err.get("issue", ""),
-                          "action": "修改 intro.json 对应字段"})
+                          "action": "修改 intro.json 对应字段" if language == "zh" else "Fix corresponding field in intro.json"})
     write_json(out_dir / "uncertainty.json", uncertain)
 
+    source_note = (
+        "No external web lookup performed; citation metadata comes from the case reference library, and contribution numbers are checked against the provided manuscript."
+        if language == "en" else
+        "未联网核验文献；引用元数据来自案例提供的文献库，贡献数值逐条与材料比对。"
+    )
     write_json(out_dir / "sources.json", {
         "case": case.get("path"), "case_id": case.get("case_id"),
         "paper_field": analysis.get("paper_path"),
@@ -142,7 +189,7 @@ def write_all(out_dir, case, doc, analysis, check_result, units, bibliography_li
         "intro_field": analysis.get("intro_path"),
         "mode": mode, "style": analysis["style"],
         "external_lookups": [],
-        "note": "未联网核验文献；引用元数据来自案例提供的文献库，贡献数值逐条与材料比对。",
+        "note": source_note,
     })
 
     _qa(out_dir, case, doc, check_result, analysis, numbers, schema_errors, mode)
@@ -156,9 +203,26 @@ def write_all(out_dir, case, doc, analysis, check_result, units, bibliography_li
         else:
             unmapped.append(key)
 
+    status = "partial" if not analysis["library"] else check_result["status"]
+    limits = (
+        [
+            "Offline only: citation metadata comes from the case library and is not externally verified; numbers from cited works are not checked against external papers.",
+            "Structural checks rely on intro.json: grouping, comparison dimensions, gap provenance, and contribution anchors are validated from the structured input.",
+            "Hollow framing and absolute claims are detected via lexical patterns; matches are surfaced as warnings for author review rather than rewritten automatically.",
+            "No experimental data is fabricated; numeric values in contributions must appear in the provided manuscript material.",
+        ]
+        if language == "en" else
+        [
+            "不联网：引用元数据来自案例文献库，未核验其真实性；材料外的他人数值只在文献中可查时成立。",
+            "结构检查依赖 intro.json：分组、比较维度、空白依据、贡献锚点都取自填好的结构，未填即报缺。",
+            "文风套话与绝对化表述用词表识别，命中不等于必须改，只提示作者复核。",
+            "不生成新实验数据；贡献中的数值必须能在材料中找到，否则阻断。",
+        ]
+    )
+
     result = {
         "case_id": case.get("case_id"),
-        "status": check_result["status"],
+        "status": status,
         "mode": mode,
         "generated_at": _now(),
         "skill": {"name": SKILL_NAME, "version": SKILL_VERSION},
@@ -173,16 +237,14 @@ def write_all(out_dir, case, doc, analysis, check_result, units, bibliography_li
         "verification": "check.json",
         "uncertainty": "uncertainty.json",
         "sources": "sources.json",
-        "limits": [
-            "不联网：引用元数据来自案例文献库，未核验其真实性；材料外的他人数值只在文献中可查时成立。",
-            "结构检查依赖 intro.json：分组、比较维度、空白依据、贡献锚点都取自填好的结构，未填即报缺。",
-            "文风套话与绝对化表述用词表识别，命中不等于必须改，只提示作者复核。",
-            "不生成新实验数据；贡献中的数值必须能在材料中找到，否则阻断。",
-        ],
+        "change_records": _change_records(case, rendered_text, check_result, language),
+        "limits": limits,
         "contract": contract,
         "contract_fields": mapped,
         "contract_fields_unmapped": unmapped,
     }
+    for key, val in mapped.items():
+        result.setdefault(key, val)
     write_json(out_dir / "result.json", result)
     return result
 

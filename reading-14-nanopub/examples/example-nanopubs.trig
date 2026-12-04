@@ -1,0 +1,112 @@
+@prefix np: <http://www.nanopub.org/nschema#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix dct: <http://purl.org/dc/terms/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix bohr: <https://w3id.org/bohrium/ns#> .
+
+# --- c001 ---
+<https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/Head> {
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/> a np:Nanopublication ;
+      np:hasAssertion <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/assertion> ;
+      np:hasProvenance <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/provenance> ;
+      np:hasPublicationInfo <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/pubinfo> .
+}
+
+<https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/assertion> {
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/claim> a bohr:Claim ;
+      rdfs:label "The example method reduces annotation cost by 40% on three benchmarks." ;
+      bohr:assertionId "a-61dbac5081c8bbaf" ;
+      bohr:confidence "high" ;
+      bohr:subject <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/subject> ;
+      bohr:relation bohr:reduces ;
+      bohr:object <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/object> .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/subject> bohr:reduces <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/object> .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/subject> a bohr:Method ;
+      rdfs:label "the example method" .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/object> a bohr:Metric ;
+      rdfs:label "annotation cost (40%)" .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/claim> bohr:condition "three public benchmarks" .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/claim> bohr:scope "supervised setting" .
+}
+
+<https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/provenance> {
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/assertion> prov:wasDerivedFrom <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/source> ;
+      prov:wasGeneratedBy <https://w3id.org/bohrium/arc/agent/nanopub-claim-extraction> .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/source> a bohr:SourceBlock ;
+      bohr:page 1 ;
+      bohr:blockId 6 ;
+      bohr:section "Abstract" ;
+      bohr:evidenceType "direct" ;
+      bohr:quote "the example method reduces annotation cost by 40% on three benchmarks" ;
+      bohr:paper <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/paper> .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/paper> a bohr:Paper ;
+      dct:title "An Example Paper Title for Structure Demonstration" ;
+      dct:creator "Example Author" ;
+      dct:issued "2025"^^xsd:gYear ;
+      bohr:version "v1" ;
+      bohr:doi "10.0000/example.2025.001" ;
+      bohr:arxivId "2501.00001" ;
+      bohr:sourceHash "0000000000000000" ;
+      bohr:file "paper.pdf" .
+}
+
+<https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/pubinfo> {
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c001/> prov:wasAttributedTo <https://w3id.org/bohrium/arc/agent/nanopub-claim-extraction> ;
+      prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+      dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+      bohr:confidenceBasis "Abstract 与表 1" .
+}
+
+# --- c002 ---
+<https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/Head> {
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/> a np:Nanopublication ;
+      np:hasAssertion <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/assertion> ;
+      np:hasProvenance <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/provenance> ;
+      np:hasPublicationInfo <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/pubinfo> .
+}
+
+<https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/assertion> {
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/claim> a bohr:Claim ;
+      rdfs:label "The example model is trained on unpaired data." ;
+      bohr:assertionId "a-95c4ea2880eef55c" ;
+      bohr:confidence "stated" ;
+      bohr:subject <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/subject> ;
+      bohr:relation bohr:trained_on ;
+      bohr:object <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/object> .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/subject> bohr:trained_on <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/object> .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/subject> a bohr:Model ;
+      rdfs:label "the example model" .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/object> a bohr:Dataset ;
+      rdfs:label "unpaired data" .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/claim> bohr:condition "self-supervised training" .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/claim> bohr:scope "unpaired corpora" .
+}
+
+<https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/provenance> {
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/assertion> prov:wasDerivedFrom <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/source> ;
+      prov:wasGeneratedBy <https://w3id.org/bohrium/arc/agent/nanopub-claim-extraction> .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/source> a bohr:SourceBlock ;
+      bohr:page 3 ;
+      bohr:blockId 21 ;
+      bohr:section "3. Method" ;
+      bohr:evidenceType "direct" ;
+      bohr:quote "the example model is trained on unpaired data" ;
+      bohr:paper <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/paper> .
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/paper> a bohr:Paper ;
+      dct:title "An Example Paper Title for Structure Demonstration" ;
+      dct:creator "Example Author" ;
+      dct:issued "2025"^^xsd:gYear ;
+      bohr:version "v1" ;
+      bohr:doi "10.0000/example.2025.001" ;
+      bohr:arxivId "2501.00001" ;
+      bohr:sourceHash "0000000000000000" ;
+      bohr:file "paper.pdf" .
+}
+
+<https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/pubinfo> {
+  <https://w3id.org/bohrium/arc/example-nanopub-001/np/c002/> prov:wasAttributedTo <https://w3id.org/bohrium/arc/agent/nanopub-claim-extraction> ;
+      prov:generatedAtTime "2026-01-01T00:00:00Z"^^xsd:dateTime ;
+      dct:license <https://creativecommons.org/licenses/by/4.0/> ;
+      bohr:confidenceBasis "原文直述，无限定词" .
+}

@@ -108,16 +108,12 @@ def _run(args):
     clusters, review, pairs, dstats = _dedupe(case)
     decisions = _apply_decisions(clusters, args.merges)
     library, mapping = dedupe.apply_clusters(case["library"], clusters, decisions)
-
-    occurrences = cite.resolve(case["occurrences"], library)
-    for occ in occurrences:
-        occ["resolved"] = sorted({mapping.get(rid, rid) for rid in occ.get("resolved") or []})
-        if len(occ["resolved"]) != len(set(occ["resolved"])):
-            occ["resolved"] = sorted(set(occ["resolved"]))
+    occurrences = cite.resolve(case["occurrences"], case["library"], mapping=mapping)
 
     style = case["style"]
     info = styles.STYLES[style]
-    numbers, changes, skipped = renumber.plan(occurrences, style, info["system"] == "numeric")
+    numbers, changes, skipped = renumber.plan(occurrences, style, info["system"] == "numeric",
+                                              library=library)
     manuscript = renumber.rewrite(case["text"], occurrences)
     numbering_problems = renumber.verify_order(manuscript, occurrences)
 
@@ -160,9 +156,10 @@ def cmd_check(args):
     case = io_case.load(args.case, args.task)
     clusters, review, pairs, dstats = _dedupe(case)
     library, mapping = dedupe.apply_clusters(case["library"], clusters, _apply_decisions(clusters, args.merges))
-    occurrences = cite.resolve(case["occurrences"], library)
+    occurrences = cite.resolve(case["occurrences"], case["library"], mapping=mapping)
     numbers, changes, skipped = renumber.plan(
-        occurrences, case["style"], styles.STYLES[case["style"]]["system"] == "numeric")
+        occurrences, case["style"], styles.STYLES[case["style"]]["system"] == "numeric",
+        library=library)
     manuscript = renumber.rewrite(case["text"], occurrences)
     problems = renumber.verify_order(manuscript, occurrences)
     cited = {rid for occ in occurrences for rid in occ.get("resolved") or []}
@@ -199,18 +196,20 @@ def main(argv=None):
     except io_case.CaseError as exc:
         out = Path(args.out)
         out.mkdir(parents=True, exist_ok=True)
-        contract, unmapped = {}, []
+        contract, unmapped, case_id = {}, [], None
         try:
             raw = json.loads(Path(args.case).read_text(encoding="utf-8-sig"))
-            for key in ("output_contract", "outputs_contract", "deliverables", "outputs"):
-                if isinstance(raw.get(key), dict):
-                    contract = raw[key]
-                    unmapped = list(contract)
-                    break
+            if isinstance(raw, dict):
+                case_id = raw.get("case_id") or raw.get("id")
+                for key in ("output_contract", "outputs_contract", "deliverables", "outputs"):
+                    if isinstance(raw.get(key), dict):
+                        contract = raw[key]
+                        unmapped = list(contract)
+                        break
         except (OSError, json.JSONDecodeError):
             pass
         write_json(out / "result.json", {
-            "case_id": None, "status": "failed",
+            "case_id": case_id, "status": "failed",
             "error": {"code": exc.code, "message": str(exc), "detail": exc.detail},
             "manuscript": None, "bibliography": None, "change_log": None,
             "contract_fields": {}, "contract_fields_unmapped": unmapped,

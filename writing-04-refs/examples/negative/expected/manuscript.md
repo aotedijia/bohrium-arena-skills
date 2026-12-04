@@ -4,7 +4,7 @@ Immune profiling improves risk stratification [1]. A recent trial confirmed the 
 
 # Methods
 
-We enrolled 320 patients (Smith, 2020) and followed them for a median of 41 months.
+We enrolled 320 patients [1] and followed them for a median of 41 months.
 
 # Discussion
 

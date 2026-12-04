@@ -42,11 +42,19 @@ def build_manuscript(text, bibliography_lines, style, language, fmt="md"):
 
 def bibtex(records, numbers):
     out = []
+    used_keys = set()
     for rec in records:
         num = (numbers or {}).get(rec["id"])
         key = rec.get("key") or "ref%s" % rec["id"]
         if num:
             key = "%s_%02d" % (re.sub(r"[^A-Za-z0-9]", "", key) or "ref", num)
+        else:
+            key = re.sub(r"[^A-Za-z0-9_:-]", "", key) or ("ref%s" % rec["id"])
+        base_key, suffix = key, 2
+        while key.lower() in used_keys:
+            key = "%s_%d" % (base_key, suffix)
+            suffix += 1
+        used_keys.add(key.lower())
         fields = []
         if rec.get("authors"):
             fields.append(("author", " and ".join(
@@ -197,9 +205,9 @@ def style_audit(out_dir, bibliography_lines, style, language):
         if not re.search(r"(19|20)\d{2}", text):
             defects.append("缺年份")
         if style == "gbt7714":
-            if not re.search(r"\[(J|M|C|D|R|S|P|N|EB|DB|Z)\]", text):
+            if not re.search(r"\[(J|M|C|D|R|S|P|N|EB|DB|CP|Z)(?:/[A-Z]{2})?\]", text):
                 defects.append("缺文献类型标识（如 [J]）")
-            if language == "zh" and not re.search(r"[，,]\s*\d{4}", text):
+            if language == "zh" and re.search(r"(19|20)\d{2}", text) and not re.search(r"(?:[，,]|\]\.)\s*(?:19|20)\d{2}", text):
                 defects.append("年份前缺逗号分隔")
         elif style == "ieee":
             if not re.match(r"^\[\d+\]", text):
@@ -316,13 +324,15 @@ def write_all(out_dir, case, analysis, manuscript_text, bibliography_lines, bibl
         "limits": [
             "不联网核验文献真实性；条目元数据全部来自案例提供的文献库。",
             "DOI 只做格式归一与同库比对，未解析到注册机构。",
-            "论断—文献匹配按词面重合给出线索，不判断语义支持。",
-            "编号重排只作用于数字制引用；著者—年制只做一致性与格式检查。",
-            "文献库字段缺失时按 -- 占位输出，不补造卷期页。",
+            "论断—文献匹配按词面重合给出线索，语义支持需结合正文与文献内容人工或模型复核。",
+            "支持数字制重排及数字制与著者—年制互转；同制式著者—年制保持原文写法并做一致性核验。",
+            "文献库字段缺失时按 -- 或 (n.d.) 占位输出，不补造卷期页。",
         ],
         "contract": contract,
         "contract_fields": mapped,
         "contract_fields_unmapped": unmapped,
     }
+    for key, value in mapped.items():
+        result.setdefault(key, value)
     write_json(out_dir / "result.json", result)
     return result

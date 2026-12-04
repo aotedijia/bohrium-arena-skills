@@ -1,7 +1,15 @@
 {
  "bibliography": "bibliography.md",
  "case_id": "example-intro-en-01",
+ "change_records": [
+  {
+   "kind": "assembly",
+   "summary": "Assembled 4-part introduction (3 background, 2 groups/6 works, 1 gap, 3 contributions; 6 refs cited)"
+  }
+ ],
+ "citation_list": "citations.json",
  "citations": "citations.json",
+ "consistency_check": "check.json",
  "contract": {
   "citation_list": "citation records",
   "consistency_check": "structural and factual checks",
@@ -21,10 +29,10 @@
  "introduction": "introduction.md",
  "language": "en",
  "limits": [
-  "不联网：引用元数据来自案例文献库，未核验其真实性；材料外的他人数值只在文献中可查时成立。",
-  "结构检查依赖 intro.json：分组、比较维度、空白依据、贡献锚点都取自填好的结构，未填即报缺。",
-  "文风套话与绝对化表述用词表识别，命中不等于必须改，只提示作者复核。",
-  "不生成新实验数据；贡献中的数值必须能在材料中找到，否则阻断。"
+  "Offline only: citation metadata comes from the case library and is not externally verified; numbers from cited works are not checked against external papers.",
+  "Structural checks rely on intro.json: grouping, comparison dimensions, gap provenance, and contribution anchors are validated from the structured input.",
+  "Hollow framing and absolute claims are detected via lexical patterns; matches are surfaced as warnings for author review rather than rewritten automatically.",
+  "No experimental data is fabricated; numeric values in contributions must appear in the provided manuscript material."
  ],
  "mode": "structured",
  "related_work_matrix": "related_work_matrix.md",

@@ -15,7 +15,7 @@
 # 在 skill 根目录
 python src/cli.py prepare --case examples/abstract/case.json --out /tmp/abs
 python src/cli.py report  --case examples/abstract/case.json \
-       --edits examples/abstract/edits.jsonl --out /tmp/abs
+       --edits examples/abstract/edits.jsonl.txt --out /tmp/abs
 ```
 
 `expected/` 里只保留四件：改后全文、逐条修改记录（CSV）、核验结果、结果清单。其余过程件（`worksheet.md`、`diagnose.json`、`glossary.json`、`qa.md`、`units.json`）由命令现场生成。
@@ -28,7 +28,7 @@ python tools/check_examples.py
 
 ## 负向测试
 
-`abstract/bad-edits.jsonl` 故意做三件错事：把 AUC 从 `0.78` 改成 `0.81`、删掉 `[12,13]`、把 `may` 改成 `definitely` 却声明 `kept`。运行后应当 `status: fail`、退出码 2，阻断项为：
+`abstract/bad-edits.jsonl.txt` 故意做三件错事：把 AUC 从 `0.78` 改成 `0.81`、删掉 `[12,13]`、把 `may` 改成 `definitely` 却声明 `kept`。运行后应当 `status: fail`、退出码 2，阻断项为：
 
 - `protected_spans`：引用 `cite:12|13` 丢失
 - `number_values`：`num:0.78` → `num:0.81`
@@ -36,7 +36,7 @@ python tools/check_examples.py
 
 ```bash
 python src/cli.py report --case examples/abstract/case.json \
-       --edits examples/abstract/bad-edits.jsonl --out /tmp/bad
+       --edits examples/abstract/bad-edits.jsonl.txt --out /tmp/bad
 ```
 
 这条路径用来验证核验器不是"永远通过"的装饰：它必须能拦住真实的破坏性改动。

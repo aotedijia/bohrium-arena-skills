@@ -10,7 +10,7 @@ import re
 from difflib import SequenceMatcher
 
 import model
-from util import norm
+from util import has_cjk, norm
 
 PREPRINT_HOSTS = re.compile(r"arxiv|biorxiv|medrxiv|ssrn|research square|preprints?\.org|chemrxiv", re.I)
 FIELD_COMPARE = ("title", "year", "container", "volume", "issue", "pages", "publisher", "doi")
@@ -47,8 +47,12 @@ def _sim(a, b):
     return SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
+def _norm_pages(val):
+    return re.sub(r"\s+", "", (val or "").replace("\u2013", "-").replace("\u2014", "-").replace("--", "-"))
+
+
 def compare(a, b):
-    """Return (basis, confidence) when the pair should merge, else (None, score)."""
+    """Return (basis, confidence) when the pair should merge or be reviewed, else (None, score)."""
     ta, tb = model.norm_title(a.get("title")), model.norm_title(b.get("title"))
     ya, yb = a.get("year") or "", b.get("year") or ""
     fa = model.surname(a).lower()
@@ -63,6 +67,20 @@ def compare(a, b):
         if abs(int(ya) - int(yb)) <= 1 and (_is_preprint(a) or _is_preprint(b)):
             return "preprint_version", 0.96
         return "same_title_diff_year", 0.80
+
+    # Bilingual / translated-title duplicate candidate: same year + same pages + same venue or vol/issue
+    pa, pb = _norm_pages(a.get("pages")), _norm_pages(b.get("pages"))
+    ca, cb = model.norm_title(a.get("container")), model.norm_title(b.get("container"))
+    va, vb = norm(a.get("volume")), norm(b.get("volume"))
+    ia, ib = norm(a.get("issue")), norm(b.get("issue"))
+    if ya and yb and ya == yb and pa and pb and pa == pb:
+        same_venue = bool(ca and cb and ca == cb)
+        same_vol_cross = bool(va and vb and va == vb and (
+            (ta and tb and has_cjk(ta) != has_cjk(tb)) or (ia and ib and ia == ib)
+        ))
+        if same_venue or same_vol_cross:
+            return "same_venue_pages", 0.78
+
     if not (fa and fa == fb):
         return None, 0.0
     if not (ya and yb):
@@ -78,11 +96,26 @@ def compare(a, b):
     return None, round(sim, 2)
 
 
+def _conflicts_for(group):
+    conflicts = []
+    for field in FIELD_COMPARE:
+        values = set()
+        for r in group:
+            value = r.get(field)
+            if not value:
+                continue
+            values.add(model.norm_title(value) if field == "title" else norm(value))
+        if len(values) > 1:
+            conflicts.append({"field": field, "values": sorted(values)})
+    return conflicts
+
+
 def cluster(records):
     """Group records into merge clusters. Returns (clusters, review, pairs)."""
     uf = UnionFind(len(records))
     basis = {}
     pairs = []
+    review_candidates = []
     for i in range(len(records)):
         for j in range(i + 1, len(records)):
             name, score = compare(records[i], records[j])
@@ -95,6 +128,8 @@ def cluster(records):
             elif name == "near_duplicate":
                 uf.union(i, j)
                 basis.setdefault(uf.find(i), []).append(name)
+            elif name in ("same_title_diff_year", "same_venue_pages"):
+                review_candidates.append((i, j, name, score))
 
     groups = {}
     for i, rec in enumerate(records):
@@ -111,18 +146,12 @@ def cluster(records):
         group = [records[i] for i in members]
         keep = max(group, key=lambda r: (_filled(r) - (3 if _is_preprint(r) else 0),
                                          len(r.get("authors") or []), -int(re.sub(r"\D", "", r["id"]) or 0)))
-        names = sorted({n for n, s in (compare(a, b) for a in group for b in group if a is not b) if n})
-        conf = min(compare(a, b)[1] for a in group for b in group if a is not b)
-        conflicts = []
-        for field in FIELD_COMPARE:
-            values = set()
-            for r in group:
-                value = r.get(field)
-                if not value:
-                    continue
-                values.add(model.norm_title(value) if field == "title" else norm(value))
-            if len(values) > 1:
-                conflicts.append({"field": field, "values": sorted(values)})
+        pair_results = [compare(group[a], group[b]) for a in range(len(group))
+                        for b in range(a + 1, len(group))]
+        names = sorted({n for n, _s in pair_results if n})
+        matched_scores = [s for n, s in pair_results if n]
+        conf = min(matched_scores) if matched_scores else 0.0
+        conflicts = _conflicts_for(group)
         entry = {
             "cluster_id": "c%02d" % (len(clusters) + 1),
             "record_ids": [r["id"] for r in group],
@@ -136,6 +165,26 @@ def cluster(records):
         clusters.append(entry)
         if entry["review"]:
             review.append(entry)
+
+    seen_review_pairs = set()
+    for i, j, name, score in review_candidates:
+        if uf.find(i) == uf.find(j):
+            continue
+        pair_key = (min(uf.find(i), uf.find(j)), max(uf.find(i), uf.find(j)))
+        if pair_key in seen_review_pairs:
+            continue
+        seen_review_pairs.add(pair_key)
+        pair_group = [records[i], records[j]]
+        review.append({
+            "cluster_id": "rev%02d" % (len(review) + 1),
+            "record_ids": [records[i]["id"], records[j]["id"]],
+            "keep": records[i]["id"],
+            "merged_from": [],
+            "basis": [name],
+            "confidence": score,
+            "conflicts": _conflicts_for(pair_group),
+            "review": True,
+        })
     return clusters, review, pairs
 
 

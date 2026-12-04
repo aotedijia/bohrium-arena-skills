@@ -9,6 +9,7 @@ import json
 import re
 from pathlib import Path
 
+import materials
 import model
 from util import norm
 
@@ -128,7 +129,7 @@ def parse_ris(text):
     records, errors, current = [], [], {}
     for line in text.splitlines():
         line = line.rstrip()
-        m = re.match(r"^([A-Z][A-Z0-9])  -(?:\s(.*))?$", line)
+        m = re.match(r"^([A-Z][A-Z0-9])\s+-(?:\s+(.*))?$", line)
         if not m:
             continue
         tag, value = m.group(1), (m.group(2) or "").strip()
@@ -214,6 +215,10 @@ ENW_TYPES = {
     "conference paper": "inproceedings", "conference proceedings": "inproceedings",
     "thesis": "thesis", "report": "report", "web page": "web", "dataset": "dataset",
     "preprint": "preprint", "electronic article": "article",
+    "期刊": "article", "期刊论文": "article", "学位论文": "thesis", "硕博论文": "thesis",
+    "硕士论文": "thesis", "博士论文": "thesis", "会议": "inproceedings", "会议论文": "inproceedings",
+    "专著": "book", "图书": "book", "书籍": "book", "报纸": "article", "标准": "report",
+    "报告": "report", "科技报告": "report", "专利": "misc", "年鉴": "book",
 }
 ENW_FIELDS = {
     "A": "authors", "AU": "authors", "A1": "authors", "ED": "authors",
@@ -291,24 +296,102 @@ def _tagged_record(fields, index):
     return model.finalize(rec, index)
 
 
+GBT_MARK_TYPE = {
+    "J": "article", "M": "book", "C": "inproceedings", "D": "thesis", "R": "report",
+    "S": "report", "P": "misc", "N": "article", "EB": "web", "DB": "dataset", "Z": "misc",
+}
+GBT_MARK_RE = re.compile(r"\[(J|M|C|D|R|S|P|N|EB|DB|Z)(?:/[A-Z]{2})?\]")
+DOI_STRIP_RE = re.compile(r"(?:https?://(?:dx\.)?doi\.org/|doi\s*[:：]\s*)?10\.\d{4,9}/\S+", re.I)
+
+
 def parse_text_list(text):
     """Fallback for a plain numbered list; every record is marked as low-confidence."""
     records, errors = [], []
-    blocks = re.split(r"\n(?=\s*(?:\[\d+\]|\d+[.)])\s)", text.strip())
-    for i, block in enumerate(blocks):
+    blocks = re.split(r"\n(?=\s*(?:\[\d+\]|\d+[.)])\s*)", text.strip())
+    for block in blocks:
         line = norm(block)
-        if len(line) < 20:
+        if len(line) < 15:
             continue
         num = re.match(r"^\s*\[?(\d+)\]?[.)]?\s*", line)
         body = line[num.end():] if num else line
-        year = re.search(r"\b(1[5-9]\d{2}|20\d{2})\b", body)
         doi = model.norm_doi(body)
-        authors_part, _, rest = body.partition(". ")
+        body_no_doi = DOI_STRIP_RE.sub("", body).strip(" .。;")
+
+        rec_type = "misc"
+        authors_part, title, tail = "", "", ""
+        mark_m = GBT_MARK_RE.search(body_no_doi)
+        if mark_m:
+            rec_type = GBT_MARK_TYPE.get(mark_m.group(1), "misc")
+            head = body_no_doi[:mark_m.start()].strip()
+            tail = body_no_doi[mark_m.end():].strip(" .。;")
+            split_m = re.search(r"[.\u3002]\s*", head)
+            if split_m:
+                authors_part = head[:split_m.start()].strip()
+                title = head[split_m.end():].strip()
+            else:
+                title = head
+        else:
+            parts = re.split(r"\.\s+", body_no_doi, maxsplit=2)
+            authors_part = parts[0] if len(parts) >= 1 else ""
+            title = parts[1] if len(parts) >= 2 else ""
+            tail = parts[2] if len(parts) >= 3 else ""
+
+        title = GBT_MARK_RE.sub("", title).strip(" .。")
+        year_m = re.search(r"\b(1[5-9]\d{2}|20\d{2})\b", tail or body_no_doi)
+        year = year_m.group(1) if year_m else ""
+        container, volume, issue, pages, publisher, place = "", "", "", "", "", ""
+
+        if tail:
+            # GB/T 7714: Container, 2021, 39(6): 801-815
+            m_gbt = re.search(
+                r"(.*?)[,，]\s*(?:1[5-9]\d{2}|20\d{2})\s*[,，]\s*(\d+)\s*(?:\(([^)]+)\))?\s*[:：]\s*([0-9A-Za-z\-–]+)",
+                tail,
+            )
+            # Vancouver: Container. 2020;580(7801):123-128
+            m_van = re.search(
+                r"(.*?)[.。]?\s*(?:1[5-9]\d{2}|20\d{2})\s*;\s*(\d+)\s*(?:\(([^)]+)\))?\s*[:：]\s*([0-9A-Za-z\-–]+)",
+                tail,
+            )
+            # APA-like: Container, 72(4), 711-723
+            m_apa = re.search(
+                r"(.*?)[,，]\s*(\d+)\s*(?:\(([^)]+)\))?\s*[,，]\s*(\d+[\-–]\d+)",
+                tail,
+            )
+            if m_gbt:
+                container = m_gbt.group(1).strip(" .。,，")
+                volume, issue, pages = m_gbt.group(2), m_gbt.group(3) or "", m_gbt.group(4)
+            elif m_van:
+                container = m_van.group(1).strip(" .。,，")
+                volume, issue, pages = m_van.group(2), m_van.group(3) or "", m_van.group(4)
+            elif m_apa:
+                container = m_apa.group(1).strip(" .。,，")
+                volume, issue, pages = m_apa.group(2), m_apa.group(3) or "", m_apa.group(4)
+            elif rec_type == "book":
+                m_book = re.match(r"([^:：,，]+)[:：]\s*([^,，.。]+)", tail)
+                if m_book:
+                    place, publisher = m_book.group(1).strip(), m_book.group(2).strip()
+            else:
+                m_vp = re.search(r"(\d+)\s*\(([^)]+)\)\s*[:：]\s*([0-9A-Za-z\-–]+)", tail)
+                if m_vp:
+                    volume, issue, pages = m_vp.group(1), m_vp.group(2), m_vp.group(3)
+                lead = re.split(r"[,，.。;]\s*(?:1[5-9]\d{2}|20\d{2})\b", tail, maxsplit=1)[0].strip(" .。,，")
+                if lead and not re.fullmatch(r"[\d\W]+", lead):
+                    container = lead
+
+        if rec_type == "misc" and (volume or re.search(r"\d+\s*[(:]\s*\d+", body_no_doi)):
+            rec_type = "article"
+
+        authors_clean = re.sub(r"\s*(?:等|et\s+al\.?)\s*$", "", authors_part).strip()
+        authors_clean = re.sub(r"[,，、]\s*", "; ", authors_clean) if (
+            re.search(r"[\u4e00-\u9fff]", authors_clean) or authors_clean.count(",") >= 1
+        ) else authors_clean
+
         rec = model.new_record(
-            type="article" if re.search(r"\d+\s*[(:]\s*\d+", body) else "misc",
-            title=rest.split(". ")[0] if rest else "",
-            authors=model.parse_authors(authors_part.replace(",", ";")),
-            year=year.group(1) if year else "", doi=doi, source="text",
+            type=rec_type,
+            title=title,
+            authors=model.parse_authors(authors_clean),
+            year=year, container=container, volume=volume, issue=issue, pages=pages,
+            publisher=publisher, place=place, doi=doi, source="text",
             raw=line, note="从纯文本条目解析，字段可能不完整",
             number=int(num.group(1)) if num else None,
         )
@@ -321,13 +404,38 @@ def parse_text_list(text):
 def looks_like(text):
     if re.search(r"@\w+\s*[{(]", text):
         return "bibtex"
-    if re.search(r"(?m)^TY  - ", text):
+    if re.search(r"(?m)^TY\s+-\s*\S", text):
         return "ris"
     if re.search(r"(?m)^%[0-9A-Z@]\s", text) or re.search(r"(?m)^(?:RT|A1|T1|JF|YR)\s{1,3}\S", text):
         return "tagged"
-    if text.lstrip().startswith(("[", "{")):
+    s = text.lstrip()
+    if s.startswith("{") or (s.startswith("[") and not re.match(r"^\[\d+\]\s*\S", s)):
         return "json"
     return "text"
+
+
+def _resolve_file(value, base_dir):
+    if not isinstance(value, str) or len(value) >= 400 or "\n" in value.strip():
+        return None
+    path = Path(value)
+    candidates = ([Path(base_dir) / value] if base_dir else []) + [path]
+    for cand in candidates:
+        if cand.is_file():
+            return cand
+    return None
+
+
+def _read_lib_file(path):
+    if path.suffix.lower() in (".pdf", ".docx"):
+        text, _kind = materials.read_any(path)
+        return text or ""
+    return path.read_text(encoding="utf-8-sig")
+
+
+def _reindex(records):
+    for i, rec in enumerate(records):
+        rec["id"] = "r%03d" % (i + 1)
+    return records
 
 
 def parse_library(value, base_dir=None):
@@ -336,13 +444,9 @@ def parse_library(value, base_dir=None):
         return [], [{"format": "none", "error": "案例未提供文献库"}], "none"
     if isinstance(value, str):
         text = value
-        path = Path(value)
-        if len(value) < 400 and "\n" not in value.strip():
-            candidate = Path(base_dir or ".") / value if base_dir else path
-            if candidate.is_file():
-                text = candidate.read_text(encoding="utf-8-sig")
-            elif path.is_file():
-                text = path.read_text(encoding="utf-8-sig")
+        resolved = _resolve_file(value, base_dir)
+        if resolved is not None:
+            text = _read_lib_file(resolved)
         fmt = looks_like(text)
         if fmt == "bibtex":
             records, errors = parse_bibtex(text)
@@ -361,16 +465,42 @@ def parse_library(value, base_dir=None):
         records, errors = parse_text_list(text)
         return records, errors, "text"
     if isinstance(value, dict):
-        for key in ("references", "items", "records", "entries", "library", "bibliography"):
+        for key in ("references", "items", "records", "entries", "library", "bibliography", "files"):
             if isinstance(value.get(key), list):
-                records, errors = parse_csl(value[key], "json")
-                return records, errors, "json"
+                return parse_library(value[key], base_dir)
+        for key in ("path", "file", "filename"):
+            if isinstance(value.get(key), str):
+                return parse_library(value[key], base_dir)
         records, errors = parse_csl([value], "json")
         return records, errors, "json"
     if isinstance(value, list):
-        if value and isinstance(value[0], str):
+        if not value:
+            return [], [{"format": "none", "error": "文献库列表为空"}], "none"
+        if all(isinstance(v, str) for v in value):
+            if any(_resolve_file(v, base_dir) is not None for v in value):
+                all_recs, all_errs, fmts = [], [], []
+                for item in value:
+                    recs, errs, fmt = parse_library(item, base_dir)
+                    all_recs.extend(recs)
+                    all_errs.extend(errs)
+                    if fmt and fmt != "none":
+                        fmts.append(fmt)
+                _reindex(all_recs)
+                fmt_label = "+".join(dict.fromkeys(fmts)) or "multi"
+                return all_recs, all_errs, fmt_label
             records, errors = parse_text_list("\n".join(value))
             return records, errors, "text"
+        if all(isinstance(v, dict) and (set(v.keys()) & {"path", "file", "filename"}) and not (set(v.keys()) & {"title", "author"}) for v in value):
+            all_recs, all_errs, fmts = [], [], []
+            for item in value:
+                recs, errs, fmt = parse_library(item, base_dir)
+                all_recs.extend(recs)
+                all_errs.extend(errs)
+                if fmt and fmt != "none":
+                    fmts.append(fmt)
+            _reindex(all_recs)
+            fmt_label = "+".join(dict.fromkeys(fmts)) or "multi"
+            return all_recs, all_errs, fmt_label
         records, errors = parse_csl(value, "json")
         return records, errors, "json"
     return [], [{"format": "unknown", "error": "无法识别的文献库类型: %s" % type(value).__name__}], "unknown"

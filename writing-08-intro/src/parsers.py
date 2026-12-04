@@ -179,23 +179,35 @@ def parse_csl(items, source="csl"):
             continue
         issued = item.get("issued") or {}
         parts = (issued.get("date-parts") or [[None]])[0] if isinstance(issued, dict) else []
-        year = str(parts[0]) if parts and parts[0] else str(issued.get("raw", ""))[:4]
-        authors = item.get("author") or item.get("editor") or []
+        year = (str(parts[0]) if parts and parts[0] else str(issued.get("raw", ""))[:4]) if isinstance(issued, dict) else ""
+        if not year:
+            year = str(item.get("year") or item.get("date") or "")
+        authors = item.get("author") or item.get("authors") or item.get("editor") or []
+        kw_raw = item.get("keyword") if item.get("keyword") is not None else item.get("keywords")
+        if isinstance(kw_raw, str):
+            keywords = [k.strip() for k in kw_raw.split(",") if k.strip()]
+        elif isinstance(kw_raw, list):
+            keywords = [str(k).strip() for k in kw_raw if str(k).strip()]
+        else:
+            keywords = []
+        cite_keys = [str(k) for k in (item.get("id"), item.get("key"), item.get("cite_key")) if k]
         rec = model.new_record(
             type=_csl_type(item.get("type")),
             title=item.get("title", ""),
-            authors=model.parse_authors(authors if isinstance(authors, list) else []),
+            authors=model.parse_authors(authors),
             year=year,
-            container=item.get("container-title") or item.get("collection-title", ""),
-            volume=item.get("volume", ""), issue=item.get("issue", ""),
-            pages=item.get("page", ""), publisher=item.get("publisher", ""),
-            place=item.get("publisher-place", ""),
-            doi=item.get("DOI", ""), url=item.get("URL", ""),
-            isbn=item.get("ISBN", ""), issn=item.get("ISSN", ""),
+            container=(item.get("container-title") or item.get("collection-title")
+                       or item.get("journal") or item.get("venue")
+                       or item.get("container") or item.get("booktitle") or ""),
+            volume=item.get("volume", ""), issue=item.get("issue") or item.get("number", ""),
+            pages=item.get("page") or item.get("pages", ""), publisher=item.get("publisher", ""),
+            place=item.get("publisher-place") or item.get("address", ""),
+            doi=item.get("DOI") or item.get("doi", ""), url=item.get("URL") or item.get("url", ""),
+            isbn=item.get("ISBN") or item.get("isbn", ""), issn=item.get("ISSN") or item.get("issn", ""),
             edition=item.get("edition", ""), note=item.get("note", ""),
             abstract=item.get("abstract", ""),
-            keywords=item.get("keyword", []).split(",") if isinstance(item.get("keyword"), str) else [],
-            source=source, cite_keys=[item.get("id")] if item.get("id") else [],
+            keywords=keywords,
+            source=source, cite_keys=cite_keys,
         )
         records.append(model.finalize(rec, len(records)))
     return records, []

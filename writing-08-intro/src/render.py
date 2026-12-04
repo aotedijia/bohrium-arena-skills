@@ -29,15 +29,24 @@ def work_sentence(work, language):
         return work["text"]
     ref = work.get("ref") or ""
     marker = "[@%s]" % ref if ref else ""
+    data = (work.get("data") or "").strip()
     limitation = (work.get("limitation") or "").strip()
     if language == "zh":
-        text = "%s围绕%s，采用%s，在%s上得到%s" % (
-            marker, work["problem"], work["method"], work["data"], work["finding"])
+        if data:
+            text = "%s围绕%s，采用%s，在%s上得到%s" % (
+                marker, work["problem"], work["method"], data, work["finding"])
+        else:
+            text = "%s围绕%s，采用%s，得到%s" % (
+                marker, work["problem"], work["method"], work["finding"])
         if limitation:
             text += "；其局限在于%s" % limitation
         return text + "。"
-    text = "%s addressed %s using %s on %s, reporting %s" % (
-        marker, work["problem"], work["method"], work["data"], work["finding"])
+    if data:
+        text = "%s addressed %s using %s on %s, reporting %s" % (
+            marker, work["problem"], work["method"], data, work["finding"])
+    else:
+        text = "%s addressed %s using %s, reporting %s" % (
+            marker, work["problem"], work["method"], work["finding"])
     if limitation:
         text += "; a limitation is %s" % limitation
     return text + "."
@@ -61,7 +70,7 @@ def evidence_label(anchor, language):
 
 def contribution_line(contrib, language):
     text = contrib["text"].rstrip("。.")
-    evidence = contrib.get("evidence") or []
+    evidence = [a for a in (contrib.get("evidence") or []) if not schema.evidence_present(a, text)]
     if not evidence:
         return text + ("。" if language == "zh" else ".")
     labels = [evidence_label(a, language) for a in evidence]
@@ -78,36 +87,42 @@ def build_intro(doc, index, library, style, numbers, language):
 
     lines += ["## 1 %s" % _h(language, 0), ""]
     for item in doc["background"]:
-        text, missing = cites.render(item["text"], index, library, style, numbers, language)
+        raw = item["text"]
+        text, missing = cites.render(raw, index, library, style, numbers, language)
         lines += [text, ""]
-        units.append({"id": item["id"], "section": "background", "text": text, "missing": missing})
+        units.append({"id": item["id"], "section": "background", "raw": raw, "text": text,
+                      "refs": item.get("refs") or [], "missing": missing})
 
     lines += ["## 2 %s" % _h(language, 1), ""]
     for gi, group in enumerate(doc["groups"], 1):
         lines += ["### 2.%d %s" % (gi, group["name"]), ""]
-        if group["dimension"]:
-            lines += ["*%s%s%s*" % (_h(language, 5), "：" if language == "zh" else ": ",
-                                   group["dimension"]), ""]
         for work in group["works"]:
-            text, missing = cites.render(work_sentence(work, language), index, library, style, numbers, language)
+            raw = work_sentence(work, language)
+            text, missing = cites.render(raw, index, library, style, numbers, language)
             lines += [text, ""]
-            units.append({"id": work["id"], "section": "related_work", "text": text, "missing": missing})
+            units.append({"id": work["id"], "section": "related_work", "raw": raw, "text": text,
+                          "refs": work.get("refs") or [], "missing": missing})
         if group["comparison"]:
-            text, missing = cites.render(group["comparison"], index, library, style, numbers, language)
+            raw = group["comparison"]
+            text, missing = cites.render(raw, index, library, style, numbers, language)
             lines += [text, ""]
-            units.append({"id": group["id"], "section": "group_note", "text": text, "missing": missing})
+            units.append({"id": group["id"], "section": "group_note", "raw": raw, "text": text,
+                          "refs": [], "missing": missing})
 
     lines += ["## 3 %s" % _h(language, 2), ""]
-    text, missing = cites.render(doc["gap"]["text"], index, library, style, numbers, language)
+    raw_gap = doc["gap"]["text"]
+    text, missing = cites.render(raw_gap, index, library, style, numbers, language)
     lines += [text, ""]
-    units.append({"id": "gap", "section": "gap", "text": text, "missing": missing})
+    units.append({"id": "gap", "section": "gap", "raw": raw_gap, "text": text,
+                  "refs": doc["gap"].get("from") or [], "missing": missing})
 
     lines += ["## 4 %s" % _h(language, 3), ""]
     for i, contrib in enumerate(doc["contributions"], 1):
-        text, missing = cites.render(contribution_line(contrib, language), index, library, style,
-                                     numbers, language)
+        raw_c = contribution_line(contrib, language)
+        text, missing = cites.render(raw_c, index, library, style, numbers, language)
         lines.append("%d. %s" % (i, text))
-        units.append({"id": contrib["id"], "section": "contribution", "text": text, "missing": missing})
+        units.append({"id": contrib["id"], "section": "contribution", "raw": raw_c, "text": text,
+                      "refs": contrib.get("refs") or [], "missing": missing})
     lines.append("")
     return lines, units
 
@@ -160,8 +175,9 @@ def contribution_map(doc, paper, language):
         nums = [n["raw"] for n in lint.numbers(c["text"])]
         ok = all(lint.number_in_paper(n, paper) for n in nums) if nums else True
         anchors = ", ".join(c["evidence"]) or "-"
+        ok_label = ("是" if ok else "否") if language == "zh" else ("Yes" if ok else "No")
         lines.append("| %d | %s | %s | %s | %s |" % (
-            i, _cell(c["text"]), anchors, ", ".join(nums) or "-", "是" if ok else "否"))
+            i, _cell(c["text"]), anchors, ", ".join(nums) or "-", ok_label))
     return lines
 
 

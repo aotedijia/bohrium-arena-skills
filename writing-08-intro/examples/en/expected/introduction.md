@@ -10,8 +10,6 @@ What is missing is therefore not another candidate marker but a model that keeps
 
 ### 2.1 Imaging and clinical-variable models
 
-*Comparison dimension: data modality*
-
 Wang et al. predicted response from CT radiomics in a single-centre cohort of 210 patients and reached an AUC of 0.78, but did not validate externally (Wang et al., 2020).
 
 Xu and Ma compared 12 classical models and traced most of the difference to feature selection rather than the algorithm, though their data contain no immunotherapy cohort (Xu & Ma, 2018).
@@ -19,8 +17,6 @@ Xu and Ma compared 12 classical models and traced most of the difference to feat
 These models are cheap to obtain and easy to deploy, but their features stay at the phenotypic level: they do not explain why the immune microenvironment changes, and discrimination drops when they move across centres.
 
 ### 2.2 Single-cell and multi-omics models
-
-*Comparison dimension: data modality*
 
 Zhang and Chen mapped the immune microenvironment with single-cell RNA-seq and identified exhausted CD8+ T cells among 18 subsets, but stopped at description (Zhang & Chen, 2021).
 
@@ -44,9 +40,9 @@ Taken together, the atlas studies are small and never place microenvironment fea
 
 ## References
 
-Liu, F., & Xu, J. (2023). External validation of immunotherapy biomarkers: a systematic review. Journal of Immunotherapy, 46(5), 201–213. https://doi.org/10.1097/cji.0000000000000456
-Zhang, W., & Chen, Y. (2021). Single-cell atlas of the liver cancer immune microenvironment. Hepatology, 74(3), 1201–1216. https://doi.org/10.1002/hep.31842
+Chen, Y., & Park, S. (2022). Multi-omics integration improves response prediction. Nature Communications, 13, 4412. https://doi.org/10.1038/s41467-022-32154-9
 Li, N., & Zhou, M. (2019). T cell exhaustion predicts response to checkpoint blockade. Cancer Cell, 36(2), 145–159. https://doi.org/10.1016/j.ccell.2019.06.004
+Liu, F., & Xu, J. (2023). External validation of immunotherapy biomarkers: a systematic review. Journal of Immunotherapy, 46(5), 201–213. https://doi.org/10.1097/cji.0000000000000456
 Wang, L., Zhao, H., & Smith, J. A. (2020). Radiomics predicts immunotherapy response in hepatocellular carcinoma. Radiology, 297(1), 112–121. https://doi.org/10.1148/radiol.2020192841
 Xu, H., & Ma, L. (2018). Machine learning in liver cancer prognosis. Briefings in Bioinformatics, 19(6), 1102–1114. https://doi.org/10.1093/bib/bby031
-Chen, Y., & Park, S. (2022). Multi-omics integration improves response prediction. Nature Communications, 13, 4412. https://doi.org/10.1038/s41467-022-32154-9
+Zhang, W., & Chen, Y. (2021). Single-cell atlas of the liver cancer immune microenvironment. Hepatology, 74(3), 1201–1216. https://doi.org/10.1002/hep.31842

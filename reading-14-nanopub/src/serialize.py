@@ -47,6 +47,9 @@ def nanopub(case_slug: str, claim: dict, meta: dict, stamp: str) -> str:
     obj_uri = f"<{base}object>"
     rel = claim["relation"]
     rel_uri = f"bohr:{rel}"
+    aid = claim.get("assertion_id") or assertion.assertion_id(claim)
+    conf = assertion.confidence(claim)
+    ev = claim.get("evidence") or {}
     lines = [
         f"# --- {claim['id']} ---",
         f"<{base}Head> {{",
@@ -59,8 +62,8 @@ def nanopub(case_slug: str, claim: dict, meta: dict, stamp: str) -> str:
         f"<{base}assertion> {{",
         f"  <{base}claim> a bohr:Claim ;",
         f"      rdfs:label {lit(claim['text'])} ;",
-        f"      bohr:assertionId {lit(assertion.assertion_id(claim))} ;",
-        f"      bohr:confidence {lit(assertion.confidence(claim)['level'])} ;",
+        f"      bohr:assertionId {lit(aid)} ;",
+        f"      bohr:confidence {lit(conf['level'])} ;",
         f"      bohr:subject {subj_uri} ;",
         f"      bohr:relation {rel_uri} ;",
         f"      bohr:object {obj_uri} .",
@@ -82,11 +85,18 @@ def nanopub(case_slug: str, claim: dict, meta: dict, stamp: str) -> str:
         f"  <{base}assertion> prov:wasDerivedFrom <{base}source> ;",
         f"      prov:wasGeneratedBy <{BASE}agent/{SKILL}> .",
         f"  <{base}source> a bohr:SourceBlock ;",
-        f"      bohr:page {int(claim['evidence']['page'])} ;",
-        f"      bohr:blockId {int(claim['evidence']['block_id'])} ;",
-        f"      bohr:section {lit(claim['evidence'].get('section', ''))} ;",
-        f"      bohr:evidenceType {lit(claim['evidence'].get('type', 'direct'))} ;",
-        f"      bohr:quote {lit(claim['evidence']['quote'])} ;",
+        f"      bohr:page {int(ev.get('page') or 1)} ;",
+    ]
+    if ev.get("block_id") is not None:
+        lines.append(f"      bohr:blockId {int(ev['block_id'])} ;")
+    if ev.get("table_id"):
+        lines.append(f"      bohr:tableId {lit(str(ev['table_id']))} ;")
+    if ev.get("figure_id"):
+        lines.append(f"      bohr:figureId {lit(str(ev['figure_id']))} ;")
+    lines += [
+        f"      bohr:section {lit(ev.get('section', ''))} ;",
+        f"      bohr:evidenceType {lit(ev.get('type', 'direct'))} ;",
+        f"      bohr:quote {lit(ev.get('quote', ''))} ;",
         f"      bohr:paper <{base}paper> .",
         f"  <{base}paper> a bohr:Paper ;",
         f"      dct:title {lit(meta.get('title') or '')} ;",
@@ -96,6 +106,8 @@ def nanopub(case_slug: str, claim: dict, meta: dict, stamp: str) -> str:
             lines.append(f"      dct:creator {lit(a)} ;")
     if meta.get("year"):
         lines.append(f'      dct:issued "{meta["year"]}"^^xsd:gYear ;')
+    if meta.get("version"):
+        lines.append(f"      bohr:version {lit(str(meta['version']))} ;")
     if meta.get("doi"):
         lines.append(f"      bohr:doi {lit(meta['doi'])} ;")
     if meta.get("arxiv_id"):
@@ -110,7 +122,7 @@ def nanopub(case_slug: str, claim: dict, meta: dict, stamp: str) -> str:
         f"  <{base}> prov:wasAttributedTo <{BASE}agent/{SKILL}> ;",
         f'      prov:generatedAtTime "{stamp}"^^xsd:dateTime ;',
         f"      dct:license <{LICENSE}> ;",
-        f"      bohr:confidenceBasis {lit((claim.get('confidence') or {}).get('basis', ''))} .",
+        f"      bohr:confidenceBasis {lit(conf['basis'])} .",
         "}",
         "",
     ]

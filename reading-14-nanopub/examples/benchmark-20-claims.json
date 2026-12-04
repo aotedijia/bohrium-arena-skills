@@ -1,0 +1,298 @@
+{
+ "_comment": "20-claim reusable benchmark covering all 16 controlled relations, direct vs inferred evidence, qualifiers, and 6 negative/warning edge cases (compound clause, over-broad scope, polarity conflict, bad quote, duplicate triple, type mismatch).",
+ "source": {
+  "title": "Synthetic Benchmark Paper for Nanopublication Claim Validation",
+  "authors": ["Bench Author A", "Bench Author B"],
+  "year": 2025,
+  "version": "v1",
+  "doi": "10.0000/bench.2025.020",
+  "arxiv_id": "2501.00020",
+  "file": "benchmark.pdf",
+  "pages": 4,
+  "sha256_16": "1111222233334444"
+ },
+ "parsed": {
+  "pages": [
+   {
+    "page": 1,
+    "blocks": [
+     {"id": 1, "text": "NovaNet achieves 92.4% F1 on the BioNER benchmark under zero-shot transfer."},
+     {"id": 2, "text": "SparseAttention improves long-context recall by 6.2 points on 32k-token documents."},
+     {"id": 3, "text": "Quantizer-v2 reduces peak GPU memory by 48% during inference."},
+     {"id": 4, "text": "NovaNet outperforms BaselineTransformer on clinical entity extraction."},
+     {"id": 5, "text": "NovaNet is trained on MedCorpus-10M with masked language modeling."}
+    ]
+   },
+   {
+    "page": 2,
+    "blocks": [
+     {"id": 6, "text": "NovaNet is evaluated on BC5CDR for biomedical named entity recognition."},
+     {"id": 7, "text": "The retrieval pipeline uses a hybrid BM25-dense index for candidate generation."},
+     {"id": 8, "text": "GraphRefiner produces calibrated entity linking scores for ambiguous mentions."},
+     {"id": 9, "text": "FastAlign requires at least 16 GB VRAM when batch size exceeds 64."},
+     {"id": 10, "text": "High label noise may cause gradient instability during early fine-tuning epochs."}
+    ]
+   },
+   {
+    "page": 3,
+    "blocks": [
+     {"id": 11, "text": "Elevated C-reactive protein appears associated with elderly ICU patients in this cohort."},
+     {"id": 12, "text": "NovaNet consists of a dual-encoder backbone and a CRF decoding head."},
+     {"id": 13, "text": "混合检索器是一种面向科学文献的多阶段检索方法。"},
+     {"id": 14, "text": "NovaNet degrades under severe OCR corruption on scanned clinical notes."},
+     {"id": 15, "text": "NovaNet performs strongly on document-level relation extraction; however, runtime increases on very long documents and memory peaks under large batches."}
+    ]
+   },
+   {
+    "page": 4,
+    "blocks": [
+     {"id": 16, "text": "Across all evaluated splits, macro-F1 reaches 0.891."},
+     {"id": 17, "text": "MethodX does not improve retrieval recall on noisy queries."},
+     {"id": 18, "text": "The ablation removes positional decay and observes stable convergence."}
+    ]
+   }
+  ]
+ },
+ "claims": [
+  {
+   "id": "b001",
+   "text": "NovaNet achieves 92.4% F1 on the BioNER benchmark.",
+   "subject": {"label": "NovaNet", "type": "method"},
+   "relation": "achieves",
+   "object": {"label": "92.4% F1", "type": "metric"},
+   "qualifiers": {"condition": "BioNER benchmark", "scope": "zero-shot transfer"},
+   "evidence": {"quote": "NovaNet achieves 92.4% F1 on the BioNER benchmark under zero-shot transfer.", "page": 1, "block_id": 1, "section": "Abstract", "type": "direct"},
+   "confidence": {"basis": "Abstract 与表 1", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b002",
+   "text": "SparseAttention improves long-context recall by 6.2 points.",
+   "subject": {"label": "SparseAttention", "type": "method"},
+   "relation": "improves",
+   "object": {"label": "long-context recall (+6.2 points)", "type": "metric"},
+   "qualifiers": {"condition": "32k-token documents", "scope": "long-context retrieval"},
+   "evidence": {"quote": "SparseAttention improves long-context recall by 6.2 points on 32k-token documents.", "page": 1, "block_id": 2, "section": "1. Introduction", "type": "direct"},
+   "confidence": {"basis": "§1 与表 2", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b003",
+   "text": "Quantizer-v2 reduces peak GPU memory by 48%.",
+   "subject": {"label": "Quantizer-v2", "type": "model"},
+   "relation": "reduces",
+   "object": {"label": "peak GPU memory (-48%)", "type": "metric"},
+   "qualifiers": {"condition": "inference", "scope": "single-GPU deployment"},
+   "evidence": {"quote": "Quantizer-v2 reduces peak GPU memory by 48% during inference.", "page": 1, "block_id": 3, "section": "1. Introduction", "type": "direct"},
+   "confidence": {"basis": "§4.2 内存评测", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b004",
+   "text": "NovaNet outperforms BaselineTransformer on clinical entity extraction.",
+   "subject": {"label": "NovaNet", "type": "model"},
+   "relation": "outperforms",
+   "object": {"label": "BaselineTransformer", "type": "model"},
+   "qualifiers": {"condition": "clinical entity extraction", "scope": "in-domain evaluation"},
+   "evidence": {"quote": "NovaNet outperforms BaselineTransformer on clinical entity extraction.", "page": 1, "block_id": 4, "section": "4. Experiments", "type": "direct"},
+   "confidence": {"basis": "表 3 主实验", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b005",
+   "text": "NovaNet is trained on MedCorpus-10M.",
+   "subject": {"label": "NovaNet", "type": "model"},
+   "relation": "trained_on",
+   "object": {"label": "MedCorpus-10M", "type": "dataset"},
+   "qualifiers": {"condition": "masked language modeling", "scope": "pretraining"},
+   "evidence": {"quote": "NovaNet is trained on MedCorpus-10M with masked language modeling.", "page": 1, "block_id": 5, "section": "3. Setup", "type": "direct"},
+   "confidence": {"basis": "§3.1 预训练数据", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b006",
+   "text": "NovaNet is evaluated on BC5CDR.",
+   "subject": {"label": "NovaNet", "type": "model"},
+   "relation": "evaluated_on",
+   "object": {"label": "BC5CDR", "type": "dataset"},
+   "qualifiers": {"condition": "biomedical NER", "scope": "benchmark test split"},
+   "evidence": {"quote": "NovaNet is evaluated on BC5CDR for biomedical named entity recognition.", "page": 2, "block_id": 6, "section": "4. Experiments", "type": "direct"},
+   "confidence": {"basis": "§4.1 评测基准", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b007",
+   "text": "The retrieval pipeline uses a hybrid BM25-dense index.",
+   "subject": {"label": "retrieval pipeline", "type": "method"},
+   "relation": "uses",
+   "object": {"label": "hybrid BM25-dense index", "type": "component"},
+   "qualifiers": {"condition": "candidate generation", "scope": ""},
+   "evidence": {"quote": "The retrieval pipeline uses a hybrid BM25-dense index for candidate generation.", "page": 2, "block_id": 7, "section": "2. Method", "type": "direct"},
+   "confidence": {"basis": "§2.1 架构说明", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b008",
+   "text": "GraphRefiner produces calibrated entity linking scores.",
+   "subject": {"label": "GraphRefiner", "type": "method"},
+   "relation": "produces",
+   "object": {"label": "calibrated entity linking scores", "type": "result"},
+   "qualifiers": {"condition": "ambiguous mentions", "scope": ""},
+   "evidence": {"quote": "GraphRefiner produces calibrated entity linking scores for ambiguous mentions.", "page": 2, "block_id": 8, "section": "2. Method", "type": "direct"},
+   "confidence": {"basis": "§2.2 校准模块", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b009",
+   "text": "FastAlign requires at least 16 GB VRAM when batch size exceeds 64.",
+   "subject": {"label": "FastAlign", "type": "method"},
+   "relation": "requires",
+   "object": {"label": "at least 16 GB VRAM", "type": "condition"},
+   "qualifiers": {"condition": "batch size > 64", "scope": "training"},
+   "evidence": {"quote": "FastAlign requires at least 16 GB VRAM when batch size exceeds 64.", "page": 2, "block_id": 9, "section": "3. Setup", "type": "direct"},
+   "confidence": {"basis": "§3.2 硬件需求", "level": "medium"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b010",
+   "text": "High label noise may cause gradient instability during early fine-tuning.",
+   "subject": {"label": "high label noise", "type": "phenomenon"},
+   "relation": "causes",
+   "object": {"label": "gradient instability", "type": "phenomenon"},
+   "qualifiers": {"condition": "early fine-tuning epochs", "scope": "noisy supervision"},
+   "evidence": {"quote": "High label noise may cause gradient instability during early fine-tuning epochs.", "page": 2, "block_id": 10, "section": "5. Discussion", "type": "inferred"},
+   "confidence": {"basis": "§5 讨论（含限定词 may）", "level": "inferred"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b011",
+   "text": "Elevated C-reactive protein appears associated with elderly ICU patients.",
+   "subject": {"label": "elevated C-reactive protein", "type": "phenomenon"},
+   "relation": "associated_with",
+   "object": {"label": "elderly ICU patients", "type": "population"},
+   "qualifiers": {"condition": "clinical cohort", "scope": "observational"},
+   "evidence": {"quote": "Elevated C-reactive protein appears associated with elderly ICU patients in this cohort.", "page": 3, "block_id": 11, "section": "5. Discussion", "type": "inferred"},
+   "confidence": {"basis": "§5 队列观察（含限定词 appears）", "level": "inferred"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b012",
+   "text": "NovaNet consists of a dual-encoder backbone and a CRF decoding head.",
+   "subject": {"label": "NovaNet", "type": "model"},
+   "relation": "consists_of",
+   "object": {"label": "dual-encoder backbone and CRF decoding head", "type": "component"},
+   "qualifiers": {"condition": "", "scope": ""},
+   "evidence": {"quote": "NovaNet consists of a dual-encoder backbone and a CRF decoding head.", "page": 3, "block_id": 12, "section": "2. Method", "type": "direct"},
+   "confidence": {"basis": "§2 模型组成", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b013",
+   "text": "混合检索器是一种面向科学文献的多阶段检索方法。",
+   "subject": {"label": "混合检索器", "type": "method"},
+   "relation": "is_a",
+   "object": {"label": "多阶段检索方法", "type": "method"},
+   "qualifiers": {"condition": "科学文献场景", "scope": "中文与英文文献"},
+   "evidence": {"quote": "混合检索器是一种面向科学文献的多阶段检索方法。", "page": 3, "block_id": 13, "section": "2. 方法", "type": "direct"},
+   "confidence": {"basis": "§2 定义", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b014",
+   "text": "NovaNet degrades under severe OCR corruption.",
+   "subject": {"label": "NovaNet", "type": "model"},
+   "relation": "has_limitation",
+   "object": {"label": "degradation under severe OCR corruption", "type": "limitation"},
+   "qualifiers": {"condition": "scanned clinical notes", "scope": "OCR input"},
+   "evidence": {"quote": "NovaNet degrades under severe OCR corruption on scanned clinical notes.", "page": 3, "block_id": 14, "section": "6. Limitations", "type": "direct"},
+   "confidence": {"basis": "§6 局限性说明", "level": "high"},
+   "draft": false,
+   "expected": {"ok": true, "warnings": 0}
+  },
+  {
+   "id": "b015",
+   "text": "NovaNet performs strongly on document-level relation extraction; however, runtime increases on very long documents and memory peaks under large batches.",
+   "subject": {"label": "NovaNet", "type": "model"},
+   "relation": "performs_on",
+   "object": {"label": "document-level relation extraction", "type": "task"},
+   "qualifiers": {"condition": "", "scope": ""},
+   "evidence": {"quote": "NovaNet performs strongly on document-level relation extraction; however, runtime increases on very long documents and memory peaks under large batches.", "page": 3, "block_id": 15, "section": "4. Experiments", "type": "direct"},
+   "confidence": {"basis": "§4.3 复合句案例", "level": "medium"},
+   "draft": false,
+   "expected": {"ok": true, "expect_warning": "多个分句"}
+  },
+  {
+   "id": "b016",
+   "text": "Macro-F1 reaches 0.891 across all evaluated splits.",
+   "subject": {"label": "macro-F1", "type": "metric"},
+   "relation": "has_value",
+   "object": {"label": "0.891", "type": "value"},
+   "qualifiers": {"condition": "", "scope": ""},
+   "evidence": {"quote": "Across all evaluated splits, macro-F1 reaches 0.891.", "page": 4, "block_id": 16, "section": "4. Experiments", "type": "direct"},
+   "confidence": {"basis": "表 4（未给 scope 的过宽表述案例）", "level": "medium"},
+   "draft": false,
+   "expected": {"ok": true, "expect_warning": "scope"}
+  },
+  {
+   "id": "b017",
+   "text": "MethodX improves retrieval recall on noisy queries.",
+   "subject": {"label": "MethodX", "type": "method"},
+   "relation": "improves",
+   "object": {"label": "retrieval recall", "type": "metric"},
+   "qualifiers": {"condition": "noisy queries", "scope": ""},
+   "evidence": {"quote": "MethodX does not improve retrieval recall on noisy queries.", "page": 4, "block_id": 17, "section": "4. Experiments", "type": "direct"},
+   "confidence": {"basis": "负例：极性冲突", "level": "low"},
+   "draft": false,
+   "expected": {"ok": false, "expect_blocking": "极性冲突"}
+  },
+  {
+   "id": "b018",
+   "text": "Removing positional decay doubles convergence speed.",
+   "subject": {"label": "ablation without positional decay", "type": "method"},
+   "relation": "improves",
+   "object": {"label": "convergence speed", "type": "metric"},
+   "qualifiers": {"condition": "", "scope": ""},
+   "evidence": {"quote": "Removing positional decay doubles convergence speed in all runs.", "page": 4, "block_id": 18, "section": "4. Ablation", "type": "direct"},
+   "confidence": {"basis": "负例：引文非原文子串", "level": "low"},
+   "draft": false,
+   "expected": {"ok": false, "expect_blocking": "不是所引区块原文的子串"}
+  },
+  {
+   "id": "b019",
+   "text": "NovaNet achieves 92.4% F1 on BioNER.",
+   "subject": {"label": "NovaNet", "type": "method"},
+   "relation": "achieves",
+   "object": {"label": "92.4% F1", "type": "metric"},
+   "qualifiers": {"condition": "BioNER", "scope": "zero-shot"},
+   "evidence": {"quote": "NovaNet achieves 92.4% F1 on the BioNER benchmark under zero-shot transfer.", "page": 1, "block_id": 1, "section": "Abstract", "type": "direct"},
+   "confidence": {"basis": "负例：与 b001 三元组重复", "level": "high"},
+   "draft": false,
+   "expected": {"ok": false, "expect_blocking": "三元组重复"}
+  },
+  {
+   "id": "b020",
+   "text": "NovaNet is trained on 92.4% F1.",
+   "subject": {"label": "NovaNet", "type": "model"},
+   "relation": "trained_on",
+   "object": {"label": "92.4% F1", "type": "metric"},
+   "qualifiers": {"condition": "", "scope": ""},
+   "evidence": {"quote": "NovaNet is trained on MedCorpus-10M with masked language modeling.", "page": 1, "block_id": 5, "section": "3. Setup", "type": "direct"},
+   "confidence": {"basis": "负例：宾语类型不匹配", "level": "low"},
+   "draft": false,
+   "expected": {"ok": false, "expect_blocking": "宾语类型应为"}
+  }
+ ]
+}

@@ -49,7 +49,7 @@ TEMPLATE = {
 def _default_out():
     if os.environ.get("OUTPUT_DIR"):
         return os.environ["OUTPUT_DIR"]
-    return "/app/output" if Path("/app").parent.exists() else "out"
+    return "/app/output" if Path("/app").exists() else "out"
 
 
 def _inventory(paper):
@@ -89,12 +89,11 @@ def cmd_prepare(args):
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
     case = io_case.load(args.case, args.task)
-    if not case["library"]:
-        raise io_case.CaseError("no_library", "case.json 中没有找到文献库", {"keys": case["raw_keys"]})
     inv = _inventory(case["paper"])
     write_json(out / "materials-inventory.json", inv)
     write_json(out / "refs.json", {"records": _refs_table(case["library"]),
-                                   "format": case["library_format"], "source": case["library_path"]})
+                                   "format": case["library_format"], "source": case["library_path"],
+                                   "warnings": ([] if case["library"] else ["empty_library"])})
     template = dict(TEMPLATE)
     template["language"] = case["language"]
     write_json(out / "intro.template.json", template)
@@ -110,6 +109,8 @@ def cmd_prepare(args):
     for row in _refs_table(case["library"]):
         lines.append("| `%s` | %s | %s | %s |" % (row["id"], row["authors"] or "-", row["year"],
                                                  (row["title"] or "")[:60]))
+    if not case["library"]:
+        lines.append("| - | - | - | （未提供文献库，finish 将以 partial 状态降级运行） |")
     lines += ["", "## 填写要点", "",
               "1. `background` 每段要指向具体问题；有出处写 `refs`，纯属作者判断写 `kind: \"author\"`。",
               "2. `groups` 至少两组，每组写 `dimension` 与 `comparison`；`works` 填 problem/method/data/finding/limitation。",
@@ -120,7 +121,8 @@ def cmd_prepare(args):
     write_text(out / "worksheet.md", "\n".join(lines) + "\n")
     print(json.dumps({"case_id": case["case_id"], "paper_chars": inv["chars"],
                       "records": len(case["library"]), "anchors": len(inv["anchors"]),
-                      "numbers": len(inv["numbers"]), "style": case["style"]}, ensure_ascii=False))
+                      "numbers": len(inv["numbers"]), "style": case["style"],
+                      "warnings": ([] if case["library"] else ["empty_library"])}, ensure_ascii=False))
     return 0
 
 
@@ -139,12 +141,12 @@ def _resolve_intro(case, args, out):
 def _run(args):
     out = Path(args.out)
     case = io_case.load(args.case, args.task)
-    if not case["library"]:
-        raise io_case.CaseError("no_library", "case.json 中没有找到文献库", {"keys": case["raw_keys"]})
     intro, intro_path = _resolve_intro(case, args, out)
     case["intro_path"] = intro_path
 
     doc, errors, s_warnings = schema.normalize(intro, case["library"], case["language"])
+    if not case["library"]:
+        s_warnings.append({"path": "library", "issue": "文献库为空，已降级为 partial 模式输出"})
     language = doc["language"] if intro.get("language") else case["language"]
     doc["language"] = language
     index = schema.ref_index(case["library"])
@@ -154,11 +156,10 @@ def _run(args):
                                                         numbers, language)
 
     check_result = checks.run(doc, case["library"], case["paper"], errors, s_warnings, language, case["style"])
-    units = []
-    _, units = render.build_intro(doc, index, case["library"], case["style"], numbers, language)
+    intro_lines, units = render.build_intro(doc, index, case["library"], case["style"], numbers, language)
 
     result = report.write_all(out, case, doc, case, check_result, units, bibliography_lines,
-                              numbers, errors)
+                              numbers, errors, intro_lines=intro_lines)
     print(json.dumps({"case_id": case["case_id"], "status": result["status"],
                       "groups": check_result["stats"]["groups"], "works": check_result["stats"]["works"],
                       "refs_cited": check_result["stats"]["refs_cited"],
@@ -216,17 +217,22 @@ def main(argv=None):
         out = Path(args.out)
         out.mkdir(parents=True, exist_ok=True)
         contract, unmapped = {}, []
+        case_id = None
         try:
-            raw = json.loads(Path(args.case).read_text(encoding="utf-8-sig"))
-            for key in ("output_contract", "outputs_contract", "deliverables", "outputs"):
-                if isinstance(raw.get(key), dict):
-                    contract = raw[key]
-                    unmapped = list(contract)
-                    break
+            case_p = Path(args.case)
+            raw = json.loads(case_p.read_text(encoding="utf-8-sig"))
+            if isinstance(raw, dict):
+                case_id = str(raw.get("case_id") or raw.get("id") or case_p.stem)
+                for key in ("output_contract", "outputs_contract", "deliverables", "outputs"):
+                    if isinstance(raw.get(key), dict):
+                        contract = raw[key]
+                        unmapped = list(contract)
+                        break
         except (OSError, json.JSONDecodeError):
-            pass
+            if args.case and Path(args.case).exists():
+                case_id = Path(args.case).stem
         write_json(out / "result.json", {
-            "case_id": None, "status": "failed",
+            "case_id": case_id, "status": "failed",
             "error": {"code": exc.code, "message": str(exc), "detail": exc.detail},
             "introduction": None, "contract_fields": {}, "contract_fields_unmapped": unmapped,
             "limits": ["输入或结构不可用，未产出引言。"],

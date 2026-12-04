@@ -122,7 +122,7 @@ def run(occurrences, library, numbers, numbering_problems, style_system, bibliog
         [{"record_id": r["id"], "detail": "未引用: %s (%s)" % (r.get("title", "")[:60], r.get("year", ""))}
          for r in unused], severity="warning")
 
-    forms = {o["form"] for o in occurrences} - {"latex"}
+    forms = {(o.get("converted_form") or o["form"]) for o in occurrences} - {"latex"}
     mixed = len(forms) > 1
     target_ok = (style_system == "numeric" and forms <= {"numeric"}) or \
                 (style_system == "author_year" and forms <= {"author_year"})

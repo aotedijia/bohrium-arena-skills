@@ -40,8 +40,12 @@ def _trim_long(form):
 
 
 def _pattern(form):
-    parts = [re.escape(p) for p in re.split(r"[\s\-]+", form.strip()) if p]
-    return re.compile(r"[\s\-]?".join(parts), re.I)
+    s = form.strip()
+    parts = [re.escape(p) for p in re.split(r"[\s\-]+", s) if p]
+    body = r"[\s\-]?".join(parts)
+    prefix = r"(?<![A-Za-z0-9])" if s and s[0].isascii() and s[0].isalnum() else ""
+    suffix = r"(?![A-Za-z0-9])" if s and s[-1].isascii() and s[-1].isalnum() else ""
+    return re.compile(prefix + body + suffix, re.I)
 
 
 def _occurrences(text, form):
@@ -158,8 +162,14 @@ def _collect(units, concept):
     for u in units:
         pref = _occurrences(u["text"], concept["preferred"])
         for start, end, surface in pref:
+            role = _classify(surface, concept)
+            if role == "case" and concept.get("preferred"):
+                p0 = concept["preferred"]
+                leading = u["text"][:start].strip(" \t\"'([“‘#*-")
+                if not leading and p0[0].islower() and surface == p0[0].upper() + p0[1:]:
+                    role = "preferred"
             occurrences.append({"unit_id": u["unit_id"], "start": start, "end": end,
-                                "surface": surface, "role": _classify(surface, concept)})
+                                "surface": surface, "role": role})
         abbrev_spans = []
         if concept.get("abbrev"):
             for start, end, surface in _occurrences(u["text"], concept["abbrev"]):
@@ -268,12 +278,14 @@ def evaluate(units, glossary):
             role = occ["role"]
             if role in ("preferred", "abbrev"):
                 continue
+            is_abbrev_case = role == "case" and bool(c.get("abbrev")) and \
+                occ["surface"].lower() == c["abbrev"].lower()
             bucket = grouped.setdefault((role, occ["surface"].lower()), {
                 "code": "term_variant" if role == "alt" else
-                        ("abbrev_case" if role == "case" and c.get("abbrev") else
+                        ("abbrev_case" if is_abbrev_case else
                          "term_orthography"),
                 "found": occ["surface"],
-                "expected": c["preferred"],
+                "expected": c["abbrev"] if is_abbrev_case else c["preferred"],
                 "count": 0,
                 "first_unit": uid,
                 "occurrences": [],
@@ -287,7 +299,9 @@ def evaluate(units, glossary):
             violations.append(bucket)
 
         if c.get("abbrev"):
-            uses = [o for o in c.get("occurrences") or [] if o["role"] in ("abbrev", "case")]
+            uses = [o for o in c.get("occurrences") or []
+                    if o["role"] == "abbrev" or
+                    (o["role"] == "case" and o["surface"].lower() == c["abbrev"].lower())]
             definition = c.get("definition")
             if uses and not definition:
                 violations.append({

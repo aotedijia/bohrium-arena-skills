@@ -1,5 +1,5 @@
 ---
-name: introduction-writer
+name: intro-related-work
 description: 撰写或重写论文的引言与相关工作——按"研究背景 / 相关工作分组比较 / 研究空白 / 本文贡献"四部分组织，每个论断带文献出处或明确标为作者判断，相关工作按比较维度分组并给出横向结论，空白由所引工作的局限推出，贡献逐条挂到材料中的图表、章节与数值。适用于投稿前的引言、related work、贡献列表撰写与自查。
 ---
 
@@ -17,27 +17,33 @@ description: 撰写或重写论文的引言与相关工作——按"研究背景
 - 研究空白写成了"据我们所知尚无研究"，需要改成由具体局限推出。
 - 贡献条目只有形容词，需要挂到 Fig./Table/Section 与实验数值上。
 
-## 输入
+## 输入与启动顺序
+
+开始写作前，先读取 `/input/task.md`（若存在）、`/input/case.json` 以及 `/input/` 下的全部附件（含 `.md` / `.txt` / `.tex` / `.docx` / `.pdf`、多文件列表或已有初稿），再运行 `prepare` 提取锚点与文献清单。
 
 | 内容 | 识别的字段名（任一） | 说明 |
 |---|---|---|
-| 材料 | `paper` `materials` `manuscript` `text` `正文` `材料` | 全文或结果段；用于核对图表锚点、章节号与数值 |
-| 文献库 | `references` `library` `bib` `文献库` | BibTeX / RIS / CSL-JSON / EndNote / 纯文本，或文件名 |
+| 材料 | `paper` `materials` `manuscript` `text` `正文` `材料` | 全文、多文件路径列表或 PDF/DOCX；若未显式指定则自动发现同目录材料文件 |
+| 文献库 | `references` `library` `bib` `文献库` | BibTeX / RIS / CSL-JSON / 通用 JSON / EndNote / 纯文本，或文件名 |
 | 引用格式 | `citation_style` `style` `引用格式` | `gbt7714`（顺序编码）或 `apa`（著者—年），另支持 `vancouver` `ieee` `nature` |
-| 已有结构 | `intro` `introduction` `outline` | 可选；没有则先由 `prepare` 生成模板 |
+| 已有结构/初稿 | `intro` `introduction` `outline` `draft_intro` | 可选；结构 JSON 直接校验，已有文本初稿会在 `result.json` 中记录修订差异 |
 
-材料与文献库都缺时以 `status: failed`、退出码 3 结束，`result.json` 写明缺什么。
+边界降级：
+- **缺文献库**：不直接退出码 3 报错，而是降级为 `status: partial`（退出码 1），在 `uncertainty.json` 记录提醒并照常输出正文与检查结果。
+- **未指定或未知引用格式**：默认按 `gbt7714` 处理，并在 `uncertainty.json` 记录待确认项。
+- **PDF 材料**：依次尝试 `pdftotext`、`pypdf`/`PyPDF2`、`fitz` 提取文本；均不可用时优雅报错。
+- 仅材料缺失或 `intro.json` 缺失/不可解析时以 `status: failed`、退出码 3 结束（仍保留 `case_id`）。
 
 ## 三步流程
 
 ```bash
-# 1. 读材料与文献库，产出工作表、文献清单与结构模板
-python src/cli.py prepare --case /input/case.json --out /app/work
+# 1. 读材料与文献库，产出工作表、文献清单与结构模板（若不在 /skills/weekly-skill 则替换为实际 skill 目录）
+python /skills/weekly-skill/src/cli.py prepare --case /input/case.json --out /app/work
 
-# 2. 按模板填写 intro.json（作者或模型完成，这是唯一的"写作"步骤）
+# 2. 结合 /input/task.md 与工作表填写 intro.json（作者或模型完成，这是唯一的"写作"步骤）
 
 # 3. 校验并渲染
-python src/cli.py finish --case /input/case.json --out /app/output --intro /app/work/intro.json
+python /skills/weekly-skill/src/cli.py finish --case /input/case.json --out /app/output --intro /app/work/intro.json
 ```
 
 `prepare` 输出 `materials-inventory.json`（材料中的数值、图表/章节锚点、标题）、`refs.json`
@@ -70,7 +76,7 @@ python src/cli.py finish --case /input/case.json --out /app/output --intro /app/
 - `background`：至少一条；`kind` 取 `evidence`（有出处）或 `author`（作者判断）。两者的区别会被检查：
   `evidence` 必须带 `refs` 或在正文写出引用。
 - `groups`：至少两组；`dimension` 是**比较维度**（problem / method / data / metric 或自定义），同一维度
-  下要有两组才形成横向比较；每项工作写 problem / method / data / finding，`limitation` 缺省时给提醒。
+  下要有两组才形成横向比较；每项工作必填 problem / method / finding，`data` 与 `limitation` 缺省时给提醒（综述或理论工作可留空 `data`）。
 - `gap`：`from` 必须是相关工作中出现过的文献 id；`text` 要复述这些文献的局限并转折出自己的问题。
 - `contributions`：每条至少一个 `evidence` 锚点（`fig:2`、`tab:1`、`sec:3.2`、`eq:1`）或 `refs`；
   条目里出现的数值必须能在材料中检索到。
@@ -114,24 +120,23 @@ python src/cli.py finish --case /input/case.json --out /app/output --intro /app/
 |---|---|
 | `introduction.md` | 四部分正文，标题按目标语言编号（`## 1 研究背景` / `## 1 Background`） |
 | `related_work_matrix.md` | 分组 × 维度的比较矩阵与每组的比较结论 |
-| `evidence_map.md` | 评分要点对照：背景、分组、空白、贡献、段落数、文献数分别在哪个文件、各有多少条 |
 | `contributions.md` | 贡献条目与对应证据锚点 |
 | `bibliography.md` | 按目标格式排的文献表（只含被引条目） |
 | `citations.json` | 每条引用的位置、原文、解析结果 |
 | `check.json` | 21 项校验结果、blocking/warning 明细 |
-| `uncertainty.json` | 需要作者确认的事项 |
+| `uncertainty.json` | 需要作者确认的事项（含空文献库、默认引用格式等提醒） |
 | `sources.json` | 材料与文献库来源、目标格式、未做外部核验的说明 |
 | `qa.md` | 人读报告 |
-| `result.json` | `case_id`、`status`、统计、各产物文件名、`output_contract` 映射 |
+| `result.json` | `case_id`、`status`、统计、各产物文件名、`change_records` 及顶层 `output_contract` 映射 |
 
 ## 退出码
 
 | 码 | 含义 |
 |---|---|
 | 0 | `pass` 或 `warn` |
-| 1 | `--strict` 下的 `warn` |
+| 1 | `partial`（如空文献库降级）或 `--strict` 下的 `warn` |
 | 2 | `fail`（有 blocking） |
-| 3 | 输入或结构不可用（缺材料、缺文献库、没有 intro.json） |
+| 3 | 输入或结构不可用（缺材料、没有 intro.json） |
 
 ## 边界
 

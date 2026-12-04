@@ -148,7 +148,7 @@ def run(doc, revised, rows, applied, rejected, glossary, meta):
         before = (by_id[u["unit_id"]].get("hedge") or {}).get("tier")
         if before is None:
             before = hedge.tier(by_id[u["unit_id"]]["text"], language)[0]
-        after = hedge.tier(u["text"], language)[0]
+        after = hedge.tier(u["text"], target)[0]
         if before == after:
             continue
         unit_rows = [r for r in applied if r["unit_id"] == u["unit_id"]]
@@ -254,7 +254,7 @@ def run(doc, revised, rows, applied, rejected, glossary, meta):
             if text.count("{") != text.count("}"):
                 bad.append({"unit_id": block.get("pid"), "detail": "花括号不平衡: %d vs %d" % (
                     text.count("{"), text.count("}"))})
-            if text.count("$") % 2:
+            if len(re.findall(r"(?<!\\)(?:\\\\)*\$", text)) % 2:
                 bad.append({"unit_id": block.get("pid"), "detail": "行内公式 $ 数量为奇数"})
         add("latex_syntax", not bad, "LaTeX 结构平衡" if not bad else "LaTeX 结构被破坏", bad)
 
@@ -271,7 +271,7 @@ def run(doc, revised, rows, applied, rejected, glossary, meta):
         [{"detail": "输出语言与目标语言不符"}] if not lang_ok else None, WARN_CODE)
 
     # 11. lint re-run ----------------------------------------------------------------------
-    after_issues = diagnose.run(revised, language)
+    after_issues = diagnose.run(revised, target)
     after_sum = diagnose.summarize(after_issues, revised)
     before_sum = meta.get("lint_before") or {}
     remaining_hard = [i for i in after_issues if i["severity"] == "hard"]

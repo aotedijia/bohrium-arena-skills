@@ -11,6 +11,8 @@ or confused subject/object pairs.
 """
 from __future__ import annotations
 
+import re
+
 ENTITY_TYPES = [
     "method", "model", "dataset", "task", "metric", "result", "phenomenon",
     "material", "component", "condition", "limitation", "population", "value",
@@ -55,9 +57,17 @@ CUES: list[tuple[tuple[str, ...], str]] = [
     (("is a", "is an", "refers to", "是一种", "属于"), "is_a"),
 ]
 
-HEDGES = ("may", "might", "could", "suggest", "suggests", "appear", "appears",
-          "likely", "possibly", "potentially", "可能", "或许", "似乎")
-BROAD = ("all", "every", "always", "never", "only", "any", "none", "所有", "全部", "总是", "从不")
+HEDGES_EN = ("may", "might", "could", "suggest", "suggests", "appear", "appears",
+             "likely", "possibly", "potentially", "tend", "tends", "seems")
+HEDGES_ZH = ("可能", "或许", "似乎", "倾向于", "提示", "推测")
+HEDGES = HEDGES_EN + HEDGES_ZH
+_HEDGE_EN_RE = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in HEDGES_EN) + r")\b", re.I)
+
+BROAD_EN = ("all", "every", "always", "never", "only", "any", "none")
+BROAD_ZH = ("所有", "全部", "总是", "从不", "唯一", "仅")
+BROAD = BROAD_EN + BROAD_ZH
+_BROAD_EN_RE = re.compile(r"\b(?:" + "|".join(re.escape(w) for w in BROAD_EN) + r")\b", re.I)
+
 COMPARATIVES = ("more", "less", "higher", "lower", "better", "worse", "larger", "smaller",
                 "faster", "slower", "更", "优于", "高于", "低于")
 
@@ -82,27 +92,45 @@ DEFAULT_TYPES: dict[str, tuple[str, str]] = {
 }
 
 
+def _cue_match(cue: str, low: str) -> bool:
+    if cue.isascii():
+        return re.search(r"\b" + re.escape(cue) + r"\b", low) is not None
+    return cue in low
+
+
 def guess_relation(sentence: str) -> str:
     low = sentence.lower()
     for cues, rel in CUES:
         for cue in cues:
-            if cue in low:
+            if _cue_match(cue, low):
                 return rel
     return "is_a"
 
 
+def find_hedges(sentence: str) -> list[str]:
+    """Return word-boundary English or CJK hedge cues found in sentence."""
+    hits = [m.group(0).lower() for m in _HEDGE_EN_RE.finditer(sentence or "")]
+    hits.extend(w for w in HEDGES_ZH if w in (sentence or ""))
+    out: list[str] = []
+    for h in hits:
+        if h not in out:
+            out.append(h)
+    return out
+
+
 def is_declarative(sentence: str) -> bool:
-    s = sentence.strip()
-    if s.endswith("?"):
-        return False
-    if any(h in s.lower() for h in HEDGES):
+    """Reject questions; hedged statements are kept and tagged as inferred."""
+    s = (sentence or "").strip()
+    if not s or s.endswith(("?", "？")):
         return False
     return True
 
 
 def has_broad_scope(sentence: str) -> bool:
-    low = f" {sentence.lower()} "
-    return any(f" {w} " in low for w in BROAD)
+    s = sentence or ""
+    if _BROAD_EN_RE.search(s):
+        return True
+    return any(w in s for w in BROAD_ZH)
 
 
 def check_types(relation: str, subj_type: str, obj_type: str) -> list[str]:

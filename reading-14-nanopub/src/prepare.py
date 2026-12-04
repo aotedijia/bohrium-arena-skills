@@ -11,15 +11,21 @@ import json
 import re
 from pathlib import Path
 
-from relations import DEFAULT_TYPES, guess_relation, has_broad_scope, is_declarative
+import assertion
+from relations import DEFAULT_TYPES, RELATIONS, find_hedges, guess_relation, has_broad_scope, is_declarative
 
-SENT_SPLIT = re.compile(r"(?<=[.!?。！？])\s+(?=[A-Z0-9(\[\u4e00-\u9fff\"“])")
+SENT_SPLIT = re.compile(
+    r"(?:(?<=[.!?])\s+(?=[A-Z0-9(\[\u4e00-\u9fff\"“])|(?<=[。！？])(?=\s*[^\s”’）\]】]))"
+)
 SKIP_PAT = re.compile(r"^(?:figure|fig\.?|table|algorithm|listing|references?|acknowledg)\s*[0-9]?", re.I)
 DOI_RE = re.compile(r"\b10\.\d{4,9}/[-._;()/:A-Za-z0-9]+")
-YEAR_RE = re.compile(r"\b(19|20)\d{2}\b")
-ARXIV_RE = re.compile(r"arXiv:(\d{4}\.\d{4,5})", re.I)
+YEAR_RE = re.compile(r"\b(19\d{2}|20[0-3]\d)\b")
+ARXIV_RE = re.compile(r"arXiv:(\d{4}\.\d{4,5})(v\d+)?", re.I)
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 CLAIM_CUE = re.compile(
-    r"\b(we|our|this|these|results?|model|method|approach|dataset|system)\b", re.I
+    r"\b(we|our|this|these|results?|model|method|approach|dataset|system)\b|"
+    r"我们|本文|本研究|实验|结果|模型|方法|系统|数据集|表明|提出|达到|提升|降低|优于",
+    re.I,
 )
 MAX_CLAIMS = 60
 
@@ -163,11 +169,20 @@ def draft_claim(sentence: str, block: dict, idx: int, entity: tuple[str, str] = 
     obj, obj_t = guess_entity(obj_clean[:120] or sentence[-40:])
 
     d_sub, d_obj = DEFAULT_TYPES.get(rel, ("method", "result"))
-    if subj_t not in {"dataset", "metric", "model", "limitation", "task"}:
+    sub_ok, obj_ok, _ = RELATIONS.get(rel, ({d_sub}, {d_obj}, ""))
+    if subj_t not in sub_ok:
         subj_t = d_sub
-    if obj_t not in {"dataset", "metric", "model", "limitation", "task", "component", "condition"}:
+    if obj_t not in obj_ok:
         obj_t = d_obj
-    return {
+
+    hedges = find_hedges(sentence)
+    ev_type = "inferred" if hedges else "direct"
+    conf = (
+        {"basis": f"原文含限定词 {'、'.join(hedges[:3])}，标为推论", "level": "inferred"}
+        if hedges
+        else {"basis": "原文陈述句", "level": "medium"}
+    )
+    claim = {
         "id": f"c{idx:03d}",
         "text": sentence.strip(),
         "subject": {"label": subj, "type": subj_t},
@@ -176,11 +191,13 @@ def draft_claim(sentence: str, block: dict, idx: int, entity: tuple[str, str] = 
         "qualifiers": {"condition": "", "scope": ""},
         "evidence": {"quote": sentence.strip(), "page": block["page"],
                      "block_id": block["block_id"], "section": block["section"],
-                     "type": "direct"},
-        "confidence": {"basis": "原文陈述句", "level": "medium"},
+                     "type": ev_type},
+        "confidence": conf,
         "draft": True,
         "warnings": (["断言范围可能过宽（含 all/every/only 等）"] if has_broad_scope(sentence) else []),
     }
+    claim["assertion_id"] = assertion.assertion_id(claim)
+    return claim
 
 
 def build_claims(parsed: dict, limit: int = MAX_CLAIMS) -> list[dict]:
@@ -191,7 +208,8 @@ def build_claims(parsed: dict, limit: int = MAX_CLAIMS) -> list[dict]:
         if role in ("appendix",):
             continue
         for sent in sentences(block["text"]):
-            if not (45 <= len(sent) <= 320) or not is_declarative(sent):
+            min_len = 15 if CJK_RE.search(sent) else 45
+            if not (min_len <= len(sent) <= 320) or not is_declarative(sent):
                 continue
             if not CLAIM_CUE.search(sent):
                 continue
@@ -209,15 +227,46 @@ def build_claims(parsed: dict, limit: int = MAX_CLAIMS) -> list[dict]:
     return [draft_claim(part, block, i + 1, entity) for i, (_s, _p, part, block) in enumerate(cands[:limit])]
 
 
+def _extract_year(text: str, arxiv_id: str | None, pdf_meta: dict) -> int | None:
+    if arxiv_id and re.match(r"^\d{4}\.", arxiv_id):
+        yy = int(arxiv_id[:2])
+        return (2000 + yy) if yy <= 50 else (1900 + yy)
+    for pat in (
+        r"(?:©|copyright|published|accepted|submitted|proceedings|preprint)[^.\n]{0,40}\b(19\d{2}|20[0-3]\d)\b",
+        r"\b(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?\s+(19\d{2}|20[0-3]\d)\b",
+    ):
+        m = re.search(pat, text, re.I)
+        if m:
+            return int(m.group(1))
+    for k in ("creationDate", "modDate"):
+        raw = str(pdf_meta.get(k) or "")
+        m = re.search(r"D:(19\d{2}|20[0-3]\d)", raw)
+        if m:
+            return int(m.group(1))
+    years = [int(y.group(1)) for y in YEAR_RE.finditer(text)]
+    recent = [y for y in years if 1990 <= y <= 2030]
+    return max(recent) if recent else (years[0] if years else None)
+
+
 def paper_meta(parsed: dict) -> dict:
+    src = parsed.get("source") or {}
+    pdf_meta = src.get("pdf_metadata") or {}
     text = " ".join(
         (b.get("text") or "") for page in parsed.get("pages", [])[:2] for b in page.get("blocks", [])
     )
     doi = DOI_RE.search(text)
     arxiv = ARXIV_RE.search(text)
-    years = [int(y.group(0)) for y in YEAR_RE.finditer(text)]
-    authors = []
-    title_norm = re.sub(r"\s+", " ", (parsed.get("title") or "")).strip().lower()
+    arxiv_id = arxiv.group(1) if arxiv else None
+    version = arxiv.group(2) if (arxiv and arxiv.group(2)) else None
+    if not version:
+        vm = re.search(r"(?:^|[\s_\-.])(v\d+)(?:$|[\s_\-.])", str(src.get("file") or ""), re.I)
+        if vm:
+            version = vm.group(1).lower()
+    year = _extract_year(text, arxiv_id, pdf_meta)
+
+    title = (parsed.get("title") or "").strip() or (pdf_meta.get("title") or "").strip() or None
+    authors: list[str] = []
+    title_norm = re.sub(r"\s+", " ", (title or "")).strip().lower()
     p1 = parsed.get("pages") or []
     if p1:
         for b in p1[0].get("blocks", [])[:5]:
@@ -226,15 +275,19 @@ def paper_meta(parsed: dict) -> dict:
                 continue
             if re.match(r"^[A-Z][\w\-.´']+(?:\s+[A-Z][\w\-.´']*){1,4}", t) and len(t) < 400:
                 authors.append(t)
+    if not authors and pdf_meta.get("author"):
+        authors = [a.strip() for a in re.split(r"[;,]\s*", str(pdf_meta["author"])) if a.strip()][:5]
+
     return {
-        "title": parsed.get("title"),
-        "authors": authors[:2],
-        "year": (years[0] if years else None),
+        "title": title,
+        "authors": authors[:5],
+        "year": year,
+        "version": version,
         "doi": doi.group(0) if doi else None,
-        "arxiv_id": arxiv.group(1) if arxiv else None,
-        "file": (parsed.get("source") or {}).get("file"),
-        "pages": (parsed.get("source") or {}).get("pages"),
-        "sha256_16": (parsed.get("source") or {}).get("sha256_16"),
+        "arxiv_id": arxiv_id,
+        "file": src.get("file"),
+        "pages": src.get("pages"),
+        "sha256_16": src.get("sha256_16"),
     }
 
 

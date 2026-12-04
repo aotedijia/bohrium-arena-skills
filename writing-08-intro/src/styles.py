@@ -34,17 +34,26 @@ TYPE_MARK_ZH = {"article": "J", "book": "M", "incollection": "M", "inproceedings
                 "web": "EB/OL", "misc": "Z"}
 
 
-def resolve_style(value):
-    """Accept `apa`, `APA 7th`, `APA（第7版）`, `GB/T 7714—2015`, `国标` and similar spellings."""
-    if not value:
-        return "gbt7714"
+def resolve_style_info(value):
+    """Return (style_id, defaulted, reason) for a requested style string."""
+    if not value or not str(value).strip():
+        return "gbt7714", True, "unspecified"
     key = re.sub(r"\s+", "", str(value).strip().lower())
     for needle, style in (("gb/t", "gbt7714"), ("gbt", "gbt7714"), ("7714", "gbt7714"),
-                          ("国标", "gbt7714"), ("apa", "apa"), ("vancouver", "vancouver"),
+                          ("国标", "gbt7714"), ("顺序编码", "gbt7714"),
+                          ("apa", "apa"), ("著者", "apa"),
+                          ("vancouver", "vancouver"),
                           ("ieee", "ieee"), ("nature", "nature")):
         if needle in key:
-            return style
-    return key if key in STYLES else "gbt7714"
+            return style, False, ""
+    if key in STYLES:
+        return key, False, ""
+    return "gbt7714", True, "unknown"
+
+
+def resolve_style(value):
+    """Accept `apa`, `APA 7th`, `APA（第7版）`, `GB/T 7714—2015`, `国标` and similar spellings."""
+    return resolve_style_info(value)[0]
 
 
 def _gap(value, placeholder="--"):
@@ -280,7 +289,7 @@ def bibliography(records, style, numbers=None, cited=None):
     warnings = []
     if cited is not None:
         records = [r for r in records if r["id"] in cited]
-    if numbers:
+    if numbers and STYLES.get(style, {}).get("order") != "alphabetical":
         ordered = sorted(records, key=lambda r: numbers.get(r["id"], 10 ** 6))
     else:
         ordered = sort_records(records, style)

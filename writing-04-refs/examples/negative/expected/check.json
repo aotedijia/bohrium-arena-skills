@@ -34,9 +34,9 @@
    "status": "fail"
   },
   {
-   "detail": "正文混用引用形式或与目标制式不符",
+   "detail": "正文引用形式与目标制式一致",
    "id": "system_consistent",
-   "status": "fail"
+   "status": "pass"
   },
   {
    "detail": "条目基本字段齐全",
@@ -116,10 +116,6 @@
    "check": "no_unused_entries",
    "detail": "未引用: Adjuvant chemotherapy decisions in node-negative disease (2021)",
    "record_id": "r003"
-  },
-  {
-   "check": "system_consistent",
-   "detail": "出现形式: ['author_year', 'numeric']；目标制式: numeric"
   },
   {
    "check": "claim_support",
